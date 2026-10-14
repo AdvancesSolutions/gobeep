@@ -31,13 +31,14 @@ const cargoIcons: Record<string, string> = {
 };
 
 const mockPolls = [
-  { id: "p1", question: "Como você avalia nossa gestão na saúde?", totalVotes: 12450, status: "active", options: [{ label: "Ótima", pct: 45 }, { label: "Boa", pct: 30 }, { label: "Regular", pct: 15 }, { label: "Ruim", pct: 10 }] },
-  { id: "p2", question: "Aprova a nova ciclofaixa do centro?", totalVotes: 8320, status: "closed", options: [{ label: "Aprovo totalmente", pct: 60 }, { label: "Aprovo parcialmente", pct: 20 }, { label: "Desaprovo", pct: 20 }] },
+  { id: "p1", question: "Como você avalia nossa gestão na saúde?", theme: "saúde", totalVotes: 12450, status: "active", options: [{ label: "Ótima", pct: 45 }, { label: "Boa", pct: 30 }, { label: "Regular", pct: 15 }, { label: "Ruim", pct: 10 }] },
+  { id: "p2", question: "Aprova a nova ciclofaixa do centro?", theme: "mobilidade", totalVotes: 8320, status: "closed", options: [{ label: "Aprovo totalmente", pct: 60 }, { label: "Aprovo parcialmente", pct: 20 }, { label: "Desaprovo", pct: 20 }] },
+  { id: "p3", question: "Investimentos em tecnologia nas escolas?", theme: "educação", totalVotes: 5120, status: "active", options: [{ label: "Prioridade alta", pct: 70 }, { label: "Prioridade baixa", pct: 30 }] },
 ];
 
 const mockBets = [
-  { id: "b1", title: "O projeto de lei 123 será aprovado amanhã?", options: [{ label: "Sim", odds: 1.4 }, { label: "Não", odds: 2.8 }], amount: 25000 },
-  { id: "b2", title: "Em qual área devemos focar os novos recursos?", options: [{ label: "Educação", odds: 1.2 }, { label: "Segurança", odds: 1.8 }], amount: 48000 },
+  { id: "b1", title: "O projeto de lei 123 será aprovado amanhã?", theme: "política", options: [{ label: "Sim", odds: 1.4 }, { label: "Não", odds: 2.8 }], amount: 25000 },
+  { id: "b2", title: "Em qual área devemos focar os novos recursos?", theme: "educação", options: [{ label: "Educação", odds: 1.2 }, { label: "Segurança", odds: 1.8 }], amount: 48000 },
 ];
 
 // ── Sub-screens ───────────────────────────────────────────────────────────────
@@ -88,7 +89,7 @@ const SetupTab = ({ onComplete }: { onComplete: (data: any) => void }) => {
           <TextInput placeholder="Ex: SP, RJ, MG..." placeholderTextColor="#666" className="w-full h-12 bg-card border border-border rounded-xl px-4 text-sm text-foreground" />
         </View>
         
-        <TouchableOpacity onPress={() => onComplete({ cargo, nome: "João Silva" })} className="w-full h-12 bg-primary rounded-xl items-center justify-center mt-4">
+        <TouchableOpacity onPress={() => onComplete({ cargo, nome: "João Silva", themes: ["saúde", "educação"] })} className="w-full h-12 bg-primary rounded-xl items-center justify-center mt-4">
           <Text className="font-bold text-black">Acessar Painel</Text>
         </TouchableOpacity>
       </View>
@@ -96,9 +97,12 @@ const SetupTab = ({ onComplete }: { onComplete: (data: any) => void }) => {
   );
 };
 
-const PollsTab = () => (
+const PollsTab = ({ themes }: { themes: string[] }) => {
+  const filteredPolls = mockPolls.filter(p => !themes || themes.includes(p.theme));
+  return (
   <View className="px-5 pt-4 gap-4">
-    {mockPolls.map((poll, i) => (
+    {filteredPolls.length === 0 && <Text className="text-sm text-muted-foreground text-center">Nenhuma pesquisa nos seus temas de interesse.</Text>}
+    {filteredPolls.map((poll, i) => (
       <Animated.View key={poll.id} entering={FadeInDown.delay(i * 50).springify()} className="bg-card rounded-2xl border border-border p-4">
         <View className="flex-row justify-between mb-4">
           <View className="flex-1 mr-3">
@@ -131,8 +135,11 @@ const PollsTab = () => (
     ))}
   </View>
 );
+}
 
-const BetsTab = () => (
+const BetsTab = ({ themes }: { themes: string[] }) => {
+  const filteredBets = mockBets.filter(b => !themes || themes.includes(b.theme));
+  return (
   <View className="px-5 pt-4 gap-4">
     <View className="flex-row justify-between items-center bg-card rounded-2xl border border-border p-4 mb-2">
       <View>
@@ -146,7 +153,8 @@ const BetsTab = () => (
     </View>
 
     <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 mt-2">Apostas da Comunidade</Text>
-    {mockBets.map((bet, i) => (
+    {filteredBets.length === 0 && <Text className="text-sm text-muted-foreground text-center">Nenhuma aposta nos seus temas de interesse.</Text>}
+    {filteredBets.map((bet, i) => (
       <Animated.View key={bet.id} entering={FadeInDown.delay(i * 50).springify()} className="bg-card rounded-2xl border border-border p-4">
         <Text className="text-sm font-bold text-foreground mb-3">{bet.title}</Text>
         <View className="flex-row gap-2 mb-3">
@@ -165,6 +173,7 @@ const BetsTab = () => (
     ))}
   </View>
 );
+}
 
 // ── Main Screen ───────────────────────────────────────────────────────────────
 
@@ -222,13 +231,14 @@ export default function PoliticianDashboardScreen() {
       <View className="flex-row bg-muted/50 mx-5 mt-4 mb-2 rounded-xl p-1">
         {tabs.map(tab => {
           const isActive = activeTab === tab.id;
+          const Icon = tab.icon;
           return (
             <TouchableOpacity
               key={tab.id}
               onPress={() => { setActiveTab(tab.id); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); }}
               className={`flex-1 flex-row items-center justify-center gap-1.5 py-2.5 rounded-lg ${isActive ? "bg-card shadow-sm" : ""}`}
             >
-              <tab.icon size={14} color={isActive ? "#22c55e" : "#888"} />
+              <Icon size={14} color={isActive ? "#22c55e" : "#888"} />
               <Text className={`text-[11px] font-bold ${isActive ? "text-foreground" : "text-muted-foreground"}`}>{tab.label}</Text>
             </TouchableOpacity>
           );
@@ -237,8 +247,8 @@ export default function PoliticianDashboardScreen() {
 
       {/* Content */}
       <ScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom + 20, 40) }} showsVerticalScrollIndicator={false}>
-        {activeTab === "pesquisas" && <PollsTab />}
-        {activeTab === "apostas" && <BetsTab />}
+        {activeTab === "pesquisas" && <PollsTab themes={profile.themes} />}
+        {activeTab === "apostas" && <BetsTab themes={profile.themes} />}
         {activeTab === "resultados" && (
           <View className="px-5 pt-4">
             <Text className="text-sm font-bold text-foreground">Relatórios em breve</Text>

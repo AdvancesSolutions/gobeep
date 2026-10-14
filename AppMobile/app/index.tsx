@@ -255,6 +255,12 @@ export default function OnboardingScreen() {
       opacity,
     };
   });
+
+  // DESABILITAR ONBOARDING PARA TESTES
+  useEffect(() => {
+    router.replace('/(tabs)');
+  }, []);
+
   useEffect(() => {
     if (step === -1) {
       faceRotate.value = withRepeat(

@@ -5,7 +5,7 @@
     "tvId": "cvXXqoG90owYqMNNAAAJ"
   },
   "123456": {
-    "beepix": 50,
+    "beepix": 3026,
     "paired": false,
     "favorites": [
       {
@@ -27,10 +27,9 @@
       "open": false
     },
     "nowWatching": {
-      "channelId": "c2",
-      "name": "Canal B",
-      "url": "",
-      "ts": 1786676119894
+      "channelId": "ch-custom",
+      "name": "Record (720p)",
+      "ts": 1787178518880
     },
     "reactions": [
       {
@@ -63,8 +62,536 @@
     "beepix": 0,
     "paired": false
   },
+  "229433": {
+    "beepix": 0,
+    "paired": false,
+    "stats": {
+      "reactionCount": 97,
+      "channels": [
+        "u3n3q",
+        "ch-7-maiba",
+        "ch-29-hfst2",
+        "ch-21-k0tsz",
+        "ch-3-gym33",
+        "ch-513-8d4e1",
+        "ch-275-r4rly"
+      ],
+      "watchStart": 1787012187482
+    },
+    "nowWatching": {
+      "channelId": "ch-275-r4rly",
+      "name": "SBT Ⓨ",
+      "url": "https://www.youtube.com/watch?v=ABVQXgr2LW4",
+      "logo": "https://logodownload.org/wp-content/uploads/2013/12/sbt-logo.png",
+      "ts": 1787147235245
+    },
+    "reactions": [
+      {
+        "emoji": "❤️",
+        "ts": 1787143921479
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787143921664
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787143921823
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787143921991
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787143922136
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787143922290
+      },
+      {
+        "emoji": "⚡",
+        "ts": 1787143923918
+      },
+      {
+        "emoji": "⚡",
+        "ts": 1787143924097
+      },
+      {
+        "emoji": "⚡",
+        "ts": 1787143924267
+      },
+      {
+        "emoji": "⚡",
+        "ts": 1787143924409
+      },
+      {
+        "emoji": "⚡",
+        "ts": 1787143924591
+      },
+      {
+        "emoji": "⚡",
+        "ts": 1787143924777
+      },
+      {
+        "emoji": "⚡",
+        "ts": 1787143924950
+      },
+      {
+        "emoji": "⚡",
+        "ts": 1787143925132
+      },
+      {
+        "emoji": "⚡",
+        "ts": 1787143925330
+      },
+      {
+        "emoji": "⚡",
+        "ts": 1787143925495
+      },
+      {
+        "emoji": "⚡",
+        "ts": 1787143925662
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787144147868
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787144151586
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787144151592
+      },
+      {
+        "emoji": "😂",
+        "ts": 1787144151592
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155178
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155191
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155195
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155195
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155196
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155196
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155196
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155196
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155196
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155196
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155196
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155196
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144155247
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144158877
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144158990
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144158991
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144158991
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144158991
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144158991
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144158991
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144158991
+      },
+      {
+        "emoji": "💛",
+        "ts": 1787144361100
+      },
+      {
+        "emoji": "💛",
+        "ts": 1787144361107
+      },
+      {
+        "emoji": "😂",
+        "ts": 1787144361107
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787144361107
+      },
+      {
+        "emoji": "💛",
+        "ts": 1787144365522
+      },
+      {
+        "emoji": "💛",
+        "ts": 1787144365527
+      },
+      {
+        "emoji": "💛",
+        "ts": 1787144365528
+      },
+      {
+        "emoji": "💛",
+        "ts": 1787144365528
+      }
+    ]
+  },
+  "404262": {
+    "beepix": 0,
+    "paired": false,
+    "tvId": "D_2z9Ad-Nkl7-CmeAAAz",
+    "stats": {
+      "reactionCount": 0,
+      "channels": [
+        "ch-3-6tinv",
+        "ch-84-f1hjs",
+        "ch-86-tvcln",
+        "ch-509-ch044"
+      ],
+      "watchStart": 1787152302964
+    },
+    "nowWatching": {
+      "channelId": "ch-509-ch044",
+      "name": "SBT Nacional (720p)",
+      "url": "http://45.190.28.50/SBT_HD/index.m3u8",
+      "logo": "https://i.imgur.com/tc1ALuu.png",
+      "ts": 1787152382805
+    }
+  },
+  "535268": {
+    "beepix": 0,
+    "paired": false
+  },
+  "595307": {
+    "beepix": 0,
+    "paired": true,
+    "tvId": "bEhdpL8NsNU5v2xwAAAC",
+    "mobileId": "cJ0rSnL5oWq_ZprWAAAD"
+  },
+  "646464": {
+    "beepix": 17574,
+    "paired": false,
+    "stats": {
+      "reactionCount": 88,
+      "channels": [
+        "ch-471-dbx8z"
+      ],
+      "watchStart": 1787144439067
+    },
+    "reactions": [
+      {
+        "emoji": "😮",
+        "ts": 1787154173914
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787154174089
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787154174244
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787154174401
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787154174555
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787154174736
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787154174870
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787154175072
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787154175192
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787154175338
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787154175513
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787154175711
+      },
+      {
+        "emoji": "😮",
+        "ts": 1787154175799
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787154179273
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787154179443
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787154179600
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787154179776
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787154179914
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787154180091
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787154180263
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787154180422
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787154180572
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787154180735
+      },
+      {
+        "emoji": "🎨",
+        "ts": 1787363705803
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363721567
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363721573
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363721574
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363721574
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363721574
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363721574
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363721574
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363721574
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363721574
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363721575
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363723505
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363723513
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363723519
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363723519
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363723519
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363723519
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363723519
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363723520
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363725603
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363725607
+      },
+      {
+        "emoji": "❤️",
+        "ts": 1787363725608
+      },
+      {
+        "emoji": "🧡",
+        "ts": 1787363725608
+      },
+      {
+        "emoji": "🧡",
+        "ts": 1787363725608
+      },
+      {
+        "emoji": "🧡",
+        "ts": 1787363725608
+      },
+      {
+        "emoji": "🧡",
+        "ts": 1787363725608
+      },
+      {
+        "emoji": "🧡",
+        "ts": 1787363727649
+      }
+    ],
+    "favorites": [
+      {
+        "id": "ch-3-6tinv",
+        "name": "+SBT Novelas (1080p) [Geo-blocked]",
+        "logo": "https://upload.wikimedia.org/wikipedia/pt/thumb/6/60/%2BSBT_2024.svg/960px-%2BSBT_2024.svg.png",
+        "group": "Series"
+      },
+      {
+        "id": "ch-3-kskkb",
+        "name": "+SBT Novelas (1080p) [Geo-blocked]",
+        "logo": "https://upload.wikimedia.org/wikipedia/pt/thumb/6/60/%2BSBT_2024.svg/960px-%2BSBT_2024.svg.png",
+        "group": "Series"
+      },
+      {
+        "id": "ch-471-dbx8z",
+        "name": "Rede Globo (720p)",
+        "logo": "https://i.imgur.com/O02TF2r.png",
+        "group": "Undefined"
+      },
+      {
+        "id": "ch-509-mkgm6",
+        "name": "SBT Nacional (720p)",
+        "logo": "https://i.imgur.com/tc1ALuu.png",
+        "group": "Undefined"
+      }
+    ],
+    "nowWatching": {
+      "channelId": "ch-custom",
+      "name": "SBT Nacional (720p)",
+      "ts": 1788915134567
+    }
+  },
   "688350": {
     "beepix": 0,
     "paired": false
+  },
+  "847645": {
+    "beepix": 48,
+    "paired": true,
+    "tvId": "fRPEnvzUGtjyqJL_AAAT",
+    "mobileId": "sUwccJQX041ulWFsAAAK",
+    "stats": {
+      "reactionCount": 0,
+      "channels": [
+        "ch-509-ch044"
+      ],
+      "watchStart": 1787162008778
+    },
+    "nowWatching": {
+      "channelId": "ch-509-ch044",
+      "name": "SBT Nacional (720p)",
+      "url": "http://45.190.28.50/SBT_HD/index.m3u8",
+      "logo": "https://i.imgur.com/tc1ALuu.png",
+      "ts": 1787162008778
+    }
+  },
+  "888999": {
+    "beepix": 0,
+    "paired": true,
+    "tvId": "0B8qsFoYMeH0dFJ4AAAC",
+    "mobileId": "EOoueXhHySVhfENtAAAD"
   }
 }

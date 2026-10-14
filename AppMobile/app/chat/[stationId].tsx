@@ -1,28 +1,50 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, Dimensions, StyleSheet } from 'react-native';
-import { useLocalSearchParams, router } from 'expo-router';
+import { useLocalSearchParams, router, Stack } from 'expo-router';
 import { io } from 'socket.io-client';
 import Constants from 'expo-constants';
-import { ChevronLeft, Send, Zap, User, AlertCircle } from 'lucide-react-native';
+import { ChevronLeft, Send, Zap, User, AlertCircle, MessageSquare, Tv, BellRing, Sparkles } from 'lucide-react-native';
 import { getStation } from '../../data/stations';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '../../contexts/AuthContext';
-import Animated, { FadeInUp, FadeInDown } from 'react-native-reanimated';
-import { TVControlButton } from '../../components/TVControlButton';
+import Animated, { FadeInUp, FadeInDown, useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, withSequence } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
+import { usePoints } from '../../contexts/PointsContext';
+import { PageHeader } from '../../components/PageHeader';
 
 const hostIp = Constants.expoConfig?.hostUri?.split(':')[0] || '10.0.2.2';
 const socket = io(`http://${hostIp}:3002`);
 
 export default function ChatScreen() {
+  const { width } = Dimensions.get('window');
   const { stationId } = useLocalSearchParams<{ stationId: string }>();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
+  const { totalPoints } = usePoints();
   const station = getStation(stationId || "");
 
   const [messages, setMessages] = useState<any[]>([]);
   const [inputText, setInputText] = useState("");
   const scrollViewRef = useRef<ScrollView>(null);
+
+  // Glare Animation Effect
+  const glareX = useSharedValue(-width);
+  useEffect(() => {
+    glareX.value = withRepeat(
+      withSequence(
+        withTiming(width * 1.5, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
+        withTiming(-width, { duration: 0 }),
+        withTiming(-width, { duration: 4000 })
+      ),
+      -1,
+      false
+    );
+  }, []);
+
+  const glareStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: glareX.value }, { skewX: '-12deg' }],
+  }));
 
   useEffect(() => {
     if (!stationId) return;
@@ -55,8 +77,6 @@ export default function ChatScreen() {
   const handleSend = () => {
     if (!inputText.trim()) return;
 
-    // Verifica se é um BUZZ (Mencionando alguém com comando especial ou botão especial)
-    // Para simplificar, o envio de Buzz será via um botão ao lado se o texto tiver @alguem
     const msg = {
       id: Math.random().toString(36).substr(2, 9),
       stationId,
@@ -68,14 +88,12 @@ export default function ChatScreen() {
 
     socket.emit('chat_message', msg);
     setInputText("");
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   };
 
   const handleBuzz = () => {
-    // Procura se tem algum @nome no input
     const mentionMatch = inputText.match(/@(\w+)/);
     const targetUser = mentionMatch ? mentionMatch[1] : "Todos";
-    
-    AlertCircle; // just imported to use if needed
     
     socket.emit('send_buzz', {
       fromUser: user?.name || "Usuário BEEP",
@@ -83,7 +101,6 @@ export default function ChatScreen() {
       emoji: "🚨"
     });
     
-    // Mostra localmente
     setMessages((prev) => [...prev, {
       id: Math.random().toString(36).substr(2, 9),
       type: 'system',
@@ -98,75 +115,127 @@ export default function ChatScreen() {
   const Icon = station.icon;
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      {/* Header estilo WhatsApp */}
-      <View className="flex-row items-center px-2 py-3 bg-card border-b border-border shadow-sm">
-        <TouchableOpacity onPress={() => router.back()} className="p-2">
-          <ChevronLeft color="#fff" size={28} />
-        </TouchableOpacity>
-        
-        <View className="w-10 h-10 rounded-full bg-primary/20 items-center justify-center mr-3">
-          <Icon color="#ffcc00" size={20} />
-        </View>
-        
-        <View className="flex-1">
-          <Text className="text-white font-bold text-lg">{station.name}</Text>
-          <Text className="text-green-400 text-xs font-semibold">142 Beepers online</Text>
-        </View>
+    <View className="flex-1 bg-background">
+      <Stack.Screen options={{ headerShown: false }} />
+      <PageHeader title={station.name} totalPoints={totalPoints} />
 
-        <TVControlButton />
+      {/* Header Status Card no padrão Controle TV / Carteira */}
+      <View className="px-4 pt-2 pb-2">
+        <Animated.View
+          entering={FadeInDown.delay(100).springify()}
+          className="rounded-2xl overflow-hidden mb-3"
+          style={{ elevation: 6, shadowColor: '#ffcc00', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.2, shadowRadius: 20 }}
+        >
+          <LinearGradient
+            colors={['#ffcc00', '#ffcc00', '#d97706']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ padding: 16, position: 'relative' }}
+          >
+            <Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, width: '50%', backgroundColor: 'rgba(255,255,255,0.15)' }, glareStyle]} />
+
+            <View className="flex-row items-center justify-between mb-1">
+              <View className="flex-row items-center gap-2">
+                <Icon size={16} color="rgba(0,0,0,0.8)" />
+                <Text className="text-xs font-semibold uppercase tracking-wider text-black/70">CHAT DA EMISSORA</Text>
+              </View>
+              <View className="flex-row items-center gap-1 bg-black/10 rounded-xl px-2.5 py-1">
+                <Text className="text-[10px] font-bold text-black">🟢 142 BEEPERS</Text>
+              </View>
+            </View>
+
+            <View className="mb-2">
+              <Text className="text-2xl font-black text-black tracking-wide" numberOfLines={1}>
+                {station.name} ({station.freq})
+              </Text>
+            </View>
+
+            <View className="flex-row gap-2">
+              <View className="flex-row items-center gap-1.5 bg-black/10 rounded-xl px-2.5 py-1">
+                <Zap size={10} color="#000" />
+                <Text className="text-[10px] font-bold text-black/90">Sala Criptografada</Text>
+              </View>
+            </View>
+          </LinearGradient>
+        </Animated.View>
+
+        {/* Grid de Ações Rápidas */}
+        <View className="flex-row gap-3 mb-2">
+          <TouchableOpacity
+            onPress={handleBuzz}
+            className="flex-1 flex-row items-center justify-center gap-2 bg-card rounded-xl p-2.5 border border-border/50"
+          >
+            <BellRing size={16} color="#eab308" />
+            <Text className="text-xs font-bold text-foreground">Enviar Buzz 🚨</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => router.push('/tv-remote')}
+            className="flex-1 flex-row items-center justify-center gap-2 bg-card rounded-xl p-2.5 border border-border/50"
+          >
+            <Tv size={16} color="#3b82f6" />
+            <Text className="text-xs font-bold text-foreground">Controle TV 📺</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
-      {/* Area de Mensagens */}
-      <ScrollView 
-        ref={scrollViewRef}
-        className="flex-1 px-4"
-        contentContainerStyle={{ paddingVertical: 16, gap: 12 }}
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
+        keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
+        style={{ flex: 1 }}
       >
-        <View className="bg-yellow-500/10 self-center px-4 py-2 rounded-xl mb-4 border border-yellow-500/20">
-          <Text className="text-yellow-500 text-xs text-center">
-            As mensagens são criptografadas e restritas a ouvintes ativos.
-          </Text>
-        </View>
+        {/* Area de Mensagens */}
+        <ScrollView 
+          ref={scrollViewRef}
+          className="flex-1 px-4"
+          contentContainerStyle={{ paddingVertical: 12, gap: 10 }}
+        >
+          <View className="bg-primary/10 self-center px-4 py-2 rounded-xl mb-3 border border-primary/20">
+            <Text className="text-primary text-xs text-center font-semibold">
+              Mensagens sincronizadas em tempo real com os ouvintes.
+            </Text>
+          </View>
 
-        {messages.map((msg, idx) => {
-          if (msg.type === 'system') {
+          {messages.map((msg, idx) => {
+            if (msg.type === 'system') {
+              return (
+                <Animated.View entering={FadeInDown.springify()} key={msg.id || idx} className="self-center bg-muted/60 px-3 py-1 rounded-full">
+                  <Text className="text-muted-foreground text-[10px]">{msg.text}</Text>
+                </Animated.View>
+              );
+            }
+
+            const isMe = msg.user === (user?.name || "Usuário BEEP");
+
             return (
-              <Animated.View entering={FadeInDown.springify()} key={msg.id || idx} className="self-center bg-muted/50 px-3 py-1 rounded-full">
-                <Text className="text-muted-foreground text-[10px]">{msg.text}</Text>
+              <Animated.View 
+                entering={FadeInUp.springify()} 
+                key={msg.id} 
+                className={`max-w-[80%] ${isMe ? 'self-end' : 'self-start'}`}
+              >
+                {!isMe && <Text className="text-[10px] text-muted-foreground ml-1 mb-1 font-semibold">{msg.user}</Text>}
+                <View className={`px-4 py-2.5 rounded-2xl ${isMe ? 'bg-primary rounded-tr-sm' : 'bg-card rounded-tl-sm border border-border/50'}`}>
+                  <Text className={`text-sm ${isMe ? 'text-black font-semibold' : 'text-foreground'}`}>{msg.text}</Text>
+                  <Text className={`text-[9px] self-end mt-1 ${isMe ? 'text-black/60 font-bold' : 'text-muted-foreground'}`}>{msg.time}</Text>
+                </View>
               </Animated.View>
             );
-          }
+          })}
+        </ScrollView>
 
-          const isMe = msg.user === (user?.name || "Usuário BEEP");
-
-          return (
-            <Animated.View 
-              entering={FadeInUp.springify()} 
-              key={msg.id} 
-              className={`max-w-[80%] ${isMe ? 'self-end' : 'self-start'}`}
-            >
-              {!isMe && <Text className="text-[10px] text-muted-foreground ml-1 mb-1">{msg.user}</Text>}
-              <View className={`px-4 py-2.5 rounded-2xl ${isMe ? 'bg-[#005c4b] rounded-tr-sm' : 'bg-card rounded-tl-sm border border-border/50'}`}>
-                <Text className={`text-base ${isMe ? 'text-white' : 'text-foreground'}`}>{msg.text}</Text>
-                <Text className={`text-[9px] self-end mt-1 ${isMe ? 'text-white/60' : 'text-muted-foreground'}`}>{msg.time}</Text>
-              </View>
-            </Animated.View>
-          );
-        })}
-      </ScrollView>
-
-      {/* Input Area */}
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-        <View className="flex-row items-end px-3 py-3 bg-background border-t border-border/30 gap-2 pb-6">
-          <View className="flex-1 bg-card rounded-3xl border border-border/50 flex-row items-center px-4 min-h-[48px]">
+        {/* Input Area estilo WhatsApp/Telegram */}
+        <View 
+          className="flex-row items-center px-3 py-3 bg-background border-t border-border/30 gap-2"
+          style={{ paddingBottom: Math.max(insets.bottom + 8, 16) }}
+        >
+          <View className="flex-1 bg-card rounded-full border border-border/50 flex-row items-center px-4 min-h-[48px]">
             <TextInput
-              className="flex-1 text-white py-3 text-base"
-              placeholder="Digite uma mensagem ou @usuario..."
+              className="flex-1 text-foreground py-2 text-sm"
+              placeholder="Digite uma mensagem..."
               placeholderTextColor="#666"
               value={inputText}
               onChangeText={setInputText}
-              multiline
+              onSubmitEditing={handleSend}
             />
             {inputText.includes('@') && (
               <TouchableOpacity onPress={handleBuzz} className="ml-2 w-8 h-8 rounded-full bg-yellow-500/20 items-center justify-center">
@@ -180,7 +249,7 @@ export default function ChatScreen() {
             className={`w-12 h-12 rounded-full items-center justify-center ${inputText.trim() ? 'bg-primary' : 'bg-muted'}`}
             disabled={!inputText.trim()}
           >
-            <Send color={inputText.trim() ? '#000' : '#666'} size={20} style={{ marginLeft: 4 }} />
+            <Send color={inputText.trim() ? '#000' : '#666'} size={18} style={{ marginLeft: 2 }} />
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>

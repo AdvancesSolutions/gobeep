@@ -37,6 +37,17 @@ Servidor complementar em Node.js de suporte para testes rápidos de conexões We
 
 Certifique-se de ter o **Node.js** instalado na sua máquina (recomendado v18 ou superior).
 
+### ⚡ Atalho Rápido (Início Automático)
+Na pasta raiz do projeto, basta dar um duplo clique ou executar:
+```sh
+iniciar_tudo.bat
+# ou
+start_all.bat
+```
+Isso abrirá automaticamente janelas dedicadas para cada serviço (Servidor Socket, AppWeb TV, AppDash, Painel Admin e AppMobile Expo).
+
+---
+
 ### 1. Rodando o Painel Administrativo (Raiz)
 Na pasta raiz do projeto:
 ```sh

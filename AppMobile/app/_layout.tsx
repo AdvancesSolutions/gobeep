@@ -82,6 +82,7 @@ Notifications.addNotificationResponseReceivedListener(response => {
 import { NotificationsProvider } from '../contexts/NotificationsContext';
 import { PointsProvider } from '../contexts/PointsContext';
 import { GamificationProvider } from '../contexts/GamificationContext';
+import { SocketProvider } from '../src/contexts/SocketContext';
 
 import { StatusBar } from 'expo-status-bar';
 
@@ -132,12 +133,14 @@ function RootLayoutNav() {
       <NotificationsProvider>
         <PointsProvider>
           <GamificationProvider>
-            <StatusBar style="light" translucent />
+            <SocketProvider>
+              <StatusBar style="light" translucent />
             <Stack>
               <Stack.Screen name="index" options={{ headerShown: false }} />
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-              <Stack.Screen name="chat" options={{ headerShown: false }} />
+              <Stack.Screen name="chat/[stationId]" options={{ headerShown: false }} />
               <Stack.Screen name="tv-chat" options={{ headerShown: false }} />
+              <Stack.Screen name="tv-remote" options={{ headerShown: false }} />
               <Stack.Screen name="recognition" options={{ headerShown: false }} />
               <Stack.Screen name="presenter" options={{ headerShown: false }} />
               <Stack.Screen name="advertiser" options={{ headerShown: false }} />
@@ -145,6 +148,7 @@ function RootLayoutNav() {
               <Stack.Screen name="politician" options={{ headerShown: false }} />
               <Stack.Screen name="audio-director" options={{ headerShown: false }} />
               <Stack.Screen name="stationprofile" options={{ headerShown: false }} />
+              <Stack.Screen name="snap-scanner" options={{ headerShown: false }} />
               <Stack.Screen name="detail" options={{ headerShown: false }} />
               <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
               <Stack.Screen name="+not-found" />
@@ -191,6 +195,7 @@ function RootLayoutNav() {
                 </View>
               </View>
             )}
+            </SocketProvider>
           </GamificationProvider>
         </PointsProvider>
       </NotificationsProvider>

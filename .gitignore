@@ -1,1 +1,14 @@
 node_modules
+
+# Artefatos de build / empacotamento
+AppMobile.zip
+*.apk
+*.aab
+
+# Logs
+*.log
+*.err
+
+# Artefatos de sistema
+Thumbs.db
+.DS_Store

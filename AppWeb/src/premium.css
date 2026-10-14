@@ -1,0 +1,237 @@
+/* ============================================================
+   BeepApp TV — Design System Premium
+   Glassmorphism, gradientes dourados, ambientes animados.
+   (CSS puro — importado após index.css)
+   ============================================================ */
+
+html, body, #root {
+  height: 100%;
+}
+body {
+  background: #0a0a0c;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ffcc00, #ff9d00);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ---- Glass (otimizado sem backdrop-filter para 60 FPS na TV) ---- */
+.glass {
+  background: rgba(24, 24, 30, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.glass-strong {
+  background: rgba(14, 14, 18, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+.glass-yellow {
+  background: rgba(35, 30, 10, 0.94);
+  border: 1px solid rgba(255, 204, 0, 0.3);
+}
+
+/* ---- Textos em gradiente ---- */
+.text-gradient-gold {
+  background: linear-gradient(135deg, #ffffff 0%, #ffe27a 45%, #ffcc00 75%, #ff9d00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.text-gradient-subtle {
+  background: linear-gradient(180deg, #ffffff 0%, #b9b9c4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---- Foco premium (anel dourado + glow) ---- */
+.premium-focus {
+  box-shadow:
+    0 0 0 2px rgba(255, 204, 0, 0.95),
+    0 0 20px 2px rgba(255, 204, 0, 0.4);
+  border-color: transparent !important;
+}
+.premium-focus-soft {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9), 0 0 16px rgba(255, 255, 255, 0.2);
+  border-color: transparent !important;
+}
+
+/* ---- Borda em gradiente ---- */
+.border-gradient-gold { position: relative; }
+.border-gradient-gold::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: linear-gradient(135deg, #ffcc00, #ff9d00, rgba(255, 204, 0, 0.1));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ---- Brilhos ---- */
+.glow-gold { box-shadow: 0 0 30px rgba(255, 204, 0, 0.35); }
+.glow-gold-lg { box-shadow: 0 0 60px rgba(255, 204, 0, 0.45); }
+.glow-soft { box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); }
+
+/* ---- Fundo ambiente estatico ultra-rapido para TV ---- */
+.tv-ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle at 20% 20%, rgba(255, 204, 0, 0.12), transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(120, 80, 255, 0.08), transparent 50%);
+  transition: background 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.tv-ambient__blob { display: none; }
+.tv-ambient__grain { display: none; }
+
+/* ---- Temas Visuais Remotos da TV ---- */
+.theme-cyberpunk {
+  filter: contrast(1.12) saturate(1.35);
+}
+.theme-cyberpunk .tv-ambient {
+  background: radial-gradient(circle at 20% 20%, rgba(250, 204, 21, 0.4), transparent 55%),
+              radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.4), transparent 55%),
+              radial-gradient(circle at 50% 80%, rgba(6, 182, 212, 0.4), transparent 65%) !important;
+}
+
+.theme-gold .tv-ambient {
+  background: radial-gradient(circle at 20% 20%, rgba(251, 191, 36, 0.45), transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(217, 119, 6, 0.35), transparent 55%) !important;
+}
+
+.theme-emerald .tv-ambient {
+  background: radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.45), transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(20, 184, 166, 0.35), transparent 55%) !important;
+}
+
+.theme-neon .tv-ambient {
+  background: radial-gradient(circle at 20% 20%, rgba(6, 182, 212, 0.45), transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.35), transparent 55%) !important;
+}
+
+.theme-blood .tv-ambient {
+  background: radial-gradient(circle at 25% 25%, rgba(185, 28, 28, 0.55), transparent 50%),
+              radial-gradient(circle at 75% 75%, rgba(220, 38, 38, 0.3), transparent 55%) !important;
+}
+.theme-blood { filter: contrast(1.08) saturate(1.2); }
+
+.theme-arctic .tv-ambient {
+  background: radial-gradient(circle at 30% 20%, rgba(226, 232, 240, 0.25), transparent 55%),
+              radial-gradient(circle at 70% 70%, rgba(148, 163, 184, 0.15), transparent 55%) !important;
+}
+.theme-arctic { filter: brightness(1.08) saturate(0.75); }
+
+.theme-sunset .tv-ambient {
+  background: radial-gradient(circle at 20% 10%, rgba(249, 115, 22, 0.5), transparent 50%),
+              radial-gradient(circle at 80% 60%, rgba(234, 88, 12, 0.35), transparent 55%),
+              radial-gradient(circle at 50% 90%, rgba(239, 68, 68, 0.3), transparent 60%) !important;
+}
+
+.theme-galaxy .tv-ambient {
+  background: radial-gradient(circle at 20% 20%, rgba(124, 58, 237, 0.55), transparent 50%),
+              radial-gradient(circle at 80% 80%, rgba(168, 85, 247, 0.35), transparent 55%),
+              radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.2), transparent 70%) !important;
+}
+.theme-galaxy { filter: contrast(1.1) saturate(1.3); }
+
+.theme-retro .tv-ambient {
+  background: radial-gradient(circle at 25% 25%, rgba(132, 204, 22, 0.45), transparent 50%),
+              radial-gradient(circle at 75% 75%, rgba(101, 163, 13, 0.3), transparent 55%) !important;
+}
+
+
+/* ---- Ken Burns sutil ---- */
+.kenburns { animation: kenburns 24s ease-in-out infinite alternate; }
+
+/* ---- Shimmer para CTAs ---- */
+.shimmer { position: relative; overflow: hidden; }
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.35) 50%, transparent 70%);
+  animation: shimmer 3.5s ease-in-out infinite;
+}
+
+/* ---- Cartões com elevação premium ---- */
+.card-premium {
+  background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(8px) saturate(130%);
+  -webkit-backdrop-filter: blur(8px) saturate(130%);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+}
+.card-premium:hover {
+  border-color: rgba(255, 255, 255, 0.16);
+  transform: translateY(-4px);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.55);
+}
+
+.custom-scrollbar::-webkit-scrollbar { width: 10px; height: 10px; }
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #ffcc00, #ff9d00);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+@keyframes floatBlob {
+  0%   { transform: translate(0, 0) scale(1); }
+  33%  { transform: translate(4vw, 3vh) scale(1.1); }
+  66%  { transform: translate(-3vw, 4vh) scale(0.95); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes kenburns {
+  0%   { transform: scale(1.05) translate(0, 0); }
+  100% { transform: scale(1.18) translate(-2%, -2%); }
+}
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in { animation: fadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.92); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.animate-pop-in { animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes glowPulse {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255,204,0,0.9), 0 0 22px 2px rgba(255,204,0,0.4); }
+  50%      { box-shadow: 0 0 0 3px rgba(255,204,0,1), 0 0 42px 6px rgba(255,204,0,0.6); }
+}
+.animate-glow-pulse { animation: glowPulse 2.2s ease-in-out infinite; }
+
+@keyframes scorePop {
+  0%   { transform: translateY(20px) scale(0.6); opacity: 0; }
+  15%  { transform: translateY(0) scale(1.2); opacity: 1; }
+  85%  { transform: translateY(-10px) scale(1); opacity: 1; }
+  100% { transform: translateY(-40px) scale(0.9); opacity: 0; }
+}
+@keyframes flyUp {
+  0%   { transform: translateY(0) scale(0.6); opacity: 0; }
+  15%  { transform: translateY(-10vh) scale(1.3); opacity: 1; }
+  100% { transform: translateY(-90vh) scale(1); opacity: 0; }
+}
+
+@keyframes slideUpFade {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.animate-slide-up { animation: slideUpFade 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }

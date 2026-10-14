@@ -1,15 +1,22 @@
+import { lazy, Suspense } from "react";
 import { HashRouter, Routes, Route } from "react-router-dom";
-import DashboardLayout from "./layouts/DashboardLayout";
-import MapDashboard from "./pages/broadcaster/MapDashboard";
-import CampaignPlanner from "./pages/advertiser/CampaignPlanner";
-import RewardManager from "./pages/advertiser/RewardManager";
-import PollManager from "./pages/politician/PollManager";
 import TVClient from './pages/tv/TVClient';
 
-// Temporary placeholder components
-const Overview = () => <div className="text-2xl font-bold">Bem-vindo ao Beep SaaS Dashboard</div>;
-const Broadcaster = () => <div className="text-2xl font-bold">Painel das Emissoras</div>;
-const Politician = () => <div className="text-2xl font-bold">Painel Político</div>;
+// Lazy loading dos dashboards pesados (Recharts, Leaflet, tabelas)
+// para que o bundle do TV Client carregue instantaneamente na Smart TV
+const DashboardLayout = lazy(() => import("./layouts/DashboardLayout"));
+const Overview = lazy(() => import("./pages/Overview"));
+const BroadcasterDashboard = lazy(() => import("./pages/broadcaster/BroadcasterDashboard"));
+const ProgramSchedule = lazy(() => import("./pages/broadcaster/ProgramSchedule"));
+const Revenue = lazy(() => import("./pages/broadcaster/Revenue"));
+const CampaignPlanner = lazy(() => import("./pages/advertiser/CampaignPlanner"));
+const RewardManager = lazy(() => import("./pages/advertiser/RewardManager"));
+const PerformanceReport = lazy(() => import("./pages/advertiser/PerformanceReport"));
+const MediaInventory = lazy(() => import("./pages/advertiser/MediaInventory"));
+const PollManager = lazy(() => import("./pages/politician/PollManager"));
+const PublicAgenda = lazy(() => import("./pages/politician/PublicAgenda"));
+const SentimentAnalysis = lazy(() => import("./pages/politician/SentimentAnalysis"));
+const Transparency = lazy(() => import("./pages/politician/Transparency"));
 
 function App() {
   // Detect if running on LG webOS TV
@@ -27,21 +34,35 @@ function App() {
 
   return (
     <HashRouter>
-      <Routes>
-        {/* WebOS TV Client */}
-        <Route path="/tv" element={<TVClient />} />
+      <Suspense fallback={<div className="min-h-screen bg-[#07090E] flex items-center justify-center text-white/50 text-sm font-sans">Carregando painel...</div>}>
+        <Routes>
+          {/* WebOS TV Client */}
+          <Route path="/tv" element={<TVClient />} />
 
-        {/* Dashboard Layout */}
-        <Route path="/" element={<DashboardLayout />}>
-          <Route index element={<Overview />} />
-          <Route path="broadcaster" element={<Broadcaster />} />
-          <Route path="map" element={<MapDashboard />} />
-          <Route path="advertiser" element={<CampaignPlanner />} />
-          <Route path="reward-manager" element={<RewardManager />} />
-          <Route path="politician" element={<Politician />} />
-          <Route path="poll-manager" element={<PollManager />} />
-        </Route>
-      </Routes>
+          {/* Dashboard Layout */}
+          <Route path="/" element={<DashboardLayout />}>
+            <Route index element={<Overview />} />
+
+            {/* Emissora */}
+            <Route path="broadcaster" element={<BroadcasterDashboard />} />
+            <Route path="map" element={<BroadcasterDashboard />} />
+            <Route path="broadcaster/schedule" element={<ProgramSchedule />} />
+            <Route path="broadcaster/revenue" element={<Revenue />} />
+
+            {/* Anunciante */}
+            <Route path="advertiser" element={<CampaignPlanner />} />
+            <Route path="advertiser/rewards" element={<RewardManager />} />
+            <Route path="advertiser/reports" element={<PerformanceReport />} />
+            <Route path="advertiser/inventory" element={<MediaInventory />} />
+
+            {/* Político */}
+            <Route path="politician/polls" element={<PollManager />} />
+            <Route path="politician/agenda" element={<PublicAgenda />} />
+            <Route path="politician/sentiment" element={<SentimentAnalysis />} />
+            <Route path="politician/transparency" element={<Transparency />} />
+          </Route>
+        </Routes>
+      </Suspense>
     </HashRouter>
   );
 }

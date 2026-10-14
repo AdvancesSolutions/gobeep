@@ -1,17 +1,99 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, TextInput, FlatList, Share } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, FlatList, Share, Dimensions, StyleSheet, ActivityIndicator } from 'react-native';
+import { Tv, QrCode, Zap, RefreshCw, Radio, Check, Copy, X, Key, Share2, Sparkles, Trophy, Wifi, AlertCircle, CheckCircle2, Sliders, MessageSquare, Play, Pause, Volume2, VolumeX, Heart, Flame, Scan, Camera } from 'lucide-react-native';
+import Animated, { FadeIn, FadeInDown, SlideInDown, SlideOutDown, useSharedValue, useAnimatedStyle, withRepeat, withTiming, Easing, withSequence } from 'react-native-reanimated';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { useTVSocket } from '../contexts/SocketContext';
+import { usePoints } from '../../contexts/PointsContext';
+import { PageHeader } from '../../components/PageHeader';
 import PairingContainer from './PairingContainer';
+import { ShopTheLookNotification } from './ShopTheLookNotification';
+import { FxEnergyBooster } from './FxEnergyBooster';
 
-const EMOJIS = ['🔥', '❤️', '😂', '😮', '👏', '🎉', '💛', '⚡'];
+const EMOJIS = ['❤️', '🧡', '💛', '💚', '💙', '💜', '🌈', '🎨'];
 
 export const TVRemote = () => {
-  const { connected, pairedRoom, pairStatus, pairError, tvOnline, sendReaction, changeChannelById, requestChannels, channels, sendChat, chatMessages, favorites, toggleFavorite, sendControl, votePoll, castVote, sendKey, nowWatching, setNowWatching, reactionFeed, stats, getStats, beepix, getBeepix, autoPair, pairedTVs, activePin, selectTV } = useTVSocket();
-  const [paired, setPaired] = useState(false);
+  const { width } = Dimensions.get('window');
+  const {
+    connected,
+    pairedRoom,
+    pairStatus,
+    pairError,
+    tvOnline,
+    sendReaction,
+    changeChannelById,
+    requestChannels,
+    channels,
+    sendChat,
+    chatMessages,
+    favorites,
+    toggleFavorite,
+    sendControl,
+    votePoll,
+    castVote,
+    sendKey,
+    nowWatching,
+    setNowWatching,
+    reactionFeed,
+    stats,
+    getStats,
+    beepix,
+    getBeepix,
+    autoPair,
+    pairedTVs,
+    activePin,
+    selectTV,
+    resetPair,
+    sendMouse,
+    sendMouseClick,
+    adState,
+  } = useTVSocket();
+
+  const { totalPoints } = usePoints();
   const [chatText, setChatText] = useState('');
   const [toast, setToast] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<'remote' | 'channels' | 'chat' | 'stats'>('remote');
+  const [showTrackpad, setShowTrackpad] = useState(false);
+  const trackpadTouchRef = React.useRef<{ x: number; y: number } | null>(null);
+  const trackpadTsRef = React.useRef<number>(0);
+  const [searchQuery, setSearchQuery] = useState('');
 
-  // Notificação quando a TV muda de status (opção 13).
+  // Glare Animation Effect
+  const glareX = useSharedValue(-width);
+  useEffect(() => {
+    glareX.value = withRepeat(
+      withSequence(
+        withTiming(width * 1.5, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
+        withTiming(-width, { duration: 0 }),
+        withTiming(-width, { duration: 4000 })
+      ),
+      -1,
+      false
+    );
+  }, []);
+
+  const glareStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: glareX.value }, { skewX: '-12deg' }],
+  }));
+
+  // Pulsing Dot Animation
+  const dotAnim = useSharedValue(0);
+  useEffect(() => {
+    dotAnim.value = withRepeat(
+      withTiming(1, { duration: 2000, easing: Easing.inOut(Easing.ease) }),
+      -1,
+      true
+    );
+  }, []);
+
+  const dotStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: 1 + dotAnim.value * 0.4 }],
+    opacity: 1 - dotAnim.value * 0.4,
+  }));
+
+  // Toast quando o status da TV muda
   const prevOnline = React.useRef(tvOnline);
   useEffect(() => {
     if (prevOnline.current !== tvOnline) {
@@ -22,349 +104,482 @@ export const TVRemote = () => {
     }
   }, [tvOnline]);
 
-  // Gera o deep link e compartilha (opção 12).
+  useEffect(() => {
+    if (tvOnline) requestChannels();
+  }, [tvOnline, requestChannels]);
+
   const shareChannel = async (ch: { id: string; name: string }) => {
     if (!ch?.id) return;
     const link = `beepapp://watch?channel=${encodeURIComponent(ch.id)}`;
     try {
       await Share.share({ message: `Assista ${ch.name} na BeepApp TV: ${link}` });
-    } catch { /* usuário cancelou */ }
+    } catch {}
   };
-
-  // Só considera pareado quando o servidor confirma (pairStatus='paired'),
-  // não no momento do envio do PIN.
-  if (pairStatus === 'paired' && !paired) setPaired(true);
-
-  if (!paired) {
-    return (
-      <View style={styles.wrap}>
-        <Text style={styles.status}>{connected ? '🟢 Conectado à TV' : '🟡 Conectando...'}</Text>
-        <PairingContainer
-          onPairSuccess={() => {}}
-          onClose={() => {}}
-        />
-      </View>
-    );
-  }
-
-  // Atualiza a lista de canais quando a TV fica online.
-  useEffect(() => {
-    if (tvOnline) requestChannels();
-  }, [tvOnline, requestChannels]);
 
   const send = () => {
-    if (chatText.trim()) { sendChat(chatText); setChatText(''); }
+    if (chatText.trim()) {
+      sendChat(chatText);
+      setChatText('');
+    }
   };
 
+  const isPaired = pairStatus === 'paired' || (pairedTVs && pairedTVs.length > 0);
+
   return (
-    <View style={styles.wrap}>
+    <View className="flex-1 bg-background">
+      <PageHeader title={isPaired ? "Controle Remoto" : "Conectar TV"} totalPoints={totalPoints} />
+
       {toast && (
-        <View style={[styles.toast, tvOnline ? styles.toastOn : styles.toastOff]}>
-          <Text style={styles.toastText}>{toast}</Text>
-        </View>
-      )}
-      <ScrollView style={styles.scroll}>
-        <Text style={styles.title}>🎮 Controle BeepApp TV</Text>
-
-        {/* Seletor de TV (1 celular controla várias TVs) */}
-        {pairedTVs.length > 1 && (
-          <View style={styles.tvSelector}>
-            <Text style={styles.section}>📺 TVs pareadas ({pairedTVs.length})</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tvRow}>
-              {pairedTVs.map((t) => (
-                <TouchableOpacity
-                  key={t.pin}
-                  style={[styles.tvChip, activePin === t.pin && styles.tvChipActive]}
-                  onPress={() => selectTV(t.pin)}
-                >
-                  <Text style={[styles.tvChipText, activePin === t.pin && styles.tvChipTextActive]}>{t.name}</Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
-          </View>
-        )}
-
-        {/* Perfil único Beepix (servidor) */}
-        <View style={styles.profileBox}>
-          <Text style={styles.profileLabel}>⭐ Perfil Beepix</Text>
-          <Text style={styles.profileBeepix}>{beepix != null ? beepix.toLocaleString('pt-BR') : '—'}</Text>
-          <TouchableOpacity style={styles.profileBtn} onPress={getBeepix}><Text style={styles.profileBtnText}>🔄 Sincronizar</Text></TouchableOpacity>
-        </View>
-
-      <Text style={styles.status}>
-        Sala: {pairedRoom}  {tvOnline ? '🟢 TV Online' : '🔴 TV Offline'}
-      </Text>
-
-      {nowWatching && (
-        <View style={styles.nowBox}>
-          <Text style={styles.nowLabel}>📺 Assistindo agora</Text>
-          <Text style={styles.nowName}>{nowWatching.name}</Text>
-          <View style={styles.nowBtns}>
-            <TouchableOpacity style={styles.nowBtn} onPress={() => changeChannelById(nowWatching.channelId || '')}>
-              <Text style={styles.nowBtnText}>▶ Continuar na TV</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.nowBtn, styles.nowBtn2]} onPress={() => setNowWatching(nowWatching)}>
-              <Text style={styles.nowBtnText}>🔄 Sincronizar</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        <Animated.View
+          entering={FadeInDown}
+          className={`mx-4 mt-2 p-3 rounded-xl items-center ${tvOnline ? 'bg-green-600' : 'bg-red-600'}`}
+        >
+          <Text className="text-white font-bold text-sm">{toast}</Text>
+        </Animated.View>
       )}
 
-      <Text style={styles.section}>📊 Estatísticas</Text>
-      {stats ? (
-        <View style={styles.statsBox}>
-          <View style={styles.statsRow}>
-            <View style={styles.statCard}><Text style={styles.statNum}>{stats.reactionCount}</Text><Text style={styles.statLbl}>Reações</Text></View>
-            <View style={styles.statCard}><Text style={styles.statNum}>{stats.channelsWatched}</Text><Text style={styles.statLbl}>Canais</Text></View>
-            <View style={styles.statCard}><Text style={styles.statNum}>{Math.floor(stats.watchSeconds / 60)}</Text><Text style={styles.statLbl}>Min assist.</Text></View>
-          </View>
-          <View style={styles.statsBeepix}><Text style={styles.statBeepixText}>⭐ Beepix: {stats.beepix}</Text></View>
-          <TouchableOpacity style={styles.statsBtn} onPress={getStats}><Text style={styles.statsBtnText}>🔄 Atualizar</Text></TouchableOpacity>
-        </View>
-      ) : (
-        <Text style={styles.hint}>Carregando estatísticas...</Text>
-      )}
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+        {/* Connection Balance-style Card */}
+        <Animated.View
+          entering={FadeInDown.delay(100).springify()}
+          className="rounded-2xl overflow-hidden mb-5"
+          style={{ elevation: 8, shadowColor: '#ffcc00', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 32 }}
+        >
+          <LinearGradient
+            colors={['#ffcc00', '#ffcc00', '#d97706']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ padding: 20, position: 'relative' }}
+          >
+            <Animated.View style={[{ position: 'absolute', top: 0, bottom: 0, width: '50%', backgroundColor: 'rgba(255,255,255,0.15)' }, glareStyle]} />
 
-      <Text style={styles.section}>Canais da TV</Text>
-      {!tvOnline ? (
-        <Text style={styles.hint}>Aguardando a TV ficar online...</Text>
-      ) : channels.length === 0 ? (
-        <ActivityIndicator color="#FFD700" />
-      ) : (
-        <ScrollView style={styles.chList} nestedScrollEnabled>
-          {channels.map((c) => (
-            <View key={c.id} style={styles.chRow}>
-              <TouchableOpacity
-                style={[styles.chItem, { flex: 1 }]}
-                onPress={() => changeChannelById(c.id)}
-              >
-                <Text style={styles.chName} numberOfLines={1}>{c.name}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={styles.shareBtn} onPress={() => shareChannel(c)}>
-                <Text style={styles.shareText}>📤</Text>
-              </TouchableOpacity>
+            <View className="flex-row items-center justify-between mb-2">
+              <View className="flex-row items-center gap-2">
+                <Tv size={18} color="rgba(0,0,0,0.8)" />
+                <Text className="text-xs font-semibold uppercase tracking-wider text-black/70">STATUS DA CONEXÃO</Text>
+              </View>
+              <View className="flex-row items-center gap-1 bg-black/10 rounded-xl px-2.5 py-1">
+                <Text className="text-[10px] font-bold text-black">
+                  {tvOnline ? '🟢 ONLINE' : connected ? '🟡 PRONTO' : '🔴 OFFLINE'}
+                </Text>
+              </View>
             </View>
-          ))}
-        </ScrollView>
-      )}
 
-      {/* D-Pad virtual */}
-      <Text style={styles.section}>🎯 D-Pad (espelha na TV)</Text>
-      <View style={styles.dpad}>
-        <View style={styles.dpadRow}>
-          <View style={styles.dpadSpacer} />
-          <TouchableOpacity style={styles.dpadBtn} onPress={() => sendKey('ArrowUp')}><Text style={styles.dpadText}>▲</Text></TouchableOpacity>
-          <View style={styles.dpadSpacer} />
-        </View>
-        <View style={styles.dpadRow}>
-          <TouchableOpacity style={styles.dpadBtn} onPress={() => sendKey('ArrowLeft')}><Text style={styles.dpadText}>◀</Text></TouchableOpacity>
-          <TouchableOpacity style={[styles.dpadBtn, styles.dpadOk]} onPress={() => sendKey('Enter')}><Text style={styles.dpadText}>OK</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.dpadBtn} onPress={() => sendKey('ArrowRight')}><Text style={styles.dpadText}>▶</Text></TouchableOpacity>
-        </View>
-        <View style={styles.dpadRow}>
-          <View style={styles.dpadSpacer} />
-          <TouchableOpacity style={styles.dpadBtn} onPress={() => sendKey('ArrowDown')}><Text style={styles.dpadText}>▼</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.dpadBtn} onPress={() => sendKey('Backspace')}><Text style={styles.dpadText}>⏏</Text></TouchableOpacity>
-        </View>
-      </View>
+            <View className="mb-3">
+              <Text className="text-3xl font-black text-black tracking-wider" numberOfLines={1}>
+                {activePin ? `PIN: ${activePin}` : pairedRoom ? `SALA: ${pairedRoom}` : 'Pronto p/ Parear'}
+              </Text>
+              <Text className="text-xs font-bold text-black/60 mt-0.5">
+                {isPaired ? 'TV pareada e pronta para comandos' : 'Digite o PIN exibido na tela da sua TV'}
+              </Text>
+            </View>
 
-      {votePoll && (
-        <View style={styles.voteBox}>
-          <Text style={styles.section}>🗳️ Votação</Text>
-          <Text style={styles.voteQ}>{votePoll.question}</Text>
-          {votePoll.options.map((opt: string, i: number) => {
-            const total = votePoll.tally.reduce((a, b) => a + b, 0);
-            const pct = total > 0 ? Math.round((votePoll.tally[i] / total) * 100) : 0;
-            return (
-              <TouchableOpacity key={i} style={styles.voteOpt} onPress={() => castVote(i)} disabled={!votePoll.open}>
-                <View style={styles.voteBarBg}><View style={[styles.voteBar, { width: `${pct}%` }]} /></View>
-                <View style={styles.voteRow}>
-                  <Text style={styles.voteOptText}>{opt}</Text>
-                  <Text style={styles.votePct}>{pct}% ({votePoll.tally[i]})</Text>
+            <View className="flex-row gap-2 flex-wrap mt-1">
+              <View className="flex-row items-center gap-1.5 bg-black/10 rounded-xl px-3 py-1.5">
+                <Wifi size={12} color="#000" />
+                <Text className="text-xs font-bold text-black/90">
+                  {connected ? 'Socket Conectado' : 'Conectando WebSocket...'}
+                </Text>
+              </View>
+
+              {pairedTVs.length > 0 && (
+                <View className="flex-row items-center gap-1.5 bg-black/10 rounded-xl px-3 py-1.5">
+                  <Tv size={12} color="#000" />
+                  <Text className="text-xs font-bold text-black/90">{pairedTVs.length} TV(s) salva(s)</Text>
                 </View>
+              )}
+            </View>
+          </LinearGradient>
+        </Animated.View>
+
+        {/* Quick Actions Grid */}
+        <Animated.View entering={FadeInDown.delay(200).springify()} className="flex-row gap-3 mb-6">
+          <TouchableOpacity
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              autoPair();
+            }}
+            className="flex-1 flex-row items-center gap-3 bg-card rounded-xl p-4 border border-border/50"
+          >
+            <View className="w-10 h-10 rounded-xl bg-primary/10 items-center justify-center">
+              <Zap size={18} color="#ffcc00" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-sm font-bold text-foreground">Auto-Parear</Text>
+              <Text className="text-[10px] text-muted-foreground">Buscar na rede</Text>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              getBeepix();
+            }}
+            className="flex-1 flex-row items-center gap-3 bg-card rounded-xl p-4 border border-border/50"
+          >
+            <View className="w-10 h-10 rounded-xl bg-blue-500/10 items-center justify-center">
+              <RefreshCw size={18} color="#3b82f6" />
+            </View>
+            <View className="flex-1">
+              <Text className="text-sm font-bold text-foreground">Sincronizar</Text>
+              <Text className="text-[10px] text-muted-foreground">Atualizar dados</Text>
+            </View>
+          </TouchableOpacity>
+        </Animated.View>
+
+        {/* Section title & Pareamento */}
+        {!isPaired && (
+          <Animated.View entering={FadeInDown.delay(250).springify()} className="mb-6">
+            <View className="flex-row items-center gap-2 mb-3">
+              <Animated.View
+                className="w-1.5 h-1.5 rounded-full bg-primary"
+                style={[dotStyle, { shadowColor: '#ffcc00', shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.4, shadowRadius: 4, elevation: 4 }]}
+              />
+              <Text className="font-bold text-sm text-foreground">Parear Nova TV</Text>
+            </View>
+
+            <View className="bg-card border border-border/50 rounded-2xl p-4 shadow-sm">
+              <PairingContainer
+                onPairSuccess={() => {
+                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                }}
+              />
+            </View>
+          </Animated.View>
+        )}
+
+        {/* TVs Pareadas / Dispositivos Conectados */}
+        {pairedTVs.length > 0 && (
+          <Animated.View entering={FadeInDown.delay(300).springify()} className="mb-6">
+            <View className="flex-row items-center justify-between mb-3">
+              <View className="flex-row items-center gap-2">
+                <Tv size={18} color="#ffcc00" />
+                <Text className="font-bold text-sm text-foreground">TVs Salvas ({pairedTVs.length})</Text>
+              </View>
+              {isPaired && (
+                <TouchableOpacity onPress={resetPair} className="bg-muted px-2.5 py-1 rounded-lg border border-border/50">
+                  <Text className="text-[10px] font-bold text-foreground">+ Parear Outra</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+              {pairedTVs.map((t) => {
+                const isActive = activePin === t.pin;
+                return (
+                  <TouchableOpacity
+                    key={t.pin}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      selectTV(t.pin);
+                    }}
+                    className={`bg-card border rounded-2xl p-4 w-44 relative overflow-hidden ${
+                      isActive ? 'border-primary bg-primary/10' : 'border-border/50'
+                    }`}
+                  >
+                    {isActive && (
+                      <View className="absolute top-0 right-0 bg-primary px-2 py-0.5 rounded-bl-lg">
+                        <Text className="text-[9px] font-bold text-black uppercase">Ativa</Text>
+                      </View>
+                    )}
+                    <Tv size={20} color={isActive ? '#ffcc00' : '#888'} className="mb-2" />
+                    <Text className="font-bold text-foreground text-sm" numberOfLines={1}>{t.name}</Text>
+                    <Text className="text-muted-foreground text-xs mt-1 font-mono">PIN: {t.pin}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </Animated.View>
+        )}
+
+        {/* Informações da TV & Controles (quando pareado) */}
+        {isPaired && (
+          <Animated.View entering={FadeInDown.delay(350).springify()} className="space-y-5">
+            <View className="flex-row items-center gap-2 mb-2">
+              <Sliders size={18} color="#ffcc00" />
+              <Text className="font-bold text-sm text-foreground">Controle da TV</Text>
+            </View>
+
+            {/* Now Watching Card */}
+            {nowWatching && (
+              <View className="bg-card border border-primary/40 rounded-2xl p-4 mb-4">
+                <Text className="text-xs font-bold text-primary uppercase">Assistindo Agora</Text>
+                <Text className="text-lg font-black text-foreground mt-1">{nowWatching.name}</Text>
+                <View className="flex-row gap-2 mt-3">
+                  <TouchableOpacity
+                    onPress={() => changeChannelById(nowWatching.channelId || '')}
+                    className="flex-1 bg-primary py-2.5 rounded-xl items-center"
+                  >
+                    <Text className="text-black font-bold text-xs">▶ Ir para TV</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            )}
+
+            {/* Canais Disponíveis na TV */}
+            <View className="bg-card border border-border/50 rounded-2xl p-4 mb-4">
+              <View className="flex-row items-center justify-between mb-3">
+                <View className="flex-row items-center gap-2">
+                  <Radio size={16} color="#ffcc00" />
+                  <Text className="text-xs font-bold text-foreground uppercase tracking-wider">Canais Disponíveis na TV</Text>
+                </View>
+                <TouchableOpacity onPress={requestChannels} className="bg-muted px-2.5 py-1 rounded-lg">
+                  <Text className="text-[10px] font-bold text-primary">Atualizar 🔄</Text>
+                </TouchableOpacity>
+              </View>
+              <View className="mb-3 bg-muted rounded-xl px-3 py-2 flex-row items-center border border-border/50">
+                <TextInput
+                  placeholder="Buscar canal..."
+                  placeholderTextColor="#888"
+                  value={searchQuery}
+                  onChangeText={setSearchQuery}
+                  className="flex-1 text-sm text-foreground"
+                />
+              </View>
+
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
+                {(channels.length > 0 ? channels : [
+                  { id: 'cidade', name: 'Rádio Cidade FM' },
+                  { id: 'globo', name: 'TV Globo' },
+                  { id: 'band', name: 'Band FM' },
+                  { id: 'sbt', name: 'SBT' },
+                  { id: 'record', name: 'Record TV' },
+                ])
+                .filter(ch => ch.name.toLowerCase().includes(searchQuery.toLowerCase()))
+                .map((ch) => {
+                  const isFav = favorites.some(f => f.id === ch.id);
+                  return (
+                    <TouchableOpacity
+                      key={ch.id}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        changeChannelById(ch.id);
+                      }}
+                      className="bg-muted/60 border border-border/50 rounded-xl p-3 w-40 flex-col justify-between active:scale-95"
+                    >
+                      <View className="flex-row items-center justify-between mb-2">
+                        <Tv size={18} color="#ffcc00" />
+                        <TouchableOpacity
+                          onPress={() => toggleFavorite(ch)}
+                          className="w-8 h-8 rounded-full items-center justify-center bg-black/20"
+                        >
+                          <Heart size={14} color={isFav ? "#ef4444" : "#888"} fill={isFav ? "#ef4444" : "transparent"} />
+                        </TouchableOpacity>
+                      </View>
+                      <Text className="text-xs font-bold text-foreground" numberOfLines={1}>{ch.name}</Text>
+                      <Text className="text-[10px] text-primary font-semibold mt-1">▶ Trocar na TV</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+            </View>
+
+            {/* Atalho Inteligente: Leitor de Tela da TV por Câmera (OCR) */}
+            <TouchableOpacity
+              onPress={() => {
+                try { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); } catch {}
+                router.push('/snap-scanner');
+              }}
+              className="bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-amber-500/20 border border-amber-400/40 rounded-2xl p-4 flex-row items-center justify-between mb-4 shadow-lg active:scale-[0.98]"
+            >
+              <View className="flex-row items-center gap-3.5 flex-1 pr-2">
+                <View className="w-12 h-12 rounded-xl bg-amber-400 items-center justify-center shadow-md">
+                  <Scan size={24} color="#000000" strokeWidth={2.5} />
+                </View>
+                <View className="flex-1">
+                  <View className="flex-row items-center gap-1.5">
+                    <Text className="text-amber-400 font-black text-xs uppercase tracking-wider">Novo • OCR Inteligente</Text>
+                    <Sparkles size={12} color="#ffcc00" />
+                  </View>
+                  <Text className="text-foreground font-black text-base mt-0.5">Escanear Tela da TV</Text>
+                  <Text className="text-muted-foreground text-xs font-semibold mt-0.5">Detecta placares, enquetes e produtos instantaneamente</Text>
+                </View>
+              </View>
+              <View className="w-8 h-8 rounded-full bg-amber-400/20 items-center justify-center">
+                <Camera size={16} color="#ffcc00" />
+              </View>
+            </TouchableOpacity>
+
+            {/* D-Pad Virtual */}
+            <View className="bg-card border border-border/50 rounded-2xl p-5 items-center mb-4">
+              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-4">D-Pad Virtual</Text>
+              
+              <View className="items-center gap-2">
+                <TouchableOpacity
+                  onPress={() => sendKey('ArrowUp')}
+                  className="w-14 h-14 bg-muted rounded-2xl items-center justify-center active:bg-primary/20"
+                >
+                  <Text className="text-foreground text-xl font-bold">▲</Text>
+                </TouchableOpacity>
+
+                <View className="flex-row gap-4 items-center">
+                  <TouchableOpacity
+                    onPress={() => sendKey('ArrowLeft')}
+                    className="w-14 h-14 bg-muted rounded-2xl items-center justify-center active:bg-primary/20"
+                  >
+                    <Text className="text-foreground text-xl font-bold">◀</Text>
+                  </TouchableOpacity>
+                  
+                  <TouchableOpacity
+                    onPress={() => sendKey('Enter')}
+                    className="w-14 h-14 bg-primary rounded-2xl items-center justify-center active:scale-95"
+                  >
+                    <Text className="text-black text-base font-black">OK</Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => sendKey('ArrowRight')}
+                    className="w-14 h-14 bg-muted rounded-2xl items-center justify-center active:bg-primary/20"
+                  >
+                    <Text className="text-foreground text-xl font-bold">▶</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <TouchableOpacity
+                  onPress={() => sendKey('ArrowDown')}
+                  className="w-14 h-14 bg-muted rounded-2xl items-center justify-center active:bg-primary/20"
+                >
+                  <Text className="text-foreground text-xl font-bold">▼</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Ad CTA Banner (Sincronizado) */}
+            {adState && (
+              <Animated.View entering={FadeInDown.springify()} className="bg-[#ffcc00] border-2 border-[#1c1c1e] rounded-2xl p-5 mb-4 shadow-2xl relative overflow-hidden">
+                <Animated.View className="absolute top-0 bottom-0 w-[150%] bg-white/20 pointer-events-none" style={glareStyle} />
+                <View className="flex-row items-center justify-between relative z-10">
+                  <View className="flex-1 mr-4">
+                    <View className="flex-row items-center gap-1.5 mb-1">
+                      <Sparkles size={14} color="#000" />
+                      <Text className="text-black font-black text-[10px] uppercase tracking-widest">Oferta na TV!</Text>
+                    </View>
+                    <Text className="text-black/90 font-bold text-xs leading-tight">Você viu na TV, garanta agora pelo celular.</Text>
+                  </View>
+                  <TouchableOpacity 
+                    onPress={() => {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                      setToast('Oferta resgatada com sucesso!');
+                      setTimeout(() => setToast(null), 4000);
+                    }}
+                    className="bg-black py-3 px-5 rounded-xl shadow-lg active:scale-95"
+                  >
+                    <Text className="text-[#ffcc00] font-black text-xs uppercase tracking-widest">Resgatar</Text>
+                  </TouchableOpacity>
+                </View>
+              </Animated.View>
+            )}
+
+            {/* Magic Mouse (Trackpad) Button */}
+            <View className="bg-card border border-border/50 rounded-2xl p-4 mb-4 items-center">
+              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">Magic Mouse</Text>
+              <TouchableOpacity
+                onPress={() => setShowTrackpad(true)}
+                className="w-full bg-primary py-3 rounded-xl items-center shadow-sm"
+              >
+                <Text className="text-black font-black text-sm uppercase tracking-wider">Abrir Trackpad</Text>
               </TouchableOpacity>
-            );
-          })}
-          {!votePoll.open && <Text style={styles.hint}>Votação encerrada</Text>}
+            </View>
+
+            {/* Player Controls */}
+            <View className="bg-card border border-border/50 rounded-2xl p-4 mb-4">
+              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">Mídia & Volume</Text>
+              <View className="flex-row justify-around gap-2 mb-3">
+                <TouchableOpacity onPress={() => sendControl('play')} className="flex-1 bg-muted p-3 rounded-xl items-center flex-row justify-center gap-2">
+                  <Play size={16} color="#ffcc00" />
+                  <Text className="text-foreground font-bold text-xs">Play</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => sendControl('pause')} className="flex-1 bg-muted p-3 rounded-xl items-center flex-row justify-center gap-2">
+                  <Pause size={16} color="#ffcc00" />
+                  <Text className="text-foreground font-bold text-xs">Pause</Text>
+                </TouchableOpacity>
+              </View>
+              <View className="flex-row justify-around gap-2">
+                <TouchableOpacity onPress={() => sendControl('volup')} className="flex-1 bg-muted p-3 rounded-xl items-center flex-row justify-center gap-1">
+                  <Volume2 size={16} color="#ffcc00" />
+                  <Text className="text-foreground font-bold text-xs">Vol +</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => sendControl('voldown')} className="flex-1 bg-muted p-3 rounded-xl items-center flex-row justify-center gap-1">
+                  <VolumeX size={16} color="#ffcc00" />
+                  <Text className="text-foreground font-bold text-xs">Vol -</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Impulso de Energia FX Coletiva para Ativação na TV */}
+            <FxEnergyBooster />
+
+            {/* Emojis & Reactions */}
+            <View className="bg-card border border-border/50 rounded-2xl p-4">
+              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">Enviar Reação na TV</Text>
+              <View className="flex-row flex-wrap justify-center gap-3">
+                {EMOJIS.map((e) => (
+                  <TouchableOpacity
+                    key={e}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      sendReaction(e);
+                    }}
+                    className="w-12 h-12 bg-muted rounded-xl items-center justify-center border border-border/50"
+                  >
+                    <Text className="text-2xl">{e}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+          </Animated.View>
+        )}
+      </ScrollView>
+
+      {/* Modal Trackpad Fixo */}
+      {showTrackpad && (
+        <View className="absolute inset-0 bg-black/90 z-50 flex items-center justify-center p-6">
+          <View className="w-full max-w-sm bg-[#1a1a1c] border border-white/10 rounded-3xl p-6 relative shadow-2xl">
+            <View className="flex-row items-center justify-between mb-6">
+              <Text className="text-white font-black text-xl uppercase tracking-widest">Trackpad</Text>
+              <TouchableOpacity onPress={() => setShowTrackpad(false)} className="w-10 h-10 bg-white/10 rounded-full items-center justify-center">
+                <X size={20} color="#fff" />
+              </TouchableOpacity>
+            </View>
+            
+            <View 
+              className="w-full h-80 bg-black/50 border border-primary/30 rounded-2xl overflow-hidden relative"
+              onTouchStart={(e) => {
+                const t = e.nativeEvent.touches[0];
+                trackpadTouchRef.current = { x: t.pageX, y: t.pageY };
+                trackpadTsRef.current = Date.now();
+              }}
+              onTouchMove={(e) => {
+                const t = e.nativeEvent.touches[0];
+                if (trackpadTouchRef.current) {
+                  const dx = t.pageX - trackpadTouchRef.current.x;
+                  const dy = t.pageY - trackpadTouchRef.current.y;
+                  sendMouse?.(dx, dy);
+                }
+                trackpadTouchRef.current = { x: t.pageX, y: t.pageY };
+              }}
+              onTouchEnd={() => {
+                const dur = Date.now() - (trackpadTsRef.current || 0);
+                if (dur < 200) {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  sendMouseClick?.();
+                }
+                trackpadTouchRef.current = null;
+              }}
+            >
+              <View className="absolute inset-0 items-center justify-center pointer-events-none">
+                <Text className="text-primary/30 font-black text-3xl uppercase tracking-widest">Deslize</Text>
+                <Text className="text-primary/20 text-xs uppercase mt-2">Toque para clicar</Text>
+              </View>
+            </View>
+          </View>
         </View>
       )}
 
-      <Text style={styles.section}>🔥 Feed de Reações</Text>
-      {reactionFeed.length === 0 ? (
-        <Text style={styles.hint}>Nenhuma reação ainda. Toque num emoji abaixo para começar.</Text>
-      ) : (
-        (() => {
-          const counts: Record<string, number> = {};
-          reactionFeed.forEach((r) => { counts[r.emoji] = (counts[r.emoji] || 0) + 1; });
-          const recent = reactionFeed.slice(-12).reverse();
-          return (
-            <View>
-              <View style={styles.reactCounts}>
-                {Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([e, n]) => (
-                  <View key={e} style={styles.reactCountChip}><Text style={styles.reactCountText}>{e} {n}</Text></View>
-                ))}
-              </View>
-              <View style={styles.reactFeed}>
-                {recent.map((r, i) => (
-                  <Text key={i} style={styles.reactFeedItem}>{r.emoji}</Text>
-                ))}
-              </View>
-            </View>
-          );
-        })()
-      )}
-
-      <Text style={styles.section}>Controle do Vídeo</Text>
-      <View style={styles.ctrlRow}>
-        <TouchableOpacity style={styles.ctrlBtn} onPress={() => sendControl('play')}><Text style={styles.ctrlText}>▶ Play</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.ctrlBtn} onPress={() => sendControl('pause')}><Text style={styles.ctrlText}>⏸ Pause</Text></TouchableOpacity>
-      </View>
-      <View style={styles.ctrlRow}>
-        <TouchableOpacity style={styles.ctrlBtn} onPress={() => sendControl('volup')}><Text style={styles.ctrlText}>🔊 +</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.ctrlBtn} onPress={() => sendControl('voldown')}><Text style={styles.ctrlText}>🔉 -</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.ctrlBtn} onPress={() => sendControl('mute')}><Text style={styles.ctrlText}>🔇 Mute</Text></TouchableOpacity>
-        <TouchableOpacity style={styles.ctrlBtn} onPress={() => sendControl('unmute')}><Text style={styles.ctrlText}>🔈 Unmute</Text></TouchableOpacity>
-      </View>
-
-      <Text style={styles.section}>Favoritos</Text>
-      {favorites.length === 0 ? (
-        <Text style={styles.hint}>Nenhum favorito ainda. Toque na estrela de um canal para salvar.</Text>
-      ) : (
-        <ScrollView style={styles.favList} nestedScrollEnabled>
-          {favorites.map((f) => (
-            <View key={f.id} style={styles.favItem}>
-              <TouchableOpacity style={{ flex: 1 }} onPress={() => changeChannelById(f.id)}>
-                <Text style={styles.favName} numberOfLines={1}>★ {f.name}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => toggleFavorite(f)}>
-                <Text style={styles.favRemove}>✕</Text>
-              </TouchableOpacity>
-            </View>
-          ))}
-        </ScrollView>
-      )}
-
-      <Text style={styles.section}>Chat ao Vivo</Text>
-      <FlatList
-        style={styles.chatList}
-        data={chatMessages}
-        keyExtractor={(m) => m.id}
-        renderItem={({ item }) => (
-          <View style={[styles.chatBubble, item.from === 'mobile' ? styles.chatMe : styles.chatTv]}>
-            <Text style={styles.chatFrom}>{item.from === 'mobile' ? 'Eu' : 'TV'}</Text>
-            <Text style={styles.chatText}>{item.text}</Text>
-          </View>
-        )}
-      />
-      <View style={styles.chatInputRow}>
-        <TextInput
-          style={styles.chatInput}
-          placeholder="Mensagem..."
-          placeholderTextColor="#888"
-          value={chatText}
-          onChangeText={setChatText}
-          onSubmitEditing={send}
-        />
-        <TouchableOpacity style={styles.chatSend} onPress={send}>
-          <Text style={styles.chatSendText}>Enviar</Text>
-        </TouchableOpacity>
-      </View>
-
-      <Text style={styles.section}>Reações</Text>
-      <View style={styles.grid}>
-        {EMOJIS.map((e) => (
-          <TouchableOpacity key={e} style={styles.emojiBtn} onPress={() => sendReaction(e)}>
-            <Text style={styles.emoji}>{e}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
-      </ScrollView>
+      {/* Notificação em tempo real de produto disparado na TV (Shop-the-Look) */}
+      <ShopTheLookNotification />
     </View>
   );
 };
 
-const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: '#0f1014' },
-  scroll: { flex: 1, padding: 20 },
-  title: { fontSize: 24, fontWeight: 'bold', color: '#FFD700', textAlign: 'center', marginBottom: 10 },
-  status: { color: '#aaa', textAlign: 'center', marginBottom: 16 },
-  tvSelector: { marginBottom: 8 },
-  tvRow: { flexDirection: 'row', paddingVertical: 4 },
-  tvChip: { backgroundColor: '#1c1c1f', borderRadius: 20, paddingVertical: 8, paddingHorizontal: 16, marginRight: 8, borderWidth: 1, borderColor: '#444' },
-  tvChipActive: { backgroundColor: '#FFD700', borderColor: '#FFD700' },
-  tvChipText: { color: '#fff', fontSize: 13, fontWeight: 'bold' },
-  tvChipTextActive: { color: '#000' },
-  section: { color: '#FFD700', fontWeight: 'bold', fontSize: 16, marginTop: 16, marginBottom: 8 },
-  hint: { color: '#888', fontStyle: 'italic' },
-  chList: { maxHeight: 160, backgroundColor: '#1c1c1f', borderRadius: 12, padding: 8 },
-  chRow: { flexDirection: 'row', alignItems: 'center' },
-  chItem: { flex: 1, paddingVertical: 12, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#2a2a2e' },
-  chName: { color: '#fff', fontSize: 15 },
-  shareBtn: { backgroundColor: '#FFD700', borderRadius: 10, paddingVertical: 12, paddingHorizontal: 14, marginLeft: 8 },
-  shareText: { fontSize: 18 },
-  ctrlRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  ctrlBtn: { backgroundColor: '#2a2a2e', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 14 },
-  ctrlText: { color: '#fff', fontSize: 14, fontWeight: 'bold' },
-  voteBox: { backgroundColor: '#1c1c1f', borderRadius: 12, padding: 12, marginTop: 8 },
-  voteQ: { color: '#fff', fontSize: 15, fontWeight: 'bold', marginBottom: 8 },
-  voteOpt: { paddingVertical: 8, marginBottom: 6 },
-  voteBarBg: { height: 6, backgroundColor: '#333', borderRadius: 3, overflow: 'hidden', marginBottom: 4 },
-  voteBar: { height: 6, backgroundColor: '#FFD700', borderRadius: 3 },
-  voteRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  voteOptText: { color: '#fff', fontSize: 14 },
-  votePct: { color: '#FFD700', fontSize: 13, fontWeight: 'bold' },
-  dpad: { alignItems: 'center', marginTop: 4 },
-  dpadRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 12, marginBottom: 8 },
-  dpadSpacer: { width: 64 },
-  dpadBtn: { width: 64, height: 64, backgroundColor: '#2a2a2e', borderRadius: 16, justifyContent: 'center', alignItems: 'center' },
-  dpadOk: { backgroundColor: '#FFD700' },
-  dpadText: { color: '#fff', fontSize: 22, fontWeight: 'bold' },
-  nowBox: { backgroundColor: '#2a1f00', borderColor: '#FFD700', borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 8 },
-  nowLabel: { color: '#FFD700', fontSize: 12, fontWeight: 'bold' },
-  nowName: { color: '#fff', fontSize: 18, fontWeight: 'bold', marginVertical: 4 },
-  nowBtns: { flexDirection: 'row', gap: 8, marginTop: 6 },
-  nowBtn: { backgroundColor: '#FFD700', borderRadius: 10, paddingVertical: 10, paddingHorizontal: 14, flex: 1 },
-  nowBtn2: { backgroundColor: '#444' },
-  nowBtnText: { color: '#000', fontSize: 14, fontWeight: 'bold', textAlign: 'center' },
-  reactCounts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  reactCountChip: { backgroundColor: '#2a2a2e', borderRadius: 12, paddingVertical: 6, paddingHorizontal: 12 },
-  reactCountText: { color: '#fff', fontSize: 16, fontWeight: 'bold' },
-  reactFeed: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 8 },
-  reactFeedItem: { fontSize: 24 },
-  statsBox: { backgroundColor: '#1c1c1f', borderRadius: 12, padding: 12, marginTop: 4 },
-  statsRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  statCard: { flex: 1, backgroundColor: '#2a2a2e', borderRadius: 10, paddingVertical: 12, alignItems: 'center' },
-  statNum: { color: '#FFD700', fontSize: 22, fontWeight: 'bold' },
-  statLbl: { color: '#aaa', fontSize: 11, marginTop: 2 },
-  statsBeepix: { marginTop: 10, backgroundColor: '#2a1f00', borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
-  statBeepixText: { color: '#FFD700', fontSize: 16, fontWeight: 'bold' },
-  statsBtn: { marginTop: 10, backgroundColor: '#FFD700', borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
-  statsBtnText: { color: '#000', fontSize: 14, fontWeight: 'bold' },
-  toast: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: 12, marginBottom: 10, alignItems: 'center' },
-  toastOn: { backgroundColor: '#1f6b2e' },
-  toastOff: { backgroundColor: '#6b1f1f' },
-  toastText: { color: '#fff', fontSize: 15, fontWeight: 'bold' },
-  profileBox: { backgroundColor: '#2a1f00', borderColor: '#FFD700', borderWidth: 1, borderRadius: 12, padding: 12, marginTop: 8, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  profileLabel: { color: '#FFD700', fontSize: 13, fontWeight: 'bold' },
-  profileBeepix: { color: '#fff', fontSize: 20, fontWeight: 'bold', flex: 1, textAlign: 'center' },
-  profileBtn: { backgroundColor: '#FFD700', borderRadius: 10, paddingVertical: 8, paddingHorizontal: 12 },
-  profileBtnText: { color: '#000', fontSize: 13, fontWeight: 'bold' },
-  favList: { maxHeight: 140, backgroundColor: '#1c1c1f', borderRadius: 12, padding: 8 },
-  favItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: '#2a2a2e' },
-  favName: { color: '#fff', fontSize: 14 },
-  favRemove: { color: '#ff5555', fontSize: 16, fontWeight: 'bold', paddingHorizontal: 8 },
-  chatList: { maxHeight: 180, backgroundColor: '#1c1c1f', borderRadius: 12, padding: 8 },
-  chatBubble: { padding: 10, borderRadius: 12, marginBottom: 6, maxWidth: '85%' },
-  chatMe: { backgroundColor: '#FFD700', alignSelf: 'flex-end' },
-  chatTv: { backgroundColor: '#2a2a2e', alignSelf: 'flex-start' },
-  chatFrom: { fontSize: 10, opacity: 0.6, marginBottom: 2 },
-  chatText: { color: '#fff', fontSize: 14 },
-  chatInputRow: { flexDirection: 'row', marginTop: 8, gap: 8 },
-  chatInput: { flex: 1, backgroundColor: '#1c1c1f', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 10, color: '#fff' },
-  chatSend: { backgroundColor: '#FFD700', borderRadius: 10, paddingHorizontal: 16, justifyContent: 'center' },
-  chatSendText: { color: '#000', fontWeight: 'bold' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 12, marginTop: 8 },
-  emojiBtn: { width: 64, height: 64, backgroundColor: '#1c1c1f', borderRadius: 16, justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: '#FFD700' },
-  emoji: { fontSize: 30 },
-});
 export default TVRemote;

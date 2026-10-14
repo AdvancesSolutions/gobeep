@@ -2,8 +2,16 @@ import React, { createContext, useContext, useEffect, useRef, useState } from 'r
 import { io, Socket } from 'socket.io-client';
 import { Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { usePoints } from '../../contexts/PointsContext';
 
-const TV_SERVER = 'http://192.168.15.3:3002';
+import Constants from 'expo-constants';
+
+const getTVServerUrl = () => {
+  const hostIp = Constants.expoConfig?.hostUri?.split(':')[0] || '192.168.15.38';
+  return `http://${hostIp}:3002`;
+};
+
+const TV_SERVER = getTVServerUrl();
 const PAIR_STORAGE_KEY = '@beepapp_tv_pair';
 
 export type PairStatus = 'idle' | 'pairing' | 'paired' | 'error';
@@ -48,6 +56,10 @@ interface SocketCtx {
   castVote: (optionIndex: number) => void;
   /** Envia tecla do D-Pad virtual para a TV (ArrowLeft/Right/Up/Down/Enter/Backspace). */
   sendKey: (key: string) => void;
+  /** Envia movimento do trackpad virtual. */
+  sendMouse: (dx: number, dy: number) => void;
+  /** Envia clique do trackpad virtual. */
+  sendMouseClick: () => void;
   /** Canal que está tocando agora (TV↔celular), ou null. */
   nowWatching: { channelId?: string; name: string; url?: string; logo?: string; ts: number } | null;
   /** Informa à TV (ou recebe) o canal "agora assistindo" para continue assistindo cruzado. */
@@ -70,6 +82,18 @@ interface SocketCtx {
   activePin: string | null;
   /** Seleciona a TV ativa dentre as pareadas. */
   selectTV: (pin: string) => void;
+  /** Estado atual do anúncio na TV (se houver). */
+  adState: { layout: string; adUrl: string; advertiserId: string } | null;
+  /** Produto ativo da vitrine Shop-the-Look disparado na TV. */
+  activeProduct: { id?: string; name: string; imageUrl: string; price: string; affiliateUrl?: string; description?: string } | null;
+  /** Fecha o banner/notificação de produto no celular. */
+  dismissProduct: () => void;
+  /** Progresso da Energia FX coletiva acumulada pela audiência. */
+  fxEnergy: { current: number; goal: number; percent: number; activeFx: any };
+  /** Efeito FX atualmente ativo na Smart TV. */
+  activeTvFx: { fx: string; name: string; duration: number; startedAt?: number } | null;
+  /** Envia impulso de Energia FX para disparar filtros visuais na TV. */
+  sendFxEnergy: (amount?: number) => void;
 }
 
 const DEFAULT: SocketCtx = {
@@ -106,6 +130,14 @@ const DEFAULT: SocketCtx = {
   pairedTVs: [],
   activePin: null,
   selectTV: () => {},
+  adState: null,
+  activeProduct: null,
+  dismissProduct: () => {},
+  fxEnergy: { current: 0, goal: 1000, percent: 0, activeFx: null },
+  activeTvFx: null,
+  sendFxEnergy: () => {},
+  sendMouse: () => {},
+  sendMouseClick: () => {},
 };
 
 const Ctx = createContext<SocketCtx>(DEFAULT);
@@ -132,6 +164,12 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [beepix, setBeepix] = useState<number | null>(null);
   const [pairedTVs, setPairedTVs] = useState<{ pin: string; name: string }[]>([]);
   const [activePin, setActivePin] = useState<string | null>(null);
+  const [adState, setAdState] = useState<{ layout: string; adUrl: string; advertiserId: string } | null>(null);
+  const [activeProduct, setActiveProduct] = useState<{ id?: string; name: string; imageUrl: string; price: string; affiliateUrl?: string; description?: string } | null>(null);
+  const [fxEnergy, setFxEnergy] = useState<{ current: number; goal: number; percent: number; activeFx: any }>({ current: 0, goal: 1000, percent: 0, activeFx: null });
+  const [activeTvFx, setActiveTvFx] = useState<{ fx: string; name: string; duration: number; startedAt?: number } | null>(null);
+
+  const { addPoints } = usePoints();
 
   const sockRef = useRef<Socket | null>(null);
   const ackRef = useRef<((ok: boolean, msg?: string) => void) | null>(null);
@@ -179,6 +217,7 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     // Ao conectar: restaura pareamento salvo (re-parear silencioso).
     s.on('connect', async () => {
       setConnected(true);
+      s.emit('register_mobile');
       try {
         const saved = await AsyncStorage.getItem(PAIR_STORAGE_KEY);
         if (saved) {
@@ -272,7 +311,13 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
     // Chat ao vivo: mensagens da TV ou do próprio celular (echo do servidor).
     s.on('chat_message', (msg: any) => {
-      if (msg && msg.text) setChatMessages((prev) => [...prev, msg].slice(-50));
+      setChatMessages((prev) => [...prev, msg].slice(-50));
+    });
+
+    s.on('tv_score', (payload: any) => {
+      if (payload && typeof payload.amount === 'number') {
+        addPoints(payload.amount, 'Ganho na TV (Drop Beepix)');
+      }
     });
 
     // Favoritos unificados: lista vinda da TV ou do próprio celular.
@@ -305,6 +350,50 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     s.on('beepix_sync', (d: any) => {
       const v = Number(d?.beepix);
       if (Number.isFinite(v)) setBeepix(v);
+    });
+
+    s.on('tv_ad_start', (data: { layout: string; adUrl: string; advertiserId: string }) => {
+      setAdState(data);
+      if (data.layout !== 'FULLSCREEN') {
+        setTimeout(() => setAdState(null), 20000);
+      }
+    });
+
+    // Shop-the-Look: produto disparado na TV e celular
+    s.on('show_product_banner', (data: any) => {
+      if (data && data.name && data.imageUrl) {
+        setActiveProduct(data);
+      }
+    });
+
+    s.on('dismiss_product_banner', () => {
+      setActiveProduct(null);
+    });
+
+    // Engajamento FX Coletivo
+    s.on('fx_energy_progress', (data: any) => {
+      if (data) {
+        setFxEnergy({
+          current: Number(data.current) || 0,
+          goal: Number(data.goal) || 1000,
+          percent: Number(data.percent) || 0,
+          activeFx: data.activeFx || null
+        });
+        if (data.activeFx) {
+          setActiveTvFx(data.activeFx);
+        } else {
+          setActiveTvFx(null);
+        }
+      }
+    });
+
+    s.on('activate_tv_fx', (fxData: any) => {
+      if (fxData) {
+        setActiveTvFx(fxData);
+        setTimeout(() => {
+          setActiveTvFx(null);
+        }, fxData.duration || 15000);
+      }
     });
 
     // Pede a lista atual ao conectar/parear.
@@ -461,15 +550,26 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (!key) return;
     sockRef.current?.emit('tv_keypress', { key, pin: activePin ?? undefined });
   };
+  const sendMouse = (dx: number, dy: number) => {
+    sockRef.current?.emit('tv_mouse', { dx, dy, pin: activePin ?? undefined });
+  };
+  const sendMouseClick = () => {
+    sockRef.current?.emit('tv_mouse_click', { pin: activePin ?? undefined });
+  };
   const setNowWatching = (item: { channelId?: string; name: string; url?: string; logo?: string }) => {
     if (!item?.name) return;
     sockRef.current?.emit('now_watching', { ...item, pin: activePin ?? undefined });
   };
   const getStats = () => { sockRef.current?.emit('get_stats', { pin: activePin ?? undefined }); };
   const getBeepix = () => { sockRef.current?.emit('beepix_get', { pin: activePin ?? undefined }); };
+  const dismissProduct = () => { setActiveProduct(null); };
+
+  const sendFxEnergy = (amount = 35) => {
+    sockRef.current?.emit('send_fx_energy', { amount, pin: activePin ?? undefined });
+  };
 
   return (
-    <Ctx.Provider value={{ socket, connected, pairedRoom, pairStatus, pairError, tvOnline, pairTV, resetPair, refreshTvStatus, sendReaction, changeChannel, requestChannels, channels, changeChannelById, sendChat, chatMessages, favorites, toggleFavorite, sendControl, votePoll, castVote, sendKey, nowWatching, setNowWatching, reactionFeed, stats, getStats, beepix, getBeepix, autoPair, pairedTVs, activePin, selectTV }}>
+    <Ctx.Provider value={{ socket, connected, pairedRoom, pairStatus, pairError, tvOnline, pairTV, resetPair, refreshTvStatus, sendReaction, changeChannel, requestChannels, channels, changeChannelById, sendChat, chatMessages, favorites, toggleFavorite, sendControl, votePoll, castVote, sendKey, sendMouse, sendMouseClick, nowWatching, setNowWatching, reactionFeed, stats, getStats, beepix, getBeepix, autoPair, pairedTVs, activePin, selectTV, adState, activeProduct, dismissProduct, fxEnergy, activeTvFx, sendFxEnergy }}>
       {children}
     </Ctx.Provider>
   );

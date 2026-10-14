@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { TrendingUp, TrendingDown, Pause, CheckCircle, Play } from "lucide-react";
+import { TrendingUp, TrendingDown, Pause, CheckCircle, Play, Pencil, Plus } from "lucide-react";
 import { type Campaign, formatBRL, formatNumber } from "@/data/advertisers";
 import { programs } from "@/data/broadcasters";
+import AdvertiserCampaignForm from "./AdvertiserCampaignForm";
 
 const statusConfig = {
   ativa: { label: "Ativa", color: "text-green-500", bg: "bg-green-500/15", icon: Play },
@@ -9,7 +11,11 @@ const statusConfig = {
   encerrada: { label: "Encerrada", color: "text-muted-foreground", bg: "bg-muted", icon: CheckCircle },
 };
 
-const AdvertiserCampaigns = ({ campaigns }: { campaigns: Campaign[] }) => {
+const AdvertiserCampaigns = ({ campaigns: initialCampaigns }: { campaigns: Campaign[] }) => {
+  const [campaigns, setCampaigns] = useState<Campaign[]>(initialCampaigns);
+  const [editingCampaign, setEditingCampaign] = useState<Campaign | null>(null);
+  const [showNewForm, setShowNewForm] = useState(false);
+
   const totalImpressions = campaigns.reduce((s, c) => s + c.impressions, 0);
   const totalClicks = campaigns.reduce((s, c) => s + c.clicks, 0);
   const totalReach = campaigns.reduce((s, c) => s + c.reach, 0);
@@ -24,6 +30,7 @@ const AdvertiserCampaigns = ({ campaigns }: { campaigns: Campaign[] }) => {
   ];
 
   return (
+    <>
     <div className="px-4 py-5 space-y-5">
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3">
@@ -62,7 +69,15 @@ const AdvertiserCampaigns = ({ campaigns }: { campaigns: Campaign[] }) => {
 
       {/* Campaigns list */}
       <div>
-        <h3 className="text-sm font-bold text-foreground mb-3">Campanhas</h3>
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-bold text-foreground">Campanhas</h3>
+          <button
+            onClick={() => setShowNewForm(true)}
+            className="flex items-center gap-1.5 text-[11px] font-bold text-primary bg-primary/10 border border-primary/20 px-3 py-1.5 rounded-full active:scale-95 transition-transform"
+          >
+            <Plus size={12} /> Nova
+          </button>
+        </div>
         <div className="space-y-3">
           {campaigns.map((campaign, i) => {
             const config = statusConfig[campaign.status];
@@ -85,9 +100,17 @@ const AdvertiserCampaigns = ({ campaigns }: { campaigns: Campaign[] }) => {
                       {campaign.startDate} → {campaign.endDate}
                     </p>
                   </div>
-                  <div className={`flex items-center gap-1 px-2 py-1 rounded-lg ${config.bg}`}>
-                    <StatusIcon size={10} className={config.color} />
-                    <span className={`text-[10px] font-bold ${config.color}`}>{config.label}</span>
+                  <div className="flex items-center gap-2">
+                    <div className={`flex items-center gap-1 px-2 py-1 rounded-lg ${config.bg}`}>
+                      <StatusIcon size={10} className={config.color} />
+                      <span className={`text-[10px] font-bold ${config.color}`}>{config.label}</span>
+                    </div>
+                    <button
+                      onClick={() => setEditingCampaign(campaign)}
+                      className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center active:scale-90 transition-transform hover:bg-primary/10"
+                    >
+                      <Pencil size={12} className="text-muted-foreground" />
+                    </button>
                   </div>
                 </div>
 
@@ -137,7 +160,37 @@ const AdvertiserCampaigns = ({ campaigns }: { campaigns: Campaign[] }) => {
         </div>
       </div>
     </div>
-  );
+
+    {/* Modal Editar */}
+    {editingCampaign && (
+      <AdvertiserCampaignForm
+        campaign={editingCampaign}
+        onClose={() => setEditingCampaign(null)}
+        onSave={(data) => {
+          setCampaigns(prev => prev.map(c => c.id === editingCampaign.id ? { ...c, ...data } as Campaign : c));
+          setEditingCampaign(null);
+        }}
+      />
+    )}
+
+    {/* Modal Nova Campanha */}
+    {showNewForm && (
+      <AdvertiserCampaignForm
+        onClose={() => setShowNewForm(false)}
+        onSave={(data) => {
+          const newCampaign: Campaign = {
+            id: Date.now().toString(),
+            programIds: [],
+            impressions: 0, clicks: 0, reach: 0, spent: 0, ctr: 0,
+            status: 'ativa',
+            ...data
+          } as Campaign;
+          setCampaigns(prev => [newCampaign, ...prev]);
+          setShowNewForm(false);
+        }}
+      />
+    )}
+  </>);
 };
 
 export default AdvertiserCampaigns;

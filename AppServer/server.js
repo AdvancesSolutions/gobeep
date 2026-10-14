@@ -1,45 +1,29 @@
 const express = require('express');
 const http = require('http');
-const { Server } = require('socket.io');
 const cors = require('cors');
 
 const app = express();
 app.use(cors());
-const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*' } });
+app.use(express.json());
 
-const TV_ROOM = 'tv';
+const PORT = process.env.PORT || 3003;
 
-io.on('connection', (socket) => {
-  console.log('[BeepServer] client connected', socket.id);
-
-  socket.on('tv_join', () => {
-    socket.join(TV_ROOM);
-    console.log('[BeepServer] TV joined');
+// Rota Raiz (GET /)
+app.get('/', (req, res) => {
+  res.status(200).json({
+    status: 'online',
+    service: 'projeto-backend',
+    timestamp: new Date().toISOString()
   });
-
-  socket.on('mobile_pair', ({ pin }) => {
-    if (pin) {
-      socket.join(TV_ROOM);
-      socket.join('pin:' + pin);
-      console.log('[BeepServer] Mobile paired room', pin);
-    }
-  });
-
-  socket.on('tv_reaction', (emoji) => {
-    io.to(TV_ROOM).emit('tv_reaction', emoji);
-    console.log('[BeepServer] reaction ->', emoji);
-  });
-
-  socket.on('tv_alert', (data) => {
-    io.to(TV_ROOM).emit('tv_alert', data);
-  });
-
-  socket.on('tv_channel_changed', (data) => {
-    socket.to(TV_ROOM).emit('tv_channel_changed', data);
-  });
-
-  socket.on('disconnect', () => console.log('[BeepServer] disconnected', socket.id));
 });
 
-server.listen(3001, '0.0.0.0', () => console.log('[BeepServer] listening on :3001'));
+// Endpoint de Saúde
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'OK', uptime: process.uptime() });
+});
+
+const server = http.createServer(app);
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`[beepapp-backend] iniciando server.js na porta ${PORT}`);
+});

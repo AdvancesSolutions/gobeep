@@ -1,11 +1,12 @@
 import React from 'react';
-import { SocketProvider } from '../src/contexts/SocketContext';
+import { Stack } from 'expo-router';
 import { TVRemote } from '../src/components/TVRemote';
 
 export default function TVRemoteScreen() {
   return (
-    <SocketProvider>
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
       <TVRemote />
-    </SocketProvider>
+    </>
   );
 }

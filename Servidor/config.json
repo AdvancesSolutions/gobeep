@@ -1,0 +1,16 @@
+{
+  "debugLogEnabled": false,
+  "tvVisibility": {
+    "chat": true,
+    "qrCode": true,
+    "ads": true,
+    "polls": true,
+    "watermark": true,
+    "theme": "retro"
+  },
+  "secretFeatures": {
+    "matrixMode": false,
+    "turboLatency": false,
+    "godMode": false
+  }
+}
