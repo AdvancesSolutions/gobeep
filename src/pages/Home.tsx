@@ -198,15 +198,14 @@ const Home = ({ onNavigate }: { onNavigate: (page: string, stationId?: string, s
   };
 
   return (
-    <div ref={scrollRef} className="flex flex-col h-screen bg-background overflow-y-auto overflow-x-hidden pb-28">
+    <div ref={scrollRef} className="flex flex-col h-full bg-background overflow-y-auto overflow-x-hidden pb-28">
       {/* Sticky mini-header */}
       <div
-        className="sticky top-0 z-50 transition-all duration-300 ease-out"
+        className="sticky top-0 z-50 transition-all duration-300 ease-out -mb-12"
         style={{
           transform: collapsed ? "translateY(0)" : "translateY(-100%)",
           opacity: collapsed ? 1 : 0,
           pointerEvents: collapsed ? "auto" : "none",
-          marginBottom: collapsed ? 0 : -48,
         }}
       >
         <div className="bg-card-dark/95 backdrop-blur-xl border-b border-card-dark-foreground/10 px-4 py-2.5 flex items-center justify-between shadow-lg shadow-black/20">

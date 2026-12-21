@@ -1,493 +1,366 @@
-/**
- * BeepApp — Servidor de referência (Node + socket.io)
- * -----------------------------------------------------
- * Implementa o contrato de eventos esperado por AppWeb (TV) e AppMobile (celular):
- *
- *  TV (webOS) -> servidor                servidor -> TV
- *  -----------------------------------   -----------------------------------
- *  'mobile_pair'   (pin)                 'pair_success' / 'pair_error'
- *  'ping_tv'                             'pong_tv'          (heartbeat)
- *  'tv_reaction'   (emoji)               (broadcast p/ celular)
- *  'tv_channel_changed' (canal)
- *  'tv_score'      (amount)              '+X Beepix'
- *
- *  Celular (Expo) -> servidor            servidor -> celular
- *  -----------------------------------   -----------------------------------
- *  'pairTV'        (pin)                 'paired' / 'pair_error' / 'pairStatus'
- *  'sendReaction'  (emoji)               'tv_reaction'       (-> TV)
- *  'pong_tv' pode ser emitido pelo celular também
- *
- *  Desconexão de qualquer lado -> 'pair_lost' para o par.
- *
- *  HTTP:
- *    GET /saldo            -> saldo Beepix atual (usado por beepixService)
- *    GET /saldo/:pin       -> saldo do usuário pareado com aquele pin
- *    POST /saldo/:pin/add  -> corpo { amount } soma ao saldo (usado em testes)
- */
-
-const path = require('path');
-const fs = require('fs');
-const http = require('http');
+const fs = require("fs");
 const express = require('express');
-const cors = require('cors');
+const http = require('http');
+const https = require('https');
+const zlib = require('zlib');
 const { Server } = require('socket.io');
+const cors = require('cors');
+
+const app = express();
+app.set('trust proxy', true);
+app.use(cors());
+app.use('/admin/ads', express.json({ limit: '5mb' })); // imagem do anuncio
+app.use('/admin/m3u', express.json({ limit: '20mb' })); // listas M3U coladas
+app.use(express.json());
+require('./waitlist-public')(app); // lista de espera do lançamento: cadastro público (POST /api/waitlist)
+require('./adminAuth')(app); // login do painel gerencial (/admin e /api/audience)
+require('./waitlist-admin')(app); // lista de espera: leitura e CSV para o admin (depois do login)
+const m3u = require('./m3uLists');
+m3u.mount(app); // listas M3U do painel: depois do login, para /admin/m3u exigir senha
+require('./ads')(app); // publicidade no player: depois do login, para /admin/ads exigir senha
+require('./accounts')(app); // cadastro de usuarios (app e site)
+
+// Contas do Beep App (login real da TV): /api/auth/register, /login, /me, /logout
+require('./auth')(app);
 
 const PORT = process.env.PORT || 3002;
-const DATA_FILE = path.join(__dirname, 'data.json');
-
-// ---- Estado em memória (persistido em data.json) ----
-/** @type {Record<string, {beepix:number, paired:boolean, tvId?:string, mobileId?:string, favorites?: any[]}>} */
-let users = {};
-let tvSocketId = null;
-let mobileSocketId = null;
-let tvOnline = false;
-let tvIp = null;
-let tvByPin = {}; // pin -> socketId da TV (suporta varias TVs)
-
-// Extrai o IP do socket (IPv4 preferido).
-const ipOf = (sock) => {
-  try {
-    const addr = sock.handshake?.address || sock.request?.connection?.remoteAddress || '';
-    return String(addr).replace(/^::ffff:/, '').replace(/^::1$/, '127.0.0.1');
-  } catch { return ''; }
-};
-// Sub-rede /24 (primeiros 3 octetos), ex: "192.168.15".
-const subnetOf = (ip) => (typeof ip === 'string' ? ip.split('.').slice(0, 3).join('.') : '');
-
-function load() {
-  try {
-    users = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-  } catch {
-    users = {};
-  }
-}
-function save() {
-  try {
-    fs.writeFileSync(DATA_FILE, JSON.stringify(users, null, 2));
-  } catch (e) {
-    console.warn('[beepapp] falha ao salvar data.json:', e.message);
-  }
-}
-load();
-
-function genPin() {
-  let pin;
-  do {
-    pin = String(Math.floor(100000 + Math.random() * 900000));
-  } while (users[pin]);
-  return pin;
-}
-
-// ---- HTTP ----
-const app = express();
-app.use(cors());
-app.use(express.json());
-
-app.get('/saldo', (_req, res) => {
-  // Saldo "global" de referência: soma de todos os usuários pareados,
-  // ou o primeiro usuário encontrado. Ajuste conforme o backend real.
-  const firstPin = Object.keys(users)[0];
-  const saldo = firstPin ? users[firstPin].beepix : 0;
-  res.json({ saldo });
-});
-
-app.get('/saldo/:pin', (req, res) => {
-  const u = users[req.params.pin];
-  if (!u) return res.status(404).json({ error: 'pin nao encontrado' });
-  res.json({ saldo: u.beepix });
-});
-
-app.post('/saldo/:pin/add', (req, res) => {
-  const u = users[req.params.pin];
-  if (!u) return res.status(404).json({ error: 'pin nao encontrado' });
-  const amount = Number(req.body?.amount) || 0;
-  u.beepix += amount;
-  save();
-  res.json({ saldo: u.beepix });
-});
-
-app.get('/health', (_req, res) => res.json({ ok: true, tv: !!tvSocketId, mobile: !!mobileSocketId }));
-
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: '*' } });
+const io = new Server(server, { cors: { origin: "*" } });
+require('./audience')(app, io); // medicao de audiencia por amostragem
+require('./portal')(app, { verify: require('./accounts').verify, sign: require('./accounts').sign, snapshot: require('./audience').snapshot }); // portal web do usuario
 
 io.on('connection', (socket) => {
-  console.log('[beepapp] cliente conectado:', socket.id);
+  console.log(`[Socket.IO] Cliente conectado: ${socket.id}`);
+  socket.on('disconnect', () => console.log(`[Socket.IO] Cliente desconectado: ${socket.id}`));
+});
 
-  // ---- TV entra ----
-  socket.on('register_tv', (data) => {
-    tvSocketId = socket.id;
-    tvIp = ipOf(socket);
-    const p = data?.pin;
-    if (p) tvByPin[p] = socket.id; // associa este socket à TV do PIN (varias TVs)
-    console.log('[beepapp] TV registrada:', socket.id, tvIp || '', p ? '(pin ' + p + ')' : '');
-  });
+function rewriteM3U8(content, origin, pathname, baseUrlHost) {
+  const baseUrl = origin + pathname.substring(0, pathname.lastIndexOf('/') + 1);
 
-  // ---- Celular entra ----
-  socket.on('register_mobile', () => {
-    mobileSocketId = socket.id;
-    console.log('[beepapp] Celular registrado:', socket.id);
-  });
-
-  // ---- Pareamento (celular envia PIN) ----
-  socket.on('pairTV', (data, ack) => {
-    const pin = String(data?.pin || '').trim();
-    if (!/^\d{6}$/.test(pin)) {
-      const err = { status: 'error', message: 'PIN deve ter 6 dígitos' };
-      if (typeof ack === 'function') ack(err);
-      socket.emit('pair_error', err);
-      return;
-    }
-    // Cria/recupera usuário do PIN.
-    if (!users[pin]) users[pin] = { beepix: 0, paired: false };
-    users[pin].paired = true;
-    users[pin].mobileId = socket.id;
-    mobileSocketId = socket.id;
-    if (tvByPin[pin]) users[pin].tvId = tvByPin[pin]; // TV do PIN (varias TVs)
-    else if (tvSocketId) users[pin].tvId = tvSocketId;
-    save();
-
-    const ok = { status: 'ok', pin, beepix: users[pin].beepix };
-    if (typeof ack === 'function') ack(ok);
-    socket.emit('paired', ok);
-    socket.emit('pairStatus', 'paired');
-    const targetTv = users[pin].tvId || tvSocketId;
-    if (targetTv) io.to(targetTv).emit('pair_success', { pin, beepix: users[pin].beepix });
-    console.log('[beepapp] pareado PIN', pin);
-  });
-
-  // ---- Compatibilidade: TV também pode iniciar par por PIN ----
-  socket.on('mobile_pair', (pin) => {
-    // Aceita tanto string "123456" quanto objeto { pin: "123456" }.
-    const raw = (pin && typeof pin === 'object' && pin.pin) ? pin.pin : pin;
-    const p = String(raw || '').trim();
-    if (!/^\d{6}$/.test(p)) {
-      socket.emit('pair_error', { status: 'error', message: 'PIN inválido' });
-      return;
-    }
-    if (!users[p]) users[p] = { beepix: 0, paired: false };
-    users[p].paired = true;
-    users[p].mobileId = socket.id; // quem chamou mobile_pair é o celular
-    mobileSocketId = socket.id;
-    if (tvByPin[p]) users[p].tvId = tvByPin[p]; // TV do PIN (varias TVs)
-    else if (tvSocketId) users[p].tvId = tvSocketId;
-    save();
-    socket.emit('pair_success', { pin: p, beepix: users[p].beepix });
-    const targetTv = users[p].tvId || tvSocketId;
-    if (targetTv) io.to(targetTv).emit('pair_success', { pin: p, beepix: users[p].beepix });
-  });
-
-  // ---- Auto-vínculo por rede (mesma sub-rede, sem PIN) ----
-  socket.on('auto_pair', (data, ack) => {
-    // Só o celular dispara; precisa de uma TV online.
-    if (socket.id === tvSocketId) {
-      const e = { status: 'error', message: 'Apenas o celular pode auto-vincular' };
-      if (typeof ack === 'function') ack(e);
-      return;
-    }
-    if (!tvSocketId) {
-      const e = { status: 'error', message: 'Nenhuma TV encontrada na rede' };
-      if (typeof ack === 'function') ack(e);
-      socket.emit('pair_error', e);
-      return;
-    }
-    const mobIp = ipOf(socket);
-    const sameNet = tvIp && subnetOf(mobIp) === subnetOf(tvIp);
-    if (!sameNet) {
-      const e = { status: 'error', message: 'TV não está na mesma rede Wi-Fi' };
-      if (typeof ack === 'function') ack(e);
-      socket.emit('pair_error', e);
-      return;
-    }
-    // Reusa o PIN da TV se já houver usuário pareado com essa TV; senão gera um.
-    let pin = Object.keys(users).find((k) => users[k].tvId === tvSocketId);
-    if (!pin) {
-      do { pin = String(Math.floor(100000 + Math.random() * 900000)); } while (users[pin]);
-      users[pin] = { beepix: 0, paired: false };
-    }
-    users[pin].paired = true;
-    users[pin].tvId = tvSocketId;
-    users[pin].mobileId = socket.id;
-    mobileSocketId = socket.id;
-    save();
-    const ok = { status: 'ok', pin, auto: true, beepix: users[pin].beepix };
-    if (typeof ack === 'function') ack(ok);
-    socket.emit('paired', ok);
-    socket.emit('pairStatus', 'paired');
-    if (tvSocketId) io.to(tvSocketId).emit('pair_success', { pin, beepix: users[pin].beepix });
-    console.log('[beepapp] auto-pareado PIN', pin, '(mesma rede)', mobIp, '<->', tvIp);
-  });
-
-  // ---- Heartbeat TV -> servidor -> pong_tv ----
-  socket.on('ping_tv', () => {
-    tvSocketId = socket.id;
-    tvOnline = true;
-    socket.emit('pong_tv', { ts: Date.now() });
-    // Avisa o celular que a TV ficou online (notificação push no mobile).
-    if (mobileSocketId) io.to(mobileSocketId).emit('tv_status', { online: true, ts: Date.now() });
-  });
-
-  // ---- Canal alterado: roteia bidirecional (TV <-> Celular) ----
-  socket.on('tv_channel_changed', (data) => {
-    // Só a TV (não o celular) atualiza o socketId global da TV ativa.
-    if (socket.id !== mobileSocketId) tvSocketId = socket.id;
-    // Se veio da TV, repassa ao celular; se veio do celular, repassa à TV alvo.
-    if (socket.id === tvSocketId) {
-      if (mobileSocketId) io.to(mobileSocketId).emit('tv_channel_changed', data);
-    } else {
-      const tvId = targetTvId(data);
-      if (tvId) io.to(tvId).emit('tv_channel_changed', data);
-    }
-  });
-
-  // ---- Celular pede a lista de canais da TV ----
-  socket.on('request_channels', (data) => {
-    const tvId = targetTvId(data);
-    if (tvId) io.to(tvId).emit('request_channels', { from: socket.id });
-  });
-
-  // ---- TV responde com a lista (repassada ao celular que pediu) ----
-  socket.on('channels_list', (data) => {
-    const from = data?.from;
-    if (from && io.sockets.sockets.get(from)) io.to(from).emit('channels_list', data);
-    else if (mobileSocketId) io.to(mobileSocketId).emit('channels_list', data);
-  });
-
-  // ---- Chat ao vivo compartilhado (TV <-> Celular) ----
-  socket.on('chat_message', (data) => {
-    const msg = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      from: socket.id === tvSocketId ? 'tv' : 'mobile',
-      text: String(data?.text || '').slice(0, 280),
-      ts: Date.now(),
-    };
-    if (!msg.text) return;
-    // Deduz o papel pelo estado atual (o app real não emite register explícito).
-    const isTv = socket.id === tvSocketId;
-    if (isTv) { if (mobileSocketId) io.to(mobileSocketId).emit('chat_message', msg); }
-    else { const tvId = targetTvId(data); if (tvId) io.to(tvId).emit('chat_message', msg); }
-  });
-
-  // ---- Reações (celular e TV) -> feed agregado para ambos ----
-  const pushReaction = (emoji) => {
-    const pin = pinOf(socket.id);
-    if (!pin) return;
-    const e = String(emoji || '').slice(0, 8);
-    if (!e) return;
-    if (!Array.isArray(users[pin].reactions)) users[pin].reactions = [];
-    if (!users[pin].stats) users[pin].stats = { reactionCount: 0, channels: [], watchStart: Date.now() };
-    users[pin].reactions.push({ emoji: e, ts: Date.now() });
-    if (users[pin].reactions.length > 50) users[pin].reactions = users[pin].reactions.slice(-50);
-    users[pin].stats.reactionCount += 1;
-    const feed = users[pin].reactions;
-    if (tvSocketId) io.to(tvSocketId).emit('reaction_feed', feed);
-    if (mobileSocketId) io.to(mobileSocketId).emit('reaction_feed', feed);
-  };
-
-  // Celular envia reação.
-  socket.on('sendReaction', (emoji) => { pushReaction(emoji); });
-  // TV também pode emitir reação local.
-  socket.on('tv_reaction', (emoji) => { pushReaction(emoji); });
-
-  // ---- Favoritos unificados (TV <-> Celular) ----
-  // Encontra o PIN do usuário dono deste socket.
-  const pinOf = (sid) => Object.keys(users).find((k) => users[k].tvId === sid || users[k].mobileId === sid);
-
-  // Resolvo o socketId da TV alvo de um comando do celular.
-  // Prioriza tvByPin[pin] (TV específica), depois users[pin].tvId, depois TV global (compat 1:1).
-  const targetTvId = (data) => {
-    const p = data?.pin || data?.targetPin;
-    if (p) {
-      if (tvByPin[p]) return tvByPin[p];
-      if (users[p] && users[p].tvId) return users[p].tvId;
-    }
-    return tvSocketId;
-  };
-
-  // Recebe toggle/set de favorito e sincroniza com o par + persiste.
-  socket.on('favorite_toggle', (data) => {
-    const pin = pinOf(socket.id);
-    if (!pin) return;
-    const favs = Array.isArray(users[pin].favorites) ? users[pin].favorites : [];
-    const item = data?.item;
-    if (!item || !item.id) return;
-    const idx = favs.findIndex((f) => f.id === item.id);
-    if (idx >= 0) favs.splice(idx, 1); // remove (desfavorita)
-    else favs.push({ id: item.id, name: item.name, logo: item.logo, group: item.group });
-    users[pin].favorites = favs;
-    save();
-    const payload = { favorites: favs };
-    if (tvSocketId) io.to(tvSocketId).emit('favorites_list', payload);
-    if (mobileSocketId) io.to(mobileSocketId).emit('favorites_list', payload);
-  });
-
-  // Um lado pede a lista atual (ex.: celular reconecta).
-  socket.on('favorites_get', () => {
-    const pin = pinOf(socket.id);
-    if (!pin) return;
-    const favs = Array.isArray(users[pin].favorites) ? users[pin].favorites : [];
-    socket.emit('favorites_list', { favorites: favs });
-  });
-
-  // ---- Controle remoto do vídeo (celular -> TV) ----
-  socket.on('tv_control', (data) => {
-    // Só o celular manda controle; encaminha para a TV alvo (ou a global).
-    if (socket.id === tvSocketId) return; // ignora se veio da própria TV
-    const tvId = targetTvId(data);
-    if (tvId) io.to(tvId).emit('tv_control', data);
-  });
-
-  // ---- D-Pad virtual do celular (espelha navegação na TV) ----
-  socket.on('tv_keypress', (data) => {
-    // Só o celular manda; encaminha para a TV alvo (ou a global).
-    if (socket.id === tvSocketId) return;
-    const key = String(data?.key || '');
-    if (!key) return;
-    const tvId = targetTvId(data);
-    if (tvId) io.to(tvId).emit('tv_keypress', { key, keyCode: Number(data?.keyCode) || 0 });
-  });
-
-  // ---- Continue assistindo cruzado ----
-  socket.on('now_watching', (data) => {
-    const pin = pinOf(socket.id);
-    if (!pin) return;
-    const item = {
-      channelId: data?.channelId,
-      name: String(data?.name || ''),
-      url: String(data?.url || ''),
-      logo: data?.logo,
-      ts: Date.now(),
-    };
-    if (!users[pin].stats) users[pin].stats = { reactionCount: 0, channels: [], watchStart: Date.now() };
-    if (item.channelId && !users[pin].stats.channels.includes(item.channelId)) {
-      users[pin].stats.channels.push(item.channelId);
-    }
-    users[pin].nowWatching = item;
-    save();
-    // Roteia para a TV alvo (se veio do celular) ou para o celular (se veio da TV).
-    if (socket.id === tvSocketId) {
-      if (mobileSocketId) io.to(mobileSocketId).emit('now_watching', item);
-    } else {
-      const tvId = targetTvId(data);
-      if (tvId) io.to(tvId).emit('now_watching', item);
-    }
-  });
-
-  // ---- Estatísticas do companion ----
-  socket.on('get_stats', () => {
-    const pin = pinOf(socket.id);
-    if (!pin) return;
-    if (!users[pin].stats) users[pin].stats = { reactionCount: 0, channels: [], watchStart: Date.now() };
-    const s = users[pin].stats;
-    const stats = {
-      reactionCount: s.reactionCount || 0,
-      channelsWatched: Array.isArray(s.channels) ? s.channels.length : 0,
-      watchSeconds: Math.floor((Date.now() - (s.watchStart || Date.now())) / 1000),
-      beepix: Number(users[pin].beepix) || 0,
-    };
-    socket.emit('stats', stats);
-  });
-
-  // ---- Votações em tempo real ----
-  // Guarda a enquete ativa por usuário pareado.
-  const voteKey = (sid) => Object.keys(users).find((k) => users[k].tvId === sid || users[k].mobileId === sid);
-
-  socket.on('vote_start', (data) => {
-    // Só a TV abre a votação.
-    if (socket.id !== tvSocketId) return;
-    const pin = voteKey(socket.id);
-    if (!pin) return;
-    const options = Array.isArray(data?.options) ? data.options.map((o) => String(o).slice(0, 60)) : [];
-    if (options.length < 2) return;
-    const poll = { id: Date.now().toString(36), question: String(data?.question || 'Votação').slice(0, 120), options, tally: options.map(() => 0), open: true };
-    users[pin].poll = poll;
-    save();
-    // Avisa o celular que uma votação começou.
-    if (mobileSocketId) io.to(mobileSocketId).emit('vote_start', poll);
-  });
-
-  socket.on('vote_cast', (data) => {
-    const pin = voteKey(socket.id);
-    if (!pin || !users[pin].poll || !users[pin].poll.open) return;
-    const idx = Number(data?.optionIndex);
-    if (Number.isInteger(idx) && idx >= 0 && idx < users[pin].poll.tally.length) {
-      users[pin].poll.tally[idx] += 1;
-      save();
-      // Responde com os resultados atualizados para ambos.
-      const results = { ...users[pin].poll };
-      if (tvSocketId) io.to(tvSocketId).emit('vote_results', results);
-      if (mobileSocketId) io.to(mobileSocketId).emit('vote_results', results);
-    }
-  });
-
-  socket.on('vote_close', () => {
-    if (socket.id !== tvSocketId) return;
-    const pin = voteKey(socket.id);
-    if (!pin || !users[pin].poll) return;
-    users[pin].poll.open = false;
-    save();
-    if (mobileSocketId) io.to(mobileSocketId).emit('vote_results', { ...users[pin].poll });
-  });
-
-  // ---- Pontuação (gamificação) ----
-  socket.on('tv_score', (data) => {
-    const amount = Number(data?.amount) || 10;
-    const pin = Object.keys(users).find((k) => users[k].tvId === socket.id || users[k].mobileId === socket.id);
-    if (pin) {
-      users[pin].beepix += amount;
-      save();
-    }
-    if (mobileSocketId) io.to(mobileSocketId).emit('tv_score', { amount });
-    if (tvSocketId) io.to(tvSocketId).emit('tv_score', { amount });
-    // Perfil único: broadcast do saldo absoluto para sincronizar celular + TV.
-    const saldo = pin ? Number(users[pin].beepix) || 0 : 0;
-    if (mobileSocketId) io.to(mobileSocketId).emit('beepix_sync', { beepix: saldo });
-    if (tvSocketId) io.to(tvSocketId).emit('beepix_sync', { beepix: saldo });
-  });
-
-  // ---- Perfil único: celular/TV pedem o saldo persistido no servidor ----
-  socket.on('beepix_get', () => {
-    const pin = Object.keys(users).find((k) => users[k].tvId === socket.id || users[k].mobileId === socket.id);
-    const saldo = pin ? Number(users[pin].beepix) || 0 : 0;
-    socket.emit('beepix_sync', { beepix: saldo });
-  });
-
-  // ---- Alerta (TV ou servidor) ----
-  socket.on('tv_alert', (data) => {
-    if (tvSocketId) io.to(tvSocketId).emit('tv_alert', data);
-    if (mobileSocketId) io.to(mobileSocketId).emit('tv_alert', data);
-  });
-
-  // ---- Desconexão: avisa o par (pair_lost) ----
-  socket.on('disconnect', () => {
-    const wasTv = socket.id === tvSocketId;
-    const wasMobile = socket.id === mobileSocketId;
-    if (wasTv) tvSocketId = null;
-    if (wasMobile) mobileSocketId = null;
-    if (wasTv) {
-      tvOnline = false;
-      // Notifica o celular que a TV ficou offline.
-      if (mobileSocketId) io.to(mobileSocketId).emit('tv_status', { online: false, ts: Date.now() });
-    }
-
-    // Marca usuários desse socket como despareados e emite pair_lost.
-    for (const pin of Object.keys(users)) {
-      const u = users[pin];
-      const affected = u.tvId === socket.id || u.mobileId === socket.id;
-      if (affected) {
-        u.paired = false;
-        if (wasTv) { u.tvId = undefined; delete tvByPin[pin]; } // limpa mapa de TV por PIN
-        if (wasMobile) u.mobileId = undefined;
-        save();
-        if (wasTv && u.mobileId) io.to(u.mobileId).emit('pair_lost', { pin, reason: 'tv_offline' });
-        if (wasMobile && u.tvId) io.to(u.tvId).emit('pair_lost', { pin, reason: 'mobile_offline' });
+  return content.split('\n').map(line => {
+    const trimmed = line.trim();
+    if (trimmed.startsWith('#') || trimmed === '') return line;
+    let absoluteUrl = trimmed;
+    if (!trimmed.match(/^https?:\/\//)) {
+      try {
+        absoluteUrl = new URL(trimmed, baseUrl).href;
+      } catch {
+        absoluteUrl = baseUrl + trimmed;
       }
     }
-    console.log('[beepapp] cliente desconectado:', socket.id, wasTv ? '(TV)' : wasMobile ? '(celular)' : '');
+    const isSegment = /\.ts(\?|$)/i.test(absoluteUrl) || /\.m4s(\?|$)/i.test(absoluteUrl);
+    const endpoint = isSegment ? '/api/stream-proxy/segment.ts?url=' : '/api/stream-proxy.m3u8?url=';
+    return `${baseUrlHost}${endpoint}${encodeURIComponent(absoluteUrl)}`;
+  }).join('\n');
+}
+
+// Endpoint de telemetria / diagnóstico remoto da Smart TV
+app.get('/api/tv-diag', (req, res) => {
+  const { evt, data } = req.query;
+  const clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
+  console.log(`[TV-DIAG] [${clientIp}] ${evt || 'INFO'}: ${data || ''}`);
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.status(200).send('ok');
+});
+
+// Proxy HLS / Stream M3U8 com rotas compativeis com decodificadores de Smart TV (Tizen / webOS)
+const proxyRoutes = [
+  '/api/stream-proxy',
+  '/api/stream-proxy.m3u8',
+  '/api/stream-proxy/playlist.m3u8',
+  '/api/stream-proxy/index.m3u8',
+  '/api/stream-proxy/segment.ts'
+];
+
+app.get(proxyRoutes, (req, res) => {
+  const streamUrl = req.query.url;
+  if (!streamUrl) return res.status(400).send('URL missing');
+
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  const cfScheme = req.headers['cf-visitor'] ? (() => { try { return JSON.parse(req.headers['cf-visitor']).scheme; } catch { return null; } })() : null;
+  const rawProto = forwardedProto ? String(forwardedProto).split(',')[0].trim() : (cfScheme || req.protocol || 'http');
+  const forwardedHost = req.headers['x-forwarded-host'];
+  const host = (forwardedHost ? String(forwardedHost).split(',')[0].trim() : req.get('host')) || 'api.gobeep.com.br';
+  // Em produção (gobeep.com.br) ou quando o proxy externo usa HTTPS, SEMPRE force https://
+  // para evitar que o navegador bloqueie os segmentos .ts por Mixed Content
+  const proto = (/gobeep\.com\.br$/i.test(host.split(':')[0]) || rawProto === 'https' || req.secure) ? 'https' : 'http';
+  const baseUrlHost = `${proto}://${host}`;
+  const proxyBase = `${baseUrlHost}/api/stream-proxy.m3u8?url=`;
+
+  const fetchOnce = (url, redirectsLeft) => new Promise((resolve, reject) => {
+    let targetUrl;
+    try {
+      targetUrl = new URL(url);
+    } catch (e) {
+      return reject(e);
+    }
+    const client = targetUrl.protocol === 'https:' ? https : http;
+
+    const options = {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36',
+        'Accept': '*/*',
+        'Referer': targetUrl.origin + '/',
+        'Origin': targetUrl.origin,
+      },
+      timeout: 15000,
+    };
+
+    const proxyReq = client.get(url, options, (proxyRes) => {
+      // Segue redirect: alguns CDNs de IPTV respondem 302 para o arquivo real.
+      if (proxyRes.statusCode >= 300 && proxyRes.statusCode < 400 && proxyRes.headers.location) {
+        proxyRes.resume();
+        if (redirectsLeft <= 0) return reject(new Error('too many redirects'));
+        const next = new URL(proxyRes.headers.location, url).href;
+        return resolve(fetchOnce(next, redirectsLeft - 1));
+      }
+      resolve({ proxyRes, targetUrl });
+    });
+
+    proxyReq.on('error', reject);
+    proxyReq.on('timeout', () => proxyReq.destroy(new Error('timeout')));
+  });
+
+  // Descomprime o corpo quando o upstream manda gzip/deflate/br, mas o Node
+  // não faz isso sozinho em pedidos manuais. Sem isso, o m3u8 chega ilegível
+  // e o hls.js aborta com manifestParsingError.
+  const readBody = (proxyRes) => new Promise((resolve, reject) => {
+    const encoding = String(proxyRes.headers['content-encoding'] || '').toLowerCase();
+    const stream =
+      encoding === 'gzip' ? proxyRes.pipe(zlib.createGunzip()) :
+      encoding === 'deflate' ? proxyRes.pipe(zlib.createInflate()) :
+      encoding === 'br' ? proxyRes.pipe(zlib.createBrotliDecompress()) :
+      proxyRes;
+
+    const chunks = [];
+    stream.on('data', c => chunks.push(c));
+    stream.on('end', () => resolve(Buffer.concat(chunks)));
+    stream.on('error', reject);
+  });
+
+  (async () => {
+    const { proxyRes, targetUrl } = await fetchOnce(streamUrl, 5);
+    const status = proxyRes.statusCode || 502;
+
+    // Lê só o suficiente para decidir se é playlist. Streams de mídia pura
+    // (ts/m4s) são repassados por pipe sem bufferar.
+    const contentType = String(proxyRes.headers['content-type'] || '').toLowerCase();
+    const looksLikePlaylist =
+      contentType.includes('mpegurl') ||
+      contentType.includes('application/x-mpegurl') ||
+      /\.m3u8?(\?|$)/i.test(targetUrl.pathname + targetUrl.search);
+
+    if (!looksLikePlaylist) {
+      res.status(status);
+      for (const [key, value] of Object.entries(proxyRes.headers)) {
+        if (!['content-length', 'content-security-policy', 'transfer-encoding', 'connection'].includes(key.toLowerCase())) {
+          res.setHeader(key, value);
+        }
+      }
+      res.setHeader('Access-Control-Allow-Origin', '*');
+      return proxyRes.pipe(res);
+    }
+
+    const body = await readBody(proxyRes);
+    const text = body.toString('utf8');
+
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', '*');
+
+    // Propaga o status real do upstream. Devolver 200 com uma página de erro
+    // dentro é o que gerava manifestParsingError "silencioso" no player.
+    res.status(status);
+
+    // Só reescreve quando o corpo realmente é uma playlist. Um 403/404 com
+    // HTML precisa chegar ao cliente como erro, não como m3u8 corrompido.
+    const isRealPlaylist = /^\s*#(EXTM3U|EXT-X-)/.test(text);
+    if (status >= 200 && status < 300 && isRealPlaylist) {
+      const rewritten = rewriteM3U8(text, targetUrl.origin, targetUrl.pathname, baseUrlHost);
+      res.setHeader('Content-Type', 'application/vnd.apple.mpegurl; charset=utf-8');
+      return res.send(rewritten);
+    }
+
+    // Erro do upstream (ou corpo que não é playlist): devolve o texto cru com
+    // o status original para o cliente conseguir diagnosticar.
+    res.setHeader('Content-Type', contentType || 'text/plain; charset=utf-8');
+    res.send(text);
+  })().catch(err => {
+    const isTimeout = err && err.message === 'timeout';
+    if (!res.headersSent) {
+      res.status(isTimeout ? 504 : 502)
+        .setHeader('Content-Type', 'text/plain; charset=utf-8')
+        .send(isTimeout ? 'Stream timeout' : `Error fetching stream: ${err.message}`);
+    } else {
+      res.end();
+    }
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`[beepapp] servidor ouvindo em http://localhost:${PORT}`);
-  console.log(`[beepapp] eventos: /saldo, ping_tv->pong_tv, pairTV, sendReaction, tv_reaction, tv_score, pair_lost`);
+const defaultConfig = {
+  status: 'ok',
+  tvVisibility: { chat: true, qrcode: true, banners: true, score: true },
+  chat: { enabled: true, messages: [] },
+  banners: [],
+  channels: [],
+  users: [],
+  layouts: []
+};
+
+app.get('/admin/config', (req, res) => res.json(defaultConfig));
+app.get('/admin/logs', (req, res) => res.json([]));
+app.get('/admin/banners', (req, res) => res.json([]));
+
+// Rota PÚBLICA de banners usada pela TV (TVHome.fetchActiveBanners).
+// Retorna apenas os banners ativos, no formato da interface Banner do AppWeb.
+const bannersPath = __dirname + '/banners.json';
+app.get('/banners/active', (req, res) => {
+  try {
+    const raw = fs.existsSync(bannersPath) ? fs.readFileSync(bannersPath, 'utf8') : '[]';
+    const banners = JSON.parse(raw || '[]');
+    const active = Array.isArray(banners)
+      ? banners.filter(b => b && b.active !== false && b.imageUrl)
+      : [];
+    res.json(active);
+  } catch (e) {
+    res.json([]);
+  }
+});
+
+// Rota PÚBLICA de saldo Beepix usada pela TV (beepixService.fetchBeepixBalance).
+// O cliente aceita número ou { balance | saldo }. Sem backend de contabilização,
+// devolve 0 — o cliente persiste e degrada para o último valor conhecido.
+app.get('/saldo', (req, res) => res.json({ saldo: 0 }));
+
+const channelsPath = __dirname + '/channels.json';
+app.get('/admin/channels', (req, res) => {
+  const data = fs.readFileSync(channelsPath, 'utf8');
+  res.json(JSON.parse(data || '[]'));
+});
+
+app.post('/admin/channels', (req, res) => {
+  const channels = JSON.parse(fs.readFileSync(channelsPath, 'utf8') || '[]');
+  const newChannel = { id: Date.now(), ...req.body };
+  channels.push(newChannel);
+  fs.writeFileSync(channelsPath, JSON.stringify(channels, null, 2));
+  res.status(201).json(newChannel);
+});
+
+app.post('/admin/channels/toggle', (req, res) => {
+  try {
+    const { id, enabled } = req.body;
+    const channels = JSON.parse(fs.readFileSync(channelsPath, 'utf8') || '[]');
+    const updated = channels.map(c => String(c.id) === String(id) ? { ...c, enabled: !!enabled, active: !!enabled } : c);
+    fs.writeFileSync(channelsPath, JSON.stringify(updated, null, 2));
+    res.json({ ok: true, id, enabled: !!enabled });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post('/admin/channels/set-all', (req, res) => {
+  try {
+    const { enabled, group, ids } = req.body;
+    const channels = JSON.parse(fs.readFileSync(channelsPath, 'utf8') || '[]');
+    let updated;
+    if (Array.isArray(ids) && ids.length > 0) {
+      const idSet = new Set(ids.map(String));
+      updated = channels.map(c => idSet.has(String(c.id)) ? { ...c, enabled: !!enabled, active: !!enabled } : c);
+    } else if (group && group !== 'Todos') {
+      updated = channels.map(c => (c.group === group || c.category === group) ? { ...c, enabled: !!enabled, active: !!enabled } : c);
+    } else {
+      updated = channels.map(c => ({ ...c, enabled: !!enabled, active: !!enabled }));
+    }
+    fs.writeFileSync(channelsPath, JSON.stringify(updated, null, 2));
+    res.json({ ok: true, count: updated.length });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+app.post('/admin/channels/test-streams', async (req, res) => {
+  try {
+    const { ids, autoFilter } = req.body || {};
+    const channels = JSON.parse(fs.readFileSync(channelsPath, 'utf8') || '[]');
+    
+    const targets = (Array.isArray(ids) && ids.length > 0)
+      ? channels.filter(c => ids.map(String).includes(String(c.id)))
+      : channels;
+
+    const checkUrl = (url) => new Promise((resolve) => {
+      if (!url || !url.startsWith('http')) return resolve(false);
+      try {
+        const u = new URL(url);
+        const client = u.protocol === 'https:' ? https : http;
+        const request = client.get(url, {
+          timeout: 3500,
+          headers: { 'User-Agent': 'Mozilla/5.0 (SmartHub; SMART-TV; Linux/SmartTV)' }
+        }, (response) => {
+          const ok = response.statusCode >= 200 && response.statusCode < 400;
+          response.destroy();
+          resolve(ok);
+        });
+        request.on('timeout', () => { request.destroy(); resolve(false); });
+        request.on('error', () => { resolve(false); });
+      } catch {
+        resolve(false);
+      }
+    });
+
+    const BATCH = 60;
+    const testResults = {};
+    for (let i = 0; i < targets.length; i += BATCH) {
+      const chunk = targets.slice(i, i + BATCH);
+      const batchRes = await Promise.all(chunk.map(c => checkUrl(c.url)));
+      chunk.forEach((c, idx) => {
+        testResults[String(c.id)] = batchRes[idx];
+      });
+    }
+
+    if (autoFilter) {
+      const filtered = channels.map(c => testResults[String(c.id)] === false ? { ...c, enabled: false, active: false } : c);
+      fs.writeFileSync(channelsPath, JSON.stringify(filtered, null, 2));
+    }
+
+    res.json({ ok: true, results: testResults });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Rota PÚBLICA de canais adaptada com Stream Proxy para URLs HTTP.
+// O host do proxy vem do pedido: em dev aponta para localhost:3002 e em prod
+// para api.gobeep.com.br. Assim um canal HTTP nunca é buscado direto pelo
+// navegador (mixed content) e a mesma lógica vale nos dois ambientes.
+app.get('/channels', (req, res) => {
+  try {
+    const data = fs.readFileSync(channelsPath, 'utf8');
+    const channels = JSON.parse(data || '[]');
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+
+    const mapped = channels
+      .filter(c => c.active !== false && c.enabled !== false)
+      .map(c => {
+        if (c.url && c.url.startsWith('http://')) {
+          return { ...c, url: `${baseUrl}/api/stream-proxy.m3u8?url=${encodeURIComponent(c.url)}` };
+        }
+        return c;
+      });
+
+    // Listas M3U so entram para o destino pedido (app, web ou webos)
+    const target = String(req.query.target || '');
+    res.json(target ? [...mapped, ...m3u.listChannels(target, baseUrl)] : mapped);
+  } catch (e) {
+    res.json([]);
+  }
+});
+
+app.get('/admin/users', (req, res) => res.json([]));
+app.get('/admin/layouts', (req, res) => res.json([]));
+
+app.get('/', (req, res) => res.json({ status: 'online', service: 'projeto-servidor' }));
+app.get('/health', (req, res) => res.json({ status: 'OK', uptime: process.uptime() }));
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`[projeto-servidor] Servidor rodando na porta ${PORT}`);
 });

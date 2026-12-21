@@ -1,0 +1,20 @@
+[
+  {
+    "id": "band-fm",
+    "name": "Band FM",
+    "freq": "96.1 FM São Paulo",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/BANDFM_SPAAC.aac"
+  },
+  {
+    "id": "cbn-sp",
+    "name": "CBN",
+    "freq": "São Paulo",
+    "url": "https://playerservices.streamtheworld.com/api/livestream-redirect/CBN_SPAAC.aac"
+  },
+  {
+    "id": "antena-1",
+    "name": "Antena 1",
+    "freq": "94.7 FM São Paulo",
+    "url": "https://hd-antena1.crossradio.com.br/stream/2;"
+  }
+]

@@ -1,0 +1,90 @@
+[
+  {
+    "id": "L_BAR",
+    "name": "L-Bar Clássico",
+    "adContainerCss": {
+      "top": "0",
+      "right": "0",
+      "width": "20%",
+      "height": "100%",
+      "clipPath": "none"
+    },
+    "videoCss": {
+      "top": "0",
+      "left": "0",
+      "width": "80%",
+      "height": "100%",
+      "clipPath": "none"
+    }
+  },
+  {
+    "id": "L_BAR_FULL",
+    "name": "L-Bar (Envolve Video)",
+    "adContainerCss": {
+      "top": "0",
+      "left": "0",
+      "width": "100%",
+      "height": "100%",
+      "clipPath": "polygon(80% 0, 100% 0, 100% 100%, 0 100%, 0 80%, 80% 80%)"
+    },
+    "videoCss": {
+      "top": "0",
+      "left": "0",
+      "width": "80%",
+      "height": "80%",
+      "clipPath": "none"
+    }
+  },
+  {
+    "id": "OVERLAY",
+    "name": "Flutuante Inferior Direito",
+    "adContainerCss": {
+      "top": "70%",
+      "left": "75%",
+      "width": "25%",
+      "height": "30%",
+      "clipPath": "none"
+    },
+    "videoCss": {
+      "top": "0",
+      "left": "0",
+      "width": "100%",
+      "height": "100%",
+      "clipPath": "none"
+    }
+  },
+  {
+    "id": "central_mt0iem9e",
+    "name": "Central",
+    "adContainerCss": {
+      "top": "19.9%",
+      "left": "31.1%",
+      "width": "65.0%",
+      "height": "58.0%",
+      "borderRadius": "12px"
+    },
+    "videoCss": {
+      "top": "0",
+      "left": "0",
+      "width": "100%",
+      "height": "100%"
+    }
+  },
+  {
+    "id": "12x10sd_mt0kwk99",
+    "name": "12x10SD",
+    "adContainerCss": {
+      "top": "5.8%",
+      "left": "82.2%",
+      "width": "12.1%",
+      "height": "10.2%",
+      "borderRadius": "12px"
+    },
+    "videoCss": {
+      "top": "0",
+      "left": "0",
+      "width": "100%",
+      "height": "100%"
+    }
+  }
+]

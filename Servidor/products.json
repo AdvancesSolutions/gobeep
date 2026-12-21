@@ -1,0 +1,29 @@
+[
+  {
+    "id": "prod_1",
+    "name": "Jaqueta de Couro Bomber Black Premium",
+    "imageUrl": "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=800&auto=format&fit=crop&q=80",
+    "price": "R$ 349,90",
+    "affiliateUrl": "https://beepapp.com.br/shop/jaqueta-bomber-look",
+    "description": "Look oficial usado pelo apresentador no programa de hoje.",
+    "createdAt": 1724450000000
+  },
+  {
+    "id": "prod_2",
+    "name": "Óculos de Sol Aviador Gold Classic UV400",
+    "imageUrl": "https://images.unsplash.com/photo-1511499767150-a48a237f0083?w=800&auto=format&fit=crop&q=80",
+    "price": "R$ 189,90",
+    "affiliateUrl": "https://beepapp.com.br/shop/oculos-aviador-gold",
+    "description": "Acessório premium em destaque na TV.",
+    "createdAt": 1724450001000
+  },
+  {
+    "id": "prod_3",
+    "name": "Relógio Smart Chrono Ultra Titanium",
+    "imageUrl": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800&auto=format&fit=crop&q=80",
+    "price": "R$ 599,00",
+    "affiliateUrl": "https://beepapp.com.br/shop/smartwatch-chrono-titanium",
+    "description": "Edição limitada mostrada ao vivo na atração.",
+    "createdAt": 1724450002000
+  }
+]

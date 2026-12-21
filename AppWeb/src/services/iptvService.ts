@@ -16,6 +16,8 @@ export interface PlaylistConfig {
 }
 
 const STORAGE_KEY = '@beepapp_playlists';
+// CORS proxy para quando o domínio original bloqueia requisições de browser
+const CORS_PROXY = 'https://corsproxy.io/?';
 
 export const getSavedPlaylists = (): PlaylistConfig[] => {
   try {
@@ -49,19 +51,15 @@ export const fetchChannelsFromPlaylist = async (config: PlaylistConfig): Promise
 
 const fetchXtreamChannels = async (config: PlaylistConfig): Promise<Channel[]> => {
   try {
-    // A API do Xtream para canais ao vivo é /player_api.php?username=X&password=Y&action=get_live_streams
     const baseUrl = config.url.endsWith('/') ? config.url.slice(0, -1) : config.url;
     const apiUrl = `${baseUrl}/player_api.php?username=${config.username}&password=${config.password}&action=get_live_streams`;
-    
     const response = await fetch(apiUrl);
     const data = await response.json();
-    
     if (!Array.isArray(data)) return [];
-
     return data.map((item: any) => ({
       id: String(item.stream_id),
       name: item.name,
-      logo: item.stream_icon || 'https://via.placeholder.com/300x150?text=TV',
+      logo: item.stream_icon || '',
       url: `${baseUrl}/live/${config.username}/${config.password}/${item.stream_id}.m3u8`,
       group: item.category_name || 'Ao Vivo'
     }));
@@ -71,49 +69,115 @@ const fetchXtreamChannels = async (config: PlaylistConfig): Promise<Channel[]> =
   }
 };
 
+const fetchWithFallback = async (url: string): Promise<string> => {
+  // Tenta direto primeiro (funciona para URLs com CORS aberto como iptv-org.github.io)
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+    if (res.ok) return res.text();
+    console.warn('[iptvService] Resposta não OK direto:', res.status, url);
+  } catch (e) {
+    console.warn('[iptvService] Falha direta, tentando proxy:', url);
+  }
+  // Fallback: CORS proxy
+  try {
+    const res = await fetch(CORS_PROXY + encodeURIComponent(url), { signal: AbortSignal.timeout(15000) });
+    if (res.ok) return res.text();
+  } catch (e) {
+    console.warn('[iptvService] Falha também no proxy:', url);
+  }
+  throw new Error('Não foi possível baixar a playlist: ' + url);
+};
+
 export const fetchM3UChannels = async (url: string = 'https://iptv-org.github.io/iptv/countries/br.m3u'): Promise<Channel[]> => {
   try {
-    const response = await fetch(url);
-    const text = await response.text();
-    return parseM3U(text);
+    const text = await fetchWithFallback(url);
+    const channels = await parseM3UAsync(text, 600);
+    console.log(`[iptvService] ${url} → ${channels.length} canais (assíncrono fatiado)`);
+    return channels;
   } catch (error) {
-    console.error('Erro ao baixar lista M3U:', error);
-    return [
-      { id: '1', name: 'SBT', logo: 'https://upload.wikimedia.org/wikipedia/pt/b/b6/Logotipo_do_SBT.svg', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', group: 'Nacional' },
-      { id: '2', name: 'Record', logo: 'https://upload.wikimedia.org/wikipedia/pt/2/2b/Logotipo_da_RecordTV.png', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', group: 'Nacional' },
-      { id: '3', name: 'RedeTV!', logo: 'https://upload.wikimedia.org/wikipedia/pt/5/50/Logotipo_da_RedeTV%21.png', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8', group: 'Nacional' },
-      { id: '4', name: 'CazéTV (YouTube)', logo: 'https://yt3.googleusercontent.com/ytc/AIdro_kX44Y8g4bZ9f5Gq5yR7N8OQ3H2h18A=s900-c-k-c0x00ffffff-no-rj', url: 'https://www.youtube.com/watch?v=1', group: 'Esportes' },
-    ];
+    console.error('[iptvService] Erro ao baixar lista M3U:', error);
+    return [];
   }
 };
 
-const parseM3U = (m3u: string): Channel[] => {
-  const lines = m3u.split('\n');
+/**
+ * Processamento assíncrono e fatiado (chunking) de M3U.
+ * Em TVs Smart (Tizen/webOS), processar milhares de linhas síncronas bloqueia a
+ * Main Thread, congelando a tela e o controle remoto.
+ * Este parser divide o texto em blocos de 250 linhas e cede a execução ao loop
+ * de eventos entre cada bloco.
+ */
+export const parseM3UAsync = async (
+  m3u: string,
+  maxChannels: number = 600,
+  chunkSize: number = 250
+): Promise<Channel[]> => {
+  const lines = m3u.split(/\r?\n/);
   const channels: Channel[] = [];
-  
   let currentChannel: Partial<Channel> = {};
-  
+
   for (let i = 0; i < lines.length; i++) {
+    // A cada `chunkSize` linhas, cede o controle ao navegador da TV para repintar e processar inputs
+    if (i > 0 && i % chunkSize === 0) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+
     const line = lines[i].trim();
-    
+    if (!line) continue;
+
     if (line.startsWith('#EXTINF:')) {
       const logoMatch = line.match(/tvg-logo="([^"]*)"/);
       const groupMatch = line.match(/group-title="([^"]*)"/);
       const commaIndex = line.lastIndexOf(',');
-      const name = commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : 'Canal Desconhecido';
-      
+      const name = commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : '';
+      if (!name) continue;
+
       currentChannel = {
-        id: Math.random().toString(36).substring(7),
-        name: name,
-        logo: logoMatch ? logoMatch[1] : 'https://via.placeholder.com/300x150?text=TV',
-        group: groupMatch ? groupMatch[1] : 'Outros',
+        id: `ch-${i}-${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        logo: logoMatch?.[1] || '',
+        group: groupMatch?.[1] || 'Outros',
       };
-    } else if (line && !line.startsWith('#')) {
+    } else if (!line.startsWith('#') && currentChannel.name) {
+      currentChannel.url = line;
+      channels.push(currentChannel as Channel);
+      currentChannel = {};
+
+      if (channels.length >= maxChannels) {
+        break;
+      }
+    }
+  }
+
+  return channels;
+};
+
+// Mantido para compatibilidade síncrona retroativa se necessário
+export const parseM3U = (m3u: string): Channel[] => {
+  const lines = m3u.split(/\r?\n/);
+  const channels: Channel[] = [];
+  let currentChannel: Partial<Channel> = {};
+
+  for (let i = 0; i < lines.length && channels.length < 500; i++) {
+    const line = lines[i].trim();
+    if (line.startsWith('#EXTINF:')) {
+      const logoMatch = line.match(/tvg-logo="([^"]*)"/);
+      const groupMatch = line.match(/group-title="([^"]*)"/);
+      const commaIndex = line.lastIndexOf(',');
+      const name = commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : '';
+      if (!name) continue;
+
+      currentChannel = {
+        id: `ch-${i}-${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        logo: logoMatch?.[1] || '',
+        group: groupMatch?.[1] || 'Outros',
+      };
+    } else if (line && !line.startsWith('#') && currentChannel.name) {
       currentChannel.url = line;
       channels.push(currentChannel as Channel);
       currentChannel = {};
     }
   }
-  
   return channels;
 };

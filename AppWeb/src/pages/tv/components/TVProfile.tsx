@@ -21,9 +21,9 @@ export default function TVProfile({ beepix = 0, onClose }: TVProfileProps) {
   const [xp] = useState(3200);
 
   return (
-    <div className="absolute inset-0 z-[70] bg-black/95 flex">
+    <div className="absolute inset-0 z-[70] bg-black/95 backdrop-blur-sm flex">
       {/* Painel lateral */}
-      <div className="w-[420px] h-full bg-[#0f0f0f] border-r border-white/10 p-8 overflow-y-auto">
+      <div className="w-[420px] h-full glass-strong border-r border-white/10 p-8 overflow-y-auto custom-scrollbar">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-black text-white">Meu Perfil</h1>
           <button aria-label="Fechar perfil" onClick={onClose} className="bg-white/10 hover:bg-white/20 rounded-full p-3">
@@ -33,7 +33,7 @@ export default function TVProfile({ beepix = 0, onClose }: TVProfileProps) {
 
         {/* Conta */}
         <div className="flex items-center gap-4 mb-8">
-          <div className="w-20 h-20 rounded-full bg-[#ffcc00] items-center justify-center justify-center flex">
+          <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#ffcc00] to-[#ff9d00] items-center justify-center flex shadow-[0_0_26px_rgba(255,204,0,0.5)]">
             <User size={36} color="#000" />
           </div>
           <div>
@@ -43,34 +43,34 @@ export default function TVProfile({ beepix = 0, onClose }: TVProfileProps) {
         </div>
 
         {/* Saldo Beepix */}
-        <div className="bg-[#1a1a1a] border border-[#ffcc00]/30 rounded-2xl p-5 mb-6 flex items-center justify-between">
+        <div className="glass-yellow rounded-2xl p-5 mb-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Gift size={24} color="#ffcc00" />
-            <span className="text-white/70 font-bold">Saldo Beepix</span>
+            <span className="text-white/80 font-bold">Saldo Beepix</span>
           </div>
-          <span className="text-[#ffcc00] font-black text-xl">{formatBeepix(beepix)}</span>
+          <span className="text-gradient-gold font-black text-xl">{formatBeepix(beepix)}</span>
         </div>
 
         {/* Gamificação */}
-        <div className="bg-[#1a1a1a] border border-white/10 rounded-2xl p-5 mb-6">
+        <div className="card-premium rounded-2xl p-5 mb-6">
           <div className="flex items-center gap-3 mb-3">
             <Trophy size={22} color="#ffcc00" />
             <span className="text-white font-bold">Nível {level}</span>
             <Zap size={18} color="#ffcc00" />
             <span className="text-white/60 text-sm">{xp} XP</span>
           </div>
-          <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden">
-            <div className="h-full bg-[#ffcc00]" style={{ width: '64%' }} />
+          <div className="w-full h-2.5 bg-white/10 rounded-full overflow-hidden">
+            <div className="h-full bg-gradient-to-r from-[#ffcc00] to-[#ff9d00] shadow-[0_0_12px_rgba(255,204,0,0.5)]" style={{ width: '64%' }} />
           </div>
         </div>
 
         {/* Aparência */}
-        <div className="flex items-center justify-between bg-[#1a1a1a] border border-white/10 rounded-2xl p-5 mb-6">
+        <div className="flex items-center justify-between card-premium rounded-2xl p-5 mb-6">
           <div className="flex items-center gap-3">
             {isDark ? <Moon size={22} color="#ffcc00" /> : <Sun size={22} color="#ffcc00" />}
             <span className="text-white font-bold">Modo Escuro</span>
           </div>
-          <button aria-label="Alternar modo escuro" onClick={() => setIsDark(v => !v)} className={`w-14 h-8 rounded-full transition ${isDark ? 'bg-[#ffcc00]' : 'bg-white/20'}`}>
+          <button aria-label="Alternar modo escuro" onClick={() => setIsDark(v => !v)} className={`w-14 h-8 rounded-full transition ${isDark ? 'bg-gradient-to-r from-[#ffcc00] to-[#ff9d00]' : 'bg-white/20'}`}>
             <div className={`w-6 h-6 rounded-full bg-black transition-transform ${isDark ? 'translate-x-7' : 'translate-x-1'}`} />
           </button>
         </div>
@@ -78,8 +78,10 @@ export default function TVProfile({ beepix = 0, onClose }: TVProfileProps) {
         {/* Seções */}
         <div className="flex flex-col gap-3">
           {SECTIONS.map((s) => (
-            <div key={s.label} className="flex items-center gap-4 bg-white/5 rounded-xl p-4">
-              <s.icon size={20} color="#ffcc00" />
+            <div key={s.label} className="flex items-center gap-4 card-premium rounded-xl p-4">
+              <div className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center">
+                <s.icon size={18} color="#ffcc00" />
+              </div>
               <span className="text-white font-bold">{s.label}</span>
             </div>
           ))}
@@ -94,19 +96,19 @@ export default function TVProfile({ beepix = 0, onClose }: TVProfileProps) {
           são preparadas para sincronizar com a mesma fonte de dados do mobile quando a API estiver conectada.
         </p>
         <div className="mt-8 grid grid-cols-2 gap-4 max-w-2xl">
-          <div className="bg-[#1a1a1a] border border-white/10 rounded-2xl p-6">
+          <div className="card-premium rounded-2xl p-6">
             <h3 className="text-white font-bold mb-2">Conta</h3>
             <p className="text-white/50 text-sm">Dados do usuário e autenticação.</p>
           </div>
-          <div className="bg-[#1a1a1a] border border-white/10 rounded-2xl p-6">
+          <div className="card-premium rounded-2xl p-6">
             <h3 className="text-white font-bold mb-2">Notificações</h3>
             <p className="text-white/50 text-sm">Alertas de interação e pontos.</p>
           </div>
-          <div className="bg-[#1a1a1a] border border-white/10 rounded-2xl p-6">
+          <div className="card-premium rounded-2xl p-6">
             <h3 className="text-white font-bold mb-2">Privacidade</h3>
             <p className="text-white/50 text-sm">Controle de visibilidade.</p>
           </div>
-          <div className="bg-[#1a1a1a] border border-white/10 rounded-2xl p-6">
+          <div className="card-premium rounded-2xl p-6">
             <h3 className="text-white font-bold mb-2">Carteira</h3>
             <p className="text-white/50 text-sm">Beepix e recompensas.</p>
           </div>

@@ -1,0 +1,8 @@
+.env.local
+
+# Build e pacotes gerados (não versionar)
+dist/
+dist_publico/
+dist_hd_720p/
+release*/
+*.ipk

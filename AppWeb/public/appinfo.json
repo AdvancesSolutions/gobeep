@@ -5,14 +5,15 @@
   "type": "web",
   "main": "index.html",
   "title": "Beep App Dashboard",
-  "appDescription": "O revolucionário painel de engajamento do Beep App para Smart TVs.",
+  "appDescription": "Painel de engajamento e conteúdo Beep para Smart TVs.",
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",
   "bgImage": "bgImage.png",
-  "iconColor": "#ffcc00",
+  "splashBackground": "splashBackground.png",
+  "iconColor": "#07090E",
   "resolution": "1920x1080",
   "transparent": false,
   "uiRevision": 2,
-  "requiredPermissions": ["tv.channel"],
-  "disableBackHistoryAPI": false
+  "disableBackHistoryAPI": true,
+  "handlesRelaunch": false
 }

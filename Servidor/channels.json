@@ -1,0 +1,2862 @@
+[
+  {
+    "name": "TV Globo",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/TV_Globo_logo_2021.svg/800px-TV_Globo_logo_2021.svg.png",
+    "url": "http://hls1.sua.tv/live/globotvbahiafhdbr2/s.m3u8",
+    "group": "Abertos",
+    "category": "Abertos",
+    "active": false,
+    "enabled": false,
+    "id": "1"
+  },
+  {
+    "name": "SBT News",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/SBT_News_logo_2020.svg/800px-SBT_News_logo_2020.svg.png",
+    "url": "https://dai.google.com/linear/hls/event/1XSOdtQ0SH2G8OEmEfGgjQ/master.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "2"
+  },
+  {
+    "name": "SBT HD",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c0/Logotipo_do_SBT.svg/800px-Logotipo_do_SBT.svg.png",
+    "url": "https://cdn.jmvstream.com/w/LVW-10801/LVW10801_Xvg4R0u57n/playlist.m3u8",
+    "group": "Abertos",
+    "category": "Abertos",
+    "active": false,
+    "enabled": false,
+    "id": "3"
+  },
+  {
+    "name": "Record News",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Record_News_logo_2023.svg/800px-Record_News_logo_2023.svg.png",
+    "url": "https://jmp2.uk/plu-6102e04e9ab1db0007a980a1.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "4"
+  },
+  {
+    "name": "TV Cultura HD",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/TV_Cultura_logo.svg/800px-TV_Cultura_logo.svg.png",
+    "url": "https://fpa-gateway.tvcultura.com.br:8181/memfs/606caef0-a290-413d-9f1f-8fcdb3a73831.m3u8",
+    "group": "Abertos",
+    "category": "Abertos",
+    "active": false,
+    "enabled": false,
+    "id": "5"
+  },
+  {
+    "name": "Canal Futura",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Canal_Futura_logo.svg/800px-Canal_Futura_logo.svg.png",
+    "url": "http://45.162.64.114/FUTURA/index.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "6"
+  },
+  {
+    "name": "TV Gazeta",
+    "logo": "https://upload.wikimedia.org/wikipedia/pt/thumb/d/d4/Logotipo_da_TV_Gazeta.svg/800px-Logotipo_da_TV_Gazeta.svg.png",
+    "url": "http://45.162.64.114/GAZETA/index.m3u8",
+    "group": "Abertos",
+    "category": "Abertos",
+    "active": false,
+    "enabled": false,
+    "id": "7"
+  },
+  {
+    "name": "A&E Latin America Brazil",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/A%26E_Network_logo.svg/960px-A%26E_Network_logo.svg.png",
+    "url": "http://170.83.16.50/AeE/index.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "8"
+  },
+  {
+    "name": "Adesso TV",
+    "logo": "https://i.imgur.com/KgetM8j.png",
+    "url": "https://cdn.jmvstream.com/w/LVW-9715/LVW9715_12B26T62tm/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "9"
+  },
+  {
+    "name": "Adrenalina Pura TV",
+    "logo": "https://i.imgur.com/Pvid2iH.png",
+    "url": "https://jmp2.uk/plu-61b790b985706b00072cb797.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "10"
+  },
+  {
+    "name": "Adult Swim Latin America Brazil",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Adult_Swim_2003_logo.svg/960px-Adult_Swim_2003_logo.svg.png",
+    "url": "http://168.197.104.22/ADULT_SWIM/index.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "11"
+  },
+  {
+    "name": "AgroCanal",
+    "logo": "https://i.imgur.com/5XyopHf.png",
+    "url": "http://45.162.64.114/AGRO_CANAL/index.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "12"
+  },
+  {
+    "name": "AgroMais",
+    "logo": "https://i.imgur.com/sFcOZeo.png",
+    "url": "http://45.162.64.114/AGROMAIS/index.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "13"
+  },
+  {
+    "name": "Amazon Sat",
+    "logo": "https://i.imgur.com/7rjCS5i.png",
+    "url": "https://amazonsat.brasilstream.com.br/hls/amazonsat/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "14"
+  },
+  {
+    "name": "AMC Latin America Brazil",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/AMC_logo_2019.svg/960px-AMC_logo_2019.svg.png",
+    "url": "http://170.83.49.66:8083/AMCHD/index.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "15"
+  },
+  {
+    "name": "Angel TV Portuguese",
+    "logo": "https://i.imgur.com/qKLEGU7.png",
+    "url": "https://janya-digimix.akamaized.net/vglive-sk-382409/portuese/ngrp:angelportuguese_all/playlist.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "16"
+  },
+  {
+    "name": "Araruna TV",
+    "logo": "https://i.imgur.com/jl39ula.png",
+    "url": "https://video05.logicahost.com.br/ararunatv/ararunatv/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "17"
+  },
+  {
+    "name": "Aratu On",
+    "logo": "https://i.imgur.com/Ht4jCab.png",
+    "url": "https://cdn.live.br1.jmvstream.com/w/LVW-9359/LVW9359_XSyReL0QVf/playlist.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "18"
+  },
+  {
+    "name": "Arte 1",
+    "logo": "https://i.imgur.com/Ivnk7A6.png",
+    "url": "http://45.162.64.114/ARTE1/index.m3u8",
+    "group": "Cultura",
+    "category": "Cultura",
+    "active": false,
+    "enabled": false,
+    "id": "19"
+  },
+  {
+    "name": "Avatar: A lenda de Aang",
+    "logo": "https://images.pluto.tv/channels/6759eeb1bd523200083b4f29/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-6759eeb1bd523200083b4f29.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "20"
+  },
+  {
+    "name": "AWTV",
+    "logo": "https://i.imgur.com/2tdMyef.png",
+    "url": "https://awtv.nuvemplay.live/hls/stream.m3u8",
+    "group": "Clássicos",
+    "category": "Clássicos",
+    "active": false,
+    "enabled": false,
+    "id": "21"
+  },
+  {
+    "name": "AXN",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/AXN_logo_%282015%29.svg/960px-AXN_logo_%282015%29.svg.png",
+    "url": "http://170.83.16.50/AXN/index.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "22"
+  },
+  {
+    "name": "Babyfirst",
+    "logo": "https://i.imgur.com/WxLHBwu.png",
+    "url": "https://jmp2.uk/plu-5f4fb4cf605ddf000748e16f.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "23"
+  },
+  {
+    "name": "BET Pluto TV",
+    "logo": "https://images.pluto.tv/channels/5ff768b6a4c8b80008498610/colorLogoPNG_1756804608228.png",
+    "url": "https://jmp2.uk/plu-5ff768b6a4c8b80008498610.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "24"
+  },
+  {
+    "name": "Blitstv",
+    "logo": "https://i.imgur.com/FO4QTRf.jpeg",
+    "url": "https://stmv1.transmissaodigital.com/blitstv/blitstv/playlist.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "25"
+  },
+  {
+    "name": "BM&C News",
+    "logo": "https://i.imgur.com/pOUY2Uz.png",
+    "url": "https://jmp2.uk/plu-666c9c60a7efd40008f552f0.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "26"
+  },
+  {
+    "name": "Bob Esponja Calça Quadrada",
+    "logo": "https://images.pluto.tv/channels/62545c0b002f4b0007688b61/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-62545c0b002f4b0007688b61.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "27"
+  },
+  {
+    "name": "Box Kids TV",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/1/18/Boxkidstv.png",
+    "url": "http://170.83.49.66:8083/BOXKIDSHD/index.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "28"
+  },
+  {
+    "name": "BR8 TV",
+    "logo": "https://i.ibb.co/1QZv2q1/Br8-fb-graph.png",
+    "url": "https://cdn.live.br1.jmvstream.com/w/LVW-11668/ngrp:LVW11668_wiJpjbMrks_all/playlist.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "29"
+  },
+  {
+    "name": "Canal 38",
+    "logo": "https://i.imgur.com/co7TCWC.png",
+    "url": "https://cdn.jmvstream.com/w/LVW-8503/LVW8503_d0V5oduFlK/playlist.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "30"
+  },
+  {
+    "name": "Canal do Boi",
+    "logo": "https://i.imgur.com/pVM5MhS.png",
+    "url": "http://45.162.64.114/CANAL_DO_BOI/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "31"
+  },
+  {
+    "name": "Canal Educacao",
+    "logo": "https://i.imgur.com/OOB7nrS.png",
+    "url": "http://45.162.64.114/CANAL_EDUCACAO/index.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "32"
+  },
+  {
+    "name": "Canal FDR",
+    "logo": "https://i.imgur.com/7SE4CkE.png",
+    "url": "https://v-us-01.wisestream.io/memfs/e4ade538-7924-4359-81ef-b9d4dd229e91.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "33"
+  },
+  {
+    "name": "Canal Gov",
+    "logo": "https://i.imgur.com/rHPY0Yv.png",
+    "url": "http://45.177.114.115/TV_BRASIL_2/index.m3u8",
+    "group": "Político",
+    "category": "Político",
+    "active": false,
+    "enabled": false,
+    "id": "34"
+  },
+  {
+    "name": "Canal Metropolitano de Noticias",
+    "logo": "https://i.imgur.com/G0x4xqa.png",
+    "url": "https://stmv5.samcast.com.br/claudio8701/claudio8701/playlist.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "35"
+  },
+  {
+    "name": "Canal Sete",
+    "logo": "https://i.imgur.com/0cq0BPp.png",
+    "url": "http://play.canalsete.com.br:1935/canalsete/xpl-c7_source/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "36"
+  },
+  {
+    "name": "Canal UOL",
+    "logo": "https://conteudo.imguol.com.br/c/play/logo_canaluol_2024.svg",
+    "url": "https://video24.mais.uol.com.br/live/6146.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "37"
+  },
+  {
+    "name": "Catve2",
+    "logo": "https://i.imgur.com/qiVfsfB.png",
+    "url": "https://5b33b873179a2.streamlock.net:1443/catve2/catve2/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "38"
+  },
+  {
+    "name": "Catve FM",
+    "logo": "https://i.imgur.com/w89yw36.png",
+    "url": "https://5b33b873179a2.streamlock.net:1443/radiocamera/livestream/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "39"
+  },
+  {
+    "name": "Catve Master TV",
+    "logo": "https://i.imgur.com/4m7Iazm.png",
+    "url": "https://5b33b873179a2.streamlock.net:1443/mastertv/livestream/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "40"
+  },
+  {
+    "name": "Chef TV",
+    "logo": "https://i.imgur.com/UYksTee.png",
+    "url": "http://168.197.104.22/CHEF_TV/index.m3u8",
+    "group": "Culinária",
+    "category": "Culinária",
+    "active": false,
+    "enabled": false,
+    "id": "41"
+  },
+  {
+    "name": "Chroma TV",
+    "logo": "https://i.imgur.com/SnaIMgj.png",
+    "url": "https://5c483b9d1019c.streamlock.net/8054/8054/playlist.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "42"
+  },
+  {
+    "name": "Cinturao Verde",
+    "logo": "https://eswqkrogupaisirwcsys.supabase.co/storage/v1/object/public/mbc-media/canais/1775688612576-u0628igjimf.png",
+    "url": "https://play.redecinturaoverde.com.br/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "43"
+  },
+  {
+    "name": "Classique TV",
+    "logo": "https://i.imgur.com/rHxcraT.png",
+    "url": "https://stmv1.srvif.com/classique/classique/playlist.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "44"
+  },
+  {
+    "name": "COM Brasil",
+    "logo": "https://i.imgur.com/GrjGwKM.png",
+    "url": "https://dfr80qz435crc.cloudfront.net/EFGH/Amagi/NewCo/New_Brasil_BR/New_Brasil.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "45"
+  },
+  {
+    "name": "Comedy Central Pluto TV",
+    "logo": "https://images.pluto.tv/channels/5f357e91b18f0b00073583d2/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f357e91b18f0b00073583d2.m3u8",
+    "group": "Comédia",
+    "category": "Comédia",
+    "active": false,
+    "enabled": false,
+    "id": "46"
+  },
+  {
+    "name": "Comedy Central South Park",
+    "logo": "https://images.pluto.tv/channels/609ae66b359b270007869ff1/colorLogoPNG_1733160636316.png",
+    "url": "https://jmp2.uk/plu-609ae66b359b270007869ff1.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "47"
+  },
+  {
+    "name": "Conecta Mais TV",
+    "logo": "https://i.imgur.com/qHwTWlz.png",
+    "url": "https://adylnet.streampool.net/10324/live/hls/Conecta/index.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "48"
+  },
+  {
+    "name": "ConecTV Brasil",
+    "logo": "https://i.imgur.com/XN6jjMR.png",
+    "url": "https://stream01.msolutionbrasil.com.br/hls/conectv/live.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "49"
+  },
+  {
+    "name": "CSI: Miami",
+    "logo": "https://images.pluto.tv/channels/63eb9c5351f5d000085e8d7e/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-63eb9c5351f5d000085e8d7e.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "50"
+  },
+  {
+    "name": "Despertar TV",
+    "logo": "https://res.cloudinary.com/dpkehkbpv/image/upload/v1721839192/logo/mixtv/despertar_tv_ieb2l3.png",
+    "url": "https://br.conectmy.com.br/DespertarTV/index.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "51"
+  },
+  {
+    "name": "Detetives Médicos",
+    "logo": "https://images.pluto.tv/channels/638df93ae2f2a3000737c168/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-638df93ae2f2a3000737c168.m3u8",
+    "group": "Documentários",
+    "category": "Documentários",
+    "active": false,
+    "enabled": false,
+    "id": "52"
+  },
+  {
+    "name": "Diff’rent Strokes Arnold",
+    "logo": "https://i.imgur.com/jkmouY3.png",
+    "url": "https://jmp2.uk/plu-61f1d27a189ed10007b7393e.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "53"
+  },
+  {
+    "name": "DumDum",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/c/c0/DumDum_logo.svg",
+    "url": "http://45.162.64.114/ZOOMOO_KIDS/index.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "54"
+  },
+  {
+    "name": "ElyTV",
+    "logo": "https://i.imgur.com/1eHNe91.png",
+    "url": "https://stmv1.srvsite.com/ely/ely/playlist.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "55"
+  },
+  {
+    "name": "ESPN",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/ESPN_wordmark.svg/960px-ESPN_wordmark.svg.png",
+    "url": "http://181.78.197.59:8000/play/a07z/index.m3u8",
+    "group": "Esportes",
+    "category": "Esportes",
+    "active": false,
+    "enabled": false,
+    "id": "56"
+  },
+  {
+    "name": "ESPN 4",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/ESPN_4_logo.svg/960px-ESPN_4_logo.svg.png",
+    "url": "http://181.78.197.59:8000/play/a07n/index.m3u8",
+    "group": "Esportes",
+    "category": "Esportes",
+    "active": false,
+    "enabled": false,
+    "id": "57"
+  },
+  {
+    "name": "EUTV",
+    "logo": "https://i.imgur.com/8PxpamC.png",
+    "url": "https://cdn.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "58"
+  },
+  {
+    "name": "FailArmy",
+    "logo": "https://i.imgur.com/VIpQJxL.png",
+    "url": "https://jmp2.uk/plu-5f5141c1605ddf000748eb1b.m3u8",
+    "group": "Comédia",
+    "category": "Comédia",
+    "active": false,
+    "enabled": false,
+    "id": "59"
+  },
+  {
+    "name": "Fala Litoral",
+    "logo": "https://i.imgur.com/NF6PL8O.png",
+    "url": "https://5c483b9d1019c.streamlock.net/falalitoraltv/falalitoraltv/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "60"
+  },
+  {
+    "name": "FIFA+ Portuguese",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/FIFA%2B_(2025).svg/960px-FIFA%2B_(2025).svg.png",
+    "url": "https://e3be9ac5.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/TEctYnJfRklGQVBsdXNQb3J0dWd1ZXNlX0hMUw/playlist.m3u8",
+    "group": "Esportes",
+    "category": "Esportes",
+    "active": false,
+    "enabled": false,
+    "id": "61"
+  },
+  {
+    "name": "Filmes Suspense",
+    "logo": "https://images.pluto.tv/channels/5f171d3442a0500007362f22/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f171d3442a0500007362f22.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "62"
+  },
+  {
+    "name": "Fish TV",
+    "logo": "https://www.fishtv.com/public/site/images/logos/fishtv.svg",
+    "url": "http://45.162.64.114/FISH_TV/index.m3u8",
+    "group": "Natureza",
+    "category": "Natureza",
+    "active": false,
+    "enabled": false,
+    "id": "63"
+  },
+  {
+    "name": "Fonte TV",
+    "logo": "https://i.imgur.com/7q2BmNc.png",
+    "url": "https://59fb88a1b1108.streamlock.net/fonte/_definst_/fontetv/chunklist_w1224511652.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "64"
+  },
+  {
+    "name": "Fora Tedio TV",
+    "logo": "https://i.imgur.com/R9ul4T1.png",
+    "url": "https://stmv2.srvif.com/foratedio/foratedio/playlist.m3u8",
+    "group": "Comédia",
+    "category": "Comédia",
+    "active": false,
+    "enabled": false,
+    "id": "65"
+  },
+  {
+    "name": "Futura",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Canal_Futura.png/960px-Canal_Futura.png",
+    "url": "http://168.197.104.22/FUTURA/index.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "66"
+  },
+  {
+    "name": "ge Fast",
+    "logo": "https://i.ibb.co/WGXHDnF/logo-ge-fast.png",
+    "url": "https://amg00716-globo-amg00716c1-tcl-br-9495.playouts.now.amagi.tv/playlist.m3u8",
+    "group": "Esportes",
+    "category": "Esportes",
+    "active": false,
+    "enabled": false,
+    "id": "67"
+  },
+  {
+    "name": "Gospel Cartoon",
+    "logo": "https://i.imgur.com/yxjPno5.png",
+    "url": "https://stmv1.srvif.com/gospelcartoon/gospelcartoon/playlist.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "68"
+  },
+  {
+    "name": "Gospel Movie TV",
+    "logo": "https://i.imgur.com/cQN3nWt.png",
+    "url": "https://stmv1.srvif.com/gospelf/gospelf/playlist.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "69"
+  },
+  {
+    "name": "History",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/History_%282021%29.svg/500px-History_%282021%29.svg.png",
+    "url": "http://45.177.114.114/HISTORY/index.m3u8",
+    "group": "Documentários",
+    "category": "Documentários",
+    "active": false,
+    "enabled": false,
+    "id": "70"
+  },
+  {
+    "name": "History 2 Latin America Brazil",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/History2_logo_%282022%29.svg/500px-History2_logo_%282022%29.svg.png",
+    "url": "http://45.177.114.114/HISTORY_2/index.m3u8",
+    "group": "Documentários",
+    "category": "Documentários",
+    "active": false,
+    "enabled": false,
+    "id": "71"
+  },
+  {
+    "name": "ISTV",
+    "logo": "https://i.imgur.com/RUKVrOH.png",
+    "url": "https://stmv1.srvstm.com/sistema7933/sistema7933/playlist.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "72"
+  },
+  {
+    "name": "J3NEWS TV",
+    "logo": "https://i.imgur.com/lezIQyL.png",
+    "url": "https://video01.brascast.com/d92ebb4f/d92ebb4f/playlist.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "73"
+  },
+  {
+    "name": "Jornada nas Estrelas A Nova Geração",
+    "logo": "https://images.pluto.tv/channels/69162ad79505d0f3b1ebf07d/colorLogoPNG_1766066212478.png",
+    "url": "https://jmp2.uk/plu-69162ad79505d0f3b1ebf07d.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "74"
+  },
+  {
+    "name": "Jornada nas Estrelas Deep Space Nine",
+    "logo": "https://images.pluto.tv/channels/69162af591700f4c4c135c95/colorLogoPNG_1766066526851.png",
+    "url": "https://jmp2.uk/plu-69162af591700f4c4c135c95.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "75"
+  },
+  {
+    "name": "Jornada nas Estrelas Voyager",
+    "logo": "https://images.pluto.tv/channels/69162b1ef189e235142b17ab/colorLogoPNG_1766150123044.png",
+    "url": "https://jmp2.uk/plu-69162b1ef189e235142b17ab.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "76"
+  },
+  {
+    "name": "Jovem Pan News",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Jovem_Pan_logo_2018.svg/960px-Jovem_Pan_logo_2018.svg.png",
+    "url": "http://170.83.49.66:8083/JOVEMPANNEWSHD/index.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "77"
+  },
+  {
+    "name": "Kenan & Kel",
+    "logo": "https://images.pluto.tv/channels/5ffcc5130fd98c0007f2e216/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5ffcc5130fd98c0007f2e216.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "78"
+  },
+  {
+    "name": "KpopTV Play",
+    "logo": "https://i.imgur.com/Tf0vweF.png",
+    "url": "https://giatv.bozztv.com/giatv/giatv-kpoptvplay/kpoptvplay/playlist.m3u8",
+    "group": "Música",
+    "category": "Música",
+    "active": false,
+    "enabled": false,
+    "id": "79"
+  },
+  {
+    "name": "Kuriakos Kids",
+    "logo": "https://i.imgur.com/SRX6EPY.png",
+    "url": "https://w2.manasat.com/kkids/smil:kkids.smil/playlist.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "80"
+  },
+  {
+    "name": "L!ke",
+    "logo": "https://i.imgur.com/chHsCzB.png",
+    "url": "https://cnl-cl.otteravision.com/cnl/cl_h265/cl_h265.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "81"
+  },
+  {
+    "name": "Laboral TV",
+    "logo": "https://tv.laboralsst.com.br/logo.png",
+    "url": "https://tv.laboralsst.com.br/hls/stream.m3u8",
+    "group": "Business",
+    "category": "Business",
+    "active": false,
+    "enabled": false,
+    "id": "82"
+  },
+  {
+    "name": "Lamore Rock Show WebTV",
+    "logo": "https://www.lamorerockshowwebtv.com.br/wp-content/uploads/2024/11/logo_rockshow.avif",
+    "url": "https://a.cdni.live/rodrigo2364/rodrigo2364/playlist.m3u8",
+    "group": "Música",
+    "category": "Música",
+    "active": false,
+    "enabled": false,
+    "id": "83"
+  },
+  {
+    "name": "Lifetime Latin America Brazil",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_Lifetime_2020.svg/960px-Logo_Lifetime_2020.svg.png",
+    "url": "http://170.83.16.50/LIFETIME/index.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "84"
+  },
+  {
+    "name": "Loading",
+    "logo": "https://i.imgur.com/R0aflu1.png",
+    "url": "https://stmv1.srvif.com/loadingtv/loadingtv/playlist.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "85"
+  },
+  {
+    "name": "MacGyver",
+    "logo": "https://images.pluto.tv/channels/63eb9dc84e83e70008abea92/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-63eb9dc84e83e70008abea92.m3u8",
+    "group": "Clássicos",
+    "category": "Clássicos",
+    "active": false,
+    "enabled": false,
+    "id": "86"
+  },
+  {
+    "name": "MasterChef",
+    "logo": "https://i.imgur.com/lOuySbz.png",
+    "url": "https://jmp2.uk/plu-6077045b6031bd00078de127.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "87"
+  },
+  {
+    "name": "MBC Brasil TV",
+    "logo": "https://eswqkrogupaisirwcsys.supabase.co/storage/v1/object/public/mbc-media/canais/1775702325773-d10vtu076za.png",
+    "url": "https://play.mbcbrasil.tv.br/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "88"
+  },
+  {
+    "name": "MTV Are you the One?",
+    "logo": "https://images.pluto.tv/channels/5f6108d8cc331900075e98e4/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f6108d8cc331900075e98e4.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "89"
+  },
+  {
+    "name": "MTV Biggest Pop",
+    "logo": "https://images.pluto.tv/channels/6047fbdbbb776a0007e7f2ff/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-6047fbdbbb776a0007e7f2ff.m3u8",
+    "group": "Música",
+    "category": "Música",
+    "active": false,
+    "enabled": false,
+    "id": "90"
+  },
+  {
+    "name": "MTV Catfish",
+    "logo": "https://images.pluto.tv/channels/626c2a3502d84a0007cec817/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-626c2a3502d84a0007cec817.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "91"
+  },
+  {
+    "name": "MTV Com o Ex",
+    "logo": "https://images.pluto.tv/channels/61a528267e1b8b0007357920/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-61a528267e1b8b0007357920.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "92"
+  },
+  {
+    "name": "MTV Dating",
+    "logo": "https://images.pluto.tv/channels/6851bb3426beced4f2f67ee6/colorLogoPNG_1750686926779.png",
+    "url": "https://jmp2.uk/plu-6851bb3426beced4f2f67ee6.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "93"
+  },
+  {
+    "name": "MTV Jovens e Mães",
+    "logo": "https://images.pluto.tv/channels/620fdc7d8a36fc000710e3ba/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-620fdc7d8a36fc000710e3ba.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "94"
+  },
+  {
+    "name": "MTV Pluto TV",
+    "logo": "https://images.pluto.tv/channels/5f1212fb81e85c00077ae9ef/colorLogoPNG_1759263027326.png",
+    "url": "https://jmp2.uk/plu-5f1212fb81e85c00077ae9ef.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "95"
+  },
+  {
+    "name": "MTV Reality",
+    "logo": "https://images.pluto.tv/channels/6851bdfc9ac48fde5e07f5ae/colorLogoPNG_1780319925470.png",
+    "url": "https://jmp2.uk/plu-6851bdfc9ac48fde5e07f5ae.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "96"
+  },
+  {
+    "name": "MTV Rocks",
+    "logo": "https://images.pluto.tv/channels/66a01e07d2d50d0008100d6a/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-66a01e07d2d50d0008100d6a.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "97"
+  },
+  {
+    "name": "MTV Rupaul's Drag Race",
+    "logo": "https://images.pluto.tv/channels/645111f1d8436e00081bb2bd/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-645111f1d8436e00081bb2bd.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "98"
+  },
+  {
+    "name": "MTV Shore",
+    "logo": "https://images.pluto.tv/channels/625463563b8ddc0007134aeb/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-625463563b8ddc0007134aeb.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "99"
+  },
+  {
+    "name": "Music Box Brazil",
+    "logo": "https://i.imgur.com/CDPCF2X.png",
+    "url": "http://168.197.104.22/MUSIC/index.m3u8",
+    "group": "Música",
+    "category": "Música",
+    "active": false,
+    "enabled": false,
+    "id": "100"
+  },
+  {
+    "name": "MyTime Movie Network Brazil",
+    "logo": "https://i.imgur.com/aiGQtzI.png",
+    "url": "https://appletree-mytime-samsungbrazil.amagi.tv/playlist.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "101"
+  },
+  {
+    "name": "N Sports",
+    "logo": "https://i.imgur.com/7QnJojr.png",
+    "url": "https://ogc-nsprt-tcl-roku-syndication.otteravision.com/ogc/nsprt/nsprt.m3u8",
+    "group": "Esportes",
+    "category": "Esportes",
+    "active": false,
+    "enabled": false,
+    "id": "102"
+  },
+  {
+    "name": "Naruto",
+    "logo": "https://i.imgur.com/M8X3Kvc.png",
+    "url": "https://jmp2.uk/plu-5f6df5a173d7340007c559f7.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "103"
+  },
+  {
+    "name": "NCIS",
+    "logo": "https://images.pluto.tv/channels/63eb9fdda995710008991c54/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-63eb9fdda995710008991c54.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "104"
+  },
+  {
+    "name": "Nick Jr. Club",
+    "logo": "https://images.pluto.tv/channels/5f121460b73ac6000719fbaf/colorLogoPNG_1748348856602.png",
+    "url": "https://jmp2.uk/plu-6824ce95f09106f4b18f4114.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "105"
+  },
+  {
+    "name": "Nickelodeon",
+    "logo": "https://i.imgur.com/E84jnP8.png",
+    "url": "https://stmv2.srvif.com/gafeab/gafeab/playlist.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "106"
+  },
+  {
+    "name": "Nickelodeon Clássico",
+    "logo": "https://images.pluto.tv/channels/5f12151794c1800007a8ae63/colorLogoPNG_1750157164414.png",
+    "url": "https://jmp2.uk/plu-6824ce10c5d53e1351ceb8d1.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "107"
+  },
+  {
+    "name": "Nickelodeon iCarly",
+    "logo": "https://images.pluto.tv/channels/620ff46e0a576e0007dc2f89/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-620ff46e0a576e0007dc2f89.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "108"
+  },
+  {
+    "name": "Nickelodeon Teen",
+    "logo": "https://images.pluto.tv/channels/60f5fabf0721880007cd50e3/colorLogoPNG_1767888207915.png",
+    "url": "https://jmp2.uk/plu-60f5fabf0721880007cd50e3.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "109"
+  },
+  {
+    "name": "Nickelodeon Toons",
+    "logo": "https://images.pluto.tv/channels/645951c0e94c38000802d2cb/colorLogoPNG_1767888119852.png",
+    "url": "https://jmp2.uk/plu-645951c0e94c38000802d2cb.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "110"
+  },
+  {
+    "name": "NickOnline Bob Esponja",
+    "logo": "https://x1colegal.com/nickonlinebobesponja.png",
+    "url": "https://bob.x1colegal.com/hls/stream.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "111"
+  },
+  {
+    "name": "NickOnline HD",
+    "logo": "https://x1colegal.com/logo.png",
+    "url": "https://x1colegal.com/hls/stream.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "112"
+  },
+  {
+    "name": "NickToons Brasil",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/Nicktoons_logo_%282023%29.svg/330px-Nicktoons_logo_%282023%29.svg.png",
+    "url": "https://stmv2.srvif.com/nicktoons/nicktoons/playlist.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "113"
+  },
+  {
+    "name": "Nova Era TV",
+    "logo": "https://i.imgur.com/IK3F9Uq.png",
+    "url": "http://wz3.dnip.com.br:1935/novaeratv/novaeratv.sdp/live.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "114"
+  },
+  {
+    "name": "Novo Tempo",
+    "logo": "",
+    "url": "http://45.162.64.114/NOVO_TEMPO/index.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "115"
+  },
+  {
+    "name": "NTV",
+    "logo": "https://i.imgur.com/n79nkVC.png",
+    "url": "https://cdn.livespanel.com/nossatv/nossatv/playlist.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "116"
+  },
+  {
+    "name": "Numbers",
+    "logo": "https://images.pluto.tv/channels/67f960c5441853fe50e7afc1/colorLogoPNG_1747430170532.png",
+    "url": "https://jmp2.uk/plu-67f960c5441853fe50e7afc1.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "117"
+  },
+  {
+    "name": "O Dia TV",
+    "logo": "https://i.imgur.com/1LUbAVP.png",
+    "url": "https://6836041ea1117.streamlock.net/tvodia/tvodia/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "118"
+  },
+  {
+    "name": "O Encantador de Cães",
+    "logo": "https://i.imgur.com/sQn6vvh.png",
+    "url": "https://jmp2.uk/plu-61099df8cee03b00074b2ecf.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "119"
+  },
+  {
+    "name": "O Reino Infantil",
+    "logo": "https://i.imgur.com/qoVxc13.png",
+    "url": "https://jmp2.uk/plu-5f5c216df68f920007888315.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "120"
+  },
+  {
+    "name": "Oggy e as Baratas Tontas",
+    "logo": "https://images.pluto.tv/channels/63221bafdc6e110007b50270/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-63221bafdc6e110007b50270.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "121"
+  },
+  {
+    "name": "One Piece",
+    "logo": "https://i.imgur.com/XsvbAWR.png",
+    "url": "https://jmp2.uk/plu-624b1c8d4321e200073ee421.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "122"
+  },
+  {
+    "name": "Petlovers TV",
+    "logo": "https://petloverstv.com.br/storage/357/config/yqP4nOugWRxRFCmgLqXF4gRKyM9ybsAOfHgUaqPt.png",
+    "url": "https://video04.logicahost.com.br/petloverstv/petloverstv/playlist.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "123"
+  },
+  {
+    "name": "Play TV",
+    "logo": "https://i.imgur.com/Ikrj3lk.png",
+    "url": "http://45.162.64.114/PLAY_TV/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "124"
+  },
+  {
+    "name": "Plena TV",
+    "logo": "https://i.imgur.com/lH4RT7b.png",
+    "url": "https://cdn.jmvstream.com/w/LVW-9591/LVW9591_PmXtgATnaS/playlist.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "125"
+  },
+  {
+    "name": "Plenitude TV",
+    "logo": "",
+    "url": "https://strv.painelvox.top/plenitude/plenitude/playlist.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "126"
+  },
+  {
+    "name": "Pluto TV Aliens",
+    "logo": "https://images.pluto.tv/channels/6806d65e84f24b70109485fa/colorLogoPNG_1746817107468.png",
+    "url": "https://jmp2.uk/plu-6806d65e84f24b70109485fa.m3u8",
+    "group": "Documentários",
+    "category": "Documentários",
+    "active": false,
+    "enabled": false,
+    "id": "127"
+  },
+  {
+    "name": "Pluto TV Animais",
+    "logo": "https://images.pluto.tv/channels/6474aa984cfc2c0008883a92/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-6474aa984cfc2c0008883a92.m3u8",
+    "group": "Documentários",
+    "category": "Documentários",
+    "active": false,
+    "enabled": false,
+    "id": "128"
+  },
+  {
+    "name": "Pluto TV Anime",
+    "logo": "https://images.pluto.tv/channels/5f12136385bccc00070142ed/colorLogoPNG_1777595293242.png",
+    "url": "https://jmp2.uk/plu-5f12136385bccc00070142ed.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "129"
+  },
+  {
+    "name": "Pluto TV Anime Ação",
+    "logo": "https://images.pluto.tv/channels/604b79c558393100078faeef/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-604b79c558393100078faeef.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "130"
+  },
+  {
+    "name": "Pluto TV Bang Bang",
+    "logo": "https://images.pluto.tv/channels/663b9dc7cb3ea10008f1a0ce/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-663b9dc7cb3ea10008f1a0ce.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "131"
+  },
+  {
+    "name": "Pluto TV Canal UOL",
+    "logo": "https://images.pluto.tv/channels/64b9370b409629000802d32b/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-64b9370b409629000802d32b.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "132"
+  },
+  {
+    "name": "Pluto TV Cine Clássicos",
+    "logo": "https://images.pluto.tv/channels/5fa1612a669ba0000702017b/colorLogoPNG_1733440556804.png",
+    "url": "https://jmp2.uk/plu-5fa1612a669ba0000702017b.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "133"
+  },
+  {
+    "name": "Pluto TV Cine Comédia",
+    "logo": "https://images.pluto.tv/channels/5f12101f0b12f00007844c7c/colorLogoPNG_1732662798298.png",
+    "url": "https://jmp2.uk/plu-5f12101f0b12f00007844c7c.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "134"
+  },
+  {
+    "name": "Pluto TV Cine Comédia Romântica",
+    "logo": "https://images.pluto.tv/channels/62545ed3dab4380007582f7c/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-62545ed3dab4380007582f7c.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "135"
+  },
+  {
+    "name": "Pluto TV Cine Crime",
+    "logo": "https://images.pluto.tv/channels/6479ff764f5ba5000878dfe2/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-6479ff764f5ba5000878dfe2.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "136"
+  },
+  {
+    "name": "Pluto TV Cine Drama",
+    "logo": "https://images.pluto.tv/channels/5f1210d14ae1f80007bafb1d/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f1210d14ae1f80007bafb1d.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "137"
+  },
+  {
+    "name": "Pluto TV Cine Família",
+    "logo": "https://images.pluto.tv/channels/5f171f032cd22e0007f17f3d/colorLogoPNG_1732045254120.png",
+    "url": "https://jmp2.uk/plu-5f171f032cd22e0007f17f3d.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "138"
+  },
+  {
+    "name": "Pluto TV Cine Inspiração",
+    "logo": "https://images.pluto.tv/channels/5fa991b1f09e020007e78626/colorLogoPNG_1748874366972.png",
+    "url": "https://jmp2.uk/plu-5fa991b1f09e020007e78626.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "139"
+  },
+  {
+    "name": "Pluto TV Cine Romance",
+    "logo": "https://images.pluto.tv/channels/5f171f988ab9780007fa95ea/colorLogoPNG_1771344977802.png",
+    "url": "https://jmp2.uk/plu-5f171f988ab9780007fa95ea.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "140"
+  },
+  {
+    "name": "Pluto TV Cine Sucessos",
+    "logo": "https://images.pluto.tv/channels/5f120e94a5714d00074576a1/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f120e94a5714d00074576a1.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "141"
+  },
+  {
+    "name": "Pluto TV Cine Terror",
+    "logo": "https://images.pluto.tv/channels/5f12111c9e6c2c00078ef3bb/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f12111c9e6c2c00078ef3bb.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "142"
+  },
+  {
+    "name": "Pluto TV Cozinha",
+    "logo": "https://images.pluto.tv/channels/5f1ef23020a5ac0007e5e8ea/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f1ef23020a5ac0007e5e8ea.m3u8",
+    "group": "Lifestyle",
+    "category": "Lifestyle",
+    "active": false,
+    "enabled": false,
+    "id": "143"
+  },
+  {
+    "name": "Pluto TV Desenhos Clássicos",
+    "logo": "https://images.pluto.tv/channels/655e5c4d2c46f3000877a54b/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-655e5c4d2c46f3000877a54b.m3u8",
+    "group": "Clássicos",
+    "category": "Clássicos",
+    "active": false,
+    "enabled": false,
+    "id": "144"
+  },
+  {
+    "name": "Pluto TV Esportes",
+    "logo": "https://images.pluto.tv/channels/5f32d2db0af67400077f29c4/colorLogoSVG_1780355759776.svg",
+    "url": "https://jmp2.uk/plu-5f32d2db0af67400077f29c4.m3u8",
+    "group": "Esportes",
+    "category": "Esportes",
+    "active": false,
+    "enabled": false,
+    "id": "145"
+  },
+  {
+    "name": "Pluto TV Ficção Científica",
+    "logo": "https://images.pluto.tv/channels/5fa15ad6367e170007cdd098/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5fa15ad6367e170007cdd098.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "146"
+  },
+  {
+    "name": "Pluto TV Filmes Ação",
+    "logo": "https://images.pluto.tv/channels/5f120f41b7d403000783a6d6/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f120f41b7d403000783a6d6.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "147"
+  },
+  {
+    "name": "Pluto TV Filmes Aventura",
+    "logo": "https://images.pluto.tv/channels/66c79a4262e5510008ff68a5/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-66c79a4262e5510008ff68a5.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "148"
+  },
+  {
+    "name": "Pluto TV Filmes de Luta",
+    "logo": "https://images.pluto.tv/channels/6806d62369aec5b19cd628c0/colorLogoPNG_1746817781806.png",
+    "url": "https://jmp2.uk/plu-6806d62369aec5b19cd628c0.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "149"
+  },
+  {
+    "name": "Pluto TV Filmes Nacionais",
+    "logo": "https://images.pluto.tv/channels/5f5a545d0dbf7f0007c09408/colorLogoPNG_1732044719987.png",
+    "url": "https://jmp2.uk/plu-5f5a545d0dbf7f0007c09408.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "150"
+  },
+  {
+    "name": "Pluto TV História",
+    "logo": "https://images.pluto.tv/channels/5f1ef1a8cec6be00072a7ac9/colorLogoPNG_1754405659295.png",
+    "url": "https://jmp2.uk/plu-5f1ef1a8cec6be00072a7ac9.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "151"
+  },
+  {
+    "name": "Pluto TV Investigação",
+    "logo": "https://i.imgur.com/JlQq0YJ.png",
+    "url": "https://jmp2.uk/plu-5f32cf37c9ff2b00082adbc8.m3u8",
+    "group": "Documentários",
+    "category": "Documentários",
+    "active": false,
+    "enabled": false,
+    "id": "152"
+  },
+  {
+    "name": "Pluto TV Junior",
+    "logo": "https://images.pluto.tv/channels/5f12141b146d760007934ea7/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f12141b146d760007934ea7.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "153"
+  },
+  {
+    "name": "Pluto TV Karaokê por Stingray",
+    "logo": "https://images.pluto.tv/channels/5f85cf621d6d2200079f1de0/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-604b99d633a72b00078e05ad.m3u8",
+    "group": "Música",
+    "category": "Música",
+    "active": false,
+    "enabled": false,
+    "id": "154"
+  },
+  {
+    "name": "Pluto TV KFOOD",
+    "logo": "https://images.pluto.tv/channels/633ee9ba83c08f00076b60a6/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-633ee9ba83c08f00076b60a6.m3u8",
+    "group": "Culinária",
+    "category": "Culinária",
+    "active": false,
+    "enabled": false,
+    "id": "155"
+  },
+  {
+    "name": "Pluto TV Kids",
+    "logo": "https://images.pluto.tv/channels/5f1214a637c6fd00079c652f/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f1214a637c6fd00079c652f.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "156"
+  },
+  {
+    "name": "Pluto TV Kids Club",
+    "logo": "https://images.pluto.tv/channels/66c8cae7fed35b0008580ec0/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-66c8cae7fed35b0008580ec0.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "157"
+  },
+  {
+    "name": "Pluto TV Mistérios",
+    "logo": "https://images.pluto.tv/channels/5fac52f142044f00078e2a51/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5fac52f142044f00078e2a51.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "158"
+  },
+  {
+    "name": "Pluto TV MTV Classic",
+    "logo": "https://images.pluto.tv/channels/66a01dcb8561260008b0a41d/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-66a01dcb8561260008b0a41d.m3u8",
+    "group": "Música",
+    "category": "Música",
+    "active": false,
+    "enabled": false,
+    "id": "159"
+  },
+  {
+    "name": "Pluto TV Natureza",
+    "logo": "https://images.pluto.tv/channels/5f1213ba0ecebc00070e170f/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f1213ba0ecebc00070e170f.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "160"
+  },
+  {
+    "name": "Pluto TV Negócio Fechado",
+    "logo": "https://images.pluto.tv/channels/64ad7394798def00087b2bfe/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-64ad7394798def00087b2bfe.m3u8",
+    "group": "Documentários",
+    "category": "Documentários",
+    "active": false,
+    "enabled": false,
+    "id": "161"
+  },
+  {
+    "name": "Pluto TV Netmovies",
+    "logo": "https://images.pluto.tv/channels/663b9de4f999220008230fa8/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-663b9de4f999220008230fa8.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "162"
+  },
+  {
+    "name": "Pluto TV Novelas",
+    "logo": "https://images.pluto.tv/channels/5f512365abe1f50007d3ff56/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f512365abe1f50007d3ff56.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "163"
+  },
+  {
+    "name": "Pluto TV Paisagens por Stingray",
+    "logo": "https://images.pluto.tv/channels/604a8dedbca75b0007b1c753/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-604a8dedbca75b0007b1c753.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "164"
+  },
+  {
+    "name": "Pluto TV Policial",
+    "logo": "https://images.pluto.tv/channels/678fdf9e3de7c8cf948e8824/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-678fdf9e3de7c8cf948e8824.m3u8",
+    "group": "Documentários",
+    "category": "Documentários",
+    "active": false,
+    "enabled": false,
+    "id": "165"
+  },
+  {
+    "name": "Pluto TV Retrô",
+    "logo": "https://i.imgur.com/wztO3GM.png",
+    "url": "https://jmp2.uk/plu-5f1212ad1728050007a523b8.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "166"
+  },
+  {
+    "name": "Pluto TV Séries Ação",
+    "logo": "https://images.pluto.tv/channels/6474ab1da51cb80008bfb5f4/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-6474ab1da51cb80008bfb5f4.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "167"
+  },
+  {
+    "name": "Pluto TV Séries Comédia",
+    "logo": "https://images.pluto.tv/channels/655e5bc94261ca000810cb17/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-655e5bc94261ca000810cb17.m3u8",
+    "group": "Comédia",
+    "category": "Comédia",
+    "active": false,
+    "enabled": false,
+    "id": "168"
+  },
+  {
+    "name": "Pluto TV Séries Criminais",
+    "logo": "https://images.pluto.tv/channels/6474ab5cdc7a760008745008/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-6474ab5cdc7a760008745008.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "169"
+  },
+  {
+    "name": "Pluto TV Séries Drama",
+    "logo": "https://images.pluto.tv/channels/65f060d84e01740008d7421f/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-65f060d84e01740008d7421f.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "170"
+  },
+  {
+    "name": "Pluto TV Séries Novelescas",
+    "logo": "https://images.pluto.tv/channels/691627e4a29a6123e400b3e0/colorLogoPNG_1764878235665.png",
+    "url": "https://jmp2.uk/plu-691627e4a29a6123e400b3e0.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "171"
+  },
+  {
+    "name": "Pluto TV Séries Sci-Fi",
+    "logo": "https://images.pluto.tv/channels/63d2ba2f60bc8f0008981a0e/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-63d2ba2f60bc8f0008981a0e.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "172"
+  },
+  {
+    "name": "Pluto TV Shows por Stingray",
+    "logo": "https://images.pluto.tv/channels/604b91e0692f770007d9f33f/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-604b91e0692f770007d9f33f.m3u8",
+    "group": "Música",
+    "category": "Música",
+    "active": false,
+    "enabled": false,
+    "id": "173"
+  },
+  {
+    "name": "Pluto TV Star Trek",
+    "logo": "https://images.pluto.tv/channels/5efbd39f8c4ce900075d7698/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-5f99ac4fded33000078f29ab.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "174"
+  },
+  {
+    "name": "Pluto TV Terror Trash",
+    "logo": "https://images.pluto.tv/channels/66aa67493a4ad2000806d91b/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-66aa67493a4ad2000806d91b.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "175"
+  },
+  {
+    "name": "Pluto TV Turbo",
+    "logo": "https://images.pluto.tv/channels/6014761dfb91870008ea6463/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-6014761dfb91870008ea6463.m3u8",
+    "group": "Auto",
+    "category": "Auto",
+    "active": false,
+    "enabled": false,
+    "id": "176"
+  },
+  {
+    "name": "Pluto TV Viagens",
+    "logo": "https://images.pluto.tv/channels/5f32d432d612e50007e56133/colorLogoPNG_1769016717502.png",
+    "url": "https://jmp2.uk/plu-5f32d432d612e50007e56133.m3u8",
+    "group": "Lifestyle",
+    "category": "Lifestyle",
+    "active": false,
+    "enabled": false,
+    "id": "177"
+  },
+  {
+    "name": "Pluto TV Vida Real",
+    "logo": "https://images.pluto.tv/channels/5f32d4d9ec194100070c7449/colorLogoPNG_1732044921019.png",
+    "url": "https://jmp2.uk/plu-5f32d4d9ec194100070c7449.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "178"
+  },
+  {
+    "name": "Primer TV",
+    "logo": "https://i.imgur.com/PMptSP3.png",
+    "url": "http://200.194.238.229:8383/live/primer/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "179"
+  },
+  {
+    "name": "Pronto-socorro: Histórias De Emergência",
+    "logo": "https://i.imgur.com/0PkyJ3U.png",
+    "url": "https://jmp2.uk/plu-61bb72a7bf8c520007a8fd27.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "180"
+  },
+  {
+    "name": "RBATV",
+    "logo": "https://i.imgur.com/ZWFxlU1.png",
+    "url": "https://cdn.live.br1.jmvstream.com/w/LVW-15748/LVW15748_Yed7yzLuRC/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "181"
+  },
+  {
+    "name": "Record News",
+    "logo": "https://i.imgur.com/HZDRG0K.png",
+    "url": "http://45.162.64.114/RECORD_NEWS/index.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "182"
+  },
+  {
+    "name": "RecordTV Interior SP",
+    "logo": "https://i.imgur.com/VcHy0fu.png",
+    "url": "http://200.77.176.130:8000/udp/224.0.0.4:49152",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "183"
+  },
+  {
+    "name": "Red Bull TV BR",
+    "logo": "https://images.pluto.tv/channels/5e7cb84a172a0f0007da69e4/colorLogoPNG.png",
+    "url": "https://d03ae6b5c6724c24867e97a3dc04934a.mediatailor.us-west-2.amazonaws.com/v1/master/ba62fe743df0fe93366eba3a257d792884136c7f/LINEAR-1026-WORBBRPTFAST-WHALETVPLUS/1026/hls/master/playlist.m3u8",
+    "group": "Natureza",
+    "category": "Natureza",
+    "active": false,
+    "enabled": false,
+    "id": "184"
+  },
+  {
+    "name": "Rede Brasil",
+    "logo": "https://i.imgur.com/TXJKwzZ.png",
+    "url": "https://redebrasil.nuvemplay.live/hls/stream.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "185"
+  },
+  {
+    "name": "Rede CNT Rio de Janeiro",
+    "logo": "https://i.imgur.com/jcasAmw.png",
+    "url": "http://45.162.64.114/CNT/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "186"
+  },
+  {
+    "name": "Rede CNT Salvador (576i)",
+    "logo": "https://i.imgur.com/jcasAmw.png",
+    "url": "http://168.205.87.198:8555/live/1368/123456/150.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "187"
+  },
+  {
+    "name": "Rede Familia",
+    "logo": "https://i.imgur.com/7KVFCrQ.png",
+    "url": "http://168.197.104.22/REDE_FAMILIA/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "188"
+  },
+  {
+    "name": "Rede Gospel",
+    "logo": "https://i.imgur.com/mttSwgO.png",
+    "url": "https://cdn.live.br1.jmvstream.com/w/LVW-8719/LVW8719_AcLVAxWy5J/playlist.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "189"
+  },
+  {
+    "name": "Rede Meio Norte",
+    "logo": "https://i.imgur.com/KVdTi0M.png",
+    "url": "https://maystreaming.cloudecast.com/redemeio/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "190"
+  },
+  {
+    "name": "Rede Minas",
+    "logo": "https://i.imgur.com/MtQWAHv.png",
+    "url": "https://8hzcavccys.zoeweb.tv/redeminas/ngrp:redeminas_all/playlist.m3u8",
+    "group": "Educativo",
+    "category": "Educativo",
+    "active": false,
+    "enabled": false,
+    "id": "191"
+  },
+  {
+    "name": "Rede NGT",
+    "logo": "https://i.imgur.com/ZFN1R4B.png",
+    "url": "https://isaocorp.cloudecast.com/ngt/index.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "192"
+  },
+  {
+    "name": "Rede Seculo 21",
+    "logo": "",
+    "url": "http://45.162.64.114/REDE_SECULO_21/index.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "193"
+  },
+  {
+    "name": "Rede SPTV",
+    "logo": "https://i.imgur.com/kh3LGAP.png",
+    "url": "https://video01.logicahost.com.br/websptv/websptv/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "194"
+  },
+  {
+    "name": "Rede TV!",
+    "logo": "https://i.imgur.com/ZJgD38F.png",
+    "url": "http://45.162.64.114/REDE_TV/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "195"
+  },
+  {
+    "name": "Rede TV! Mais",
+    "logo": "https://i.ibb.co/F0Tm2WP/2103f4c07b851d64b4c96955765a9a95.png",
+    "url": "https://cdn.live.br1.jmvstream.com/webtv/AVJ-15235/playlist/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "196"
+  },
+  {
+    "name": "Rede Vida",
+    "logo": "https://i.imgur.com/mP1qfp2.png",
+    "url": "http://168.197.104.22/REDE_VIDA/index.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "197"
+  },
+  {
+    "name": "RedeTV! Parana",
+    "logo": "https://i.imgur.com/D8R0Af4.png",
+    "url": "https://tv01.zas.media:1936/redetvparana/redetvparana/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "198"
+  },
+  {
+    "name": "RIT TV",
+    "logo": "https://i.imgur.com/Unjs1wi.png",
+    "url": "https://acesso.ecast.site:3648/live/ritlive.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "199"
+  },
+  {
+    "name": "SIC TV",
+    "logo": "https://i.imgur.com/mHxQyB2.png",
+    "url": "https://parecisfmlive.brasilstream.com.br/hls/parecisfmlive/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "200"
+  },
+  {
+    "name": "Smithsonian Channel Pluto TV",
+    "logo": "https://images.pluto.tv/channels/6298bd10d88ef000073f16b7/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-6298bd10d88ef000073f16b7.m3u8",
+    "group": "Documentários",
+    "category": "Documentários",
+    "active": false,
+    "enabled": false,
+    "id": "201"
+  },
+  {
+    "name": "Sony Channel",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b9/Sony_Channel_Logo.png/960px-Sony_Channel_Logo.png",
+    "url": "http://170.83.16.50/SONY_CHANNEL/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "202"
+  },
+  {
+    "name": "Sony Movies",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9b/Sony_Movies_Logo.svg/500px-Sony_Movies_Logo.svg.png",
+    "url": "http://45.162.64.114/SONY_MOVIES/index.m3u8",
+    "group": "Filmes",
+    "category": "Filmes",
+    "active": false,
+    "enabled": false,
+    "id": "203"
+  },
+  {
+    "name": "SOU TV",
+    "logo": "https://i.ibb.co/8cKmCNm/ezgif-com-gif-maker.png",
+    "url": "https://video10.logicahost.com.br/soutv/soutv/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "204"
+  },
+  {
+    "name": "South Park: Coleção Cartman",
+    "logo": "https://images.pluto.tv/channels/65df71008b24c80008f04281/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-65df71008b24c80008f04281.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "205"
+  },
+  {
+    "name": "South Park: Coleção Kenny",
+    "logo": "https://images.pluto.tv/channels/65df704366eec8000898e32f/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-65df704366eec8000898e32f.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "206"
+  },
+  {
+    "name": "South Park: Coleção Kyle",
+    "logo": "https://images.pluto.tv/channels/65df713dec9fda0008b7a81d/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-65df713dec9fda0008b7a81d.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "207"
+  },
+  {
+    "name": "South Park: Coleção Stan",
+    "logo": "https://images.pluto.tv/channels/65df70b0f7f0af0008c3b316/colorLogoPNG.png",
+    "url": "https://jmp2.uk/plu-65df70b0f7f0af0008c3b316.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "208"
+  },
+  {
+    "name": "SporTV 3",
+    "logo": "https://i.imgur.com/mWOR8pi.png",
+    "url": "http://170.83.49.66:8083/SPORTV3HD/index.m3u8",
+    "group": "Esportes",
+    "category": "Esportes",
+    "active": false,
+    "enabled": false,
+    "id": "209"
+  },
+  {
+    "name": "Studio Universal Latin America Brazil",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/74/StudioUniversal2016.png/960px-StudioUniversal2016.png",
+    "url": "http://187.102.210.46/universo/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "210"
+  },
+  {
+    "name": "STZ TV",
+    "logo": "https://i.imgur.com/SeF2I7q.png",
+    "url": "https://cdn.live.br1.jmvstream.com/webtv/AVJ-12952/playlist/playlist.m3u8",
+    "group": "Cultura",
+    "category": "Cultura",
+    "active": false,
+    "enabled": false,
+    "id": "211"
+  },
+  {
+    "name": "Tastemade",
+    "logo": "https://i.imgur.com/FPy4zF4.png",
+    "url": "https://jmp2.uk/plu-5fd1419a3b4f4b000773ba85.m3u8",
+    "group": "Culinária",
+    "category": "Culinária",
+    "active": false,
+    "enabled": false,
+    "id": "212"
+  },
+  {
+    "name": "TCM 10 HD",
+    "logo": "https://i.imgur.com/aMuMVvB.png",
+    "url": "https://live.tcm10.com.br/tcm10hd/stream.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "213"
+  },
+  {
+    "name": "TELE 6",
+    "logo": "https://i.imgur.com/p7tt72X.png",
+    "url": "https://lbgo.bozztv.com/ssh101/ssh101/tele6/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "214"
+  },
+  {
+    "name": "Terra Viva",
+    "logo": "https://i.imgur.com/wnYsE3O.png",
+    "url": "http://45.162.64.114/TERRAVIVA/index.m3u8",
+    "group": "Natureza",
+    "category": "Natureza",
+    "active": false,
+    "enabled": false,
+    "id": "215"
+  },
+  {
+    "name": "The Pet Collective",
+    "logo": "https://i.imgur.com/yH7n2dF.png",
+    "url": "https://jmp2.uk/plu-5f515ebac01c0f00080e8439.m3u8",
+    "group": "Family",
+    "category": "Family",
+    "active": false,
+    "enabled": false,
+    "id": "216"
+  },
+  {
+    "name": "TikTok Radio Brasil",
+    "logo": "https://static.wikia.nocookie.net/logopedia/images/f/f4/TikTok_Radio.svg",
+    "url": "https://d1bl6tskrpq9ze.cloudfront.net/hls/master.m3u8?ads.xumo_channelId=99992529",
+    "group": "Música",
+    "category": "Música",
+    "active": false,
+    "enabled": false,
+    "id": "217"
+  },
+  {
+    "name": "TNT Novelas Brazil",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/TNT_Novelas_2025.svg/1920px-TNT_Novelas_2025.svg.png",
+    "url": "http://45.162.64.114/TNT_NOVELAS/index.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "218"
+  },
+  {
+    "name": "Tokusato",
+    "logo": "https://i.imgur.com/tWpjXtl.png",
+    "url": "https://jmp2.uk/plu-5ff609de50ab210008025c1b.m3u8",
+    "group": "Animação",
+    "category": "Animação",
+    "active": false,
+    "enabled": false,
+    "id": "219"
+  },
+  {
+    "name": "Trace Brasil",
+    "logo": "https://i.imgur.com/DFBocPu.png",
+    "url": "https://cdn-uw2-prod.tsv2.amagi.tv/linear/amg01131-tracetv-tracebrazuca-samsungbr/playlist.m3u8",
+    "group": "Música",
+    "category": "Música",
+    "active": false,
+    "enabled": false,
+    "id": "220"
+  },
+  {
+    "name": "Travel Box Brazil",
+    "logo": "https://i.imgur.com/3tBJERH.png",
+    "url": "http://168.197.104.22/TRAVEL_BOX_BRASIL/index.m3u8",
+    "group": "Travel",
+    "category": "Travel",
+    "active": false,
+    "enabled": false,
+    "id": "221"
+  },
+  {
+    "name": "Turma da Mônica",
+    "logo": "https://i.imgur.com/nrvPPrW.png",
+    "url": "https://jmp2.uk/plu-5f997e44949bc70007a6941e.m3u8",
+    "group": "Infantil",
+    "category": "Infantil",
+    "active": false,
+    "enabled": false,
+    "id": "222"
+  },
+  {
+    "name": "TV A Critica",
+    "logo": "https://i.imgur.com/j51rBro.png",
+    "url": "https://cdn.live.br1.jmvstream.com/w/LVW-20715/LVW20715_50E3x2MCm2/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "223"
+  },
+  {
+    "name": "TV A Folha",
+    "logo": "https://i.imgur.com/I7XGMhj.png",
+    "url": "https://video01.logicahost.com.br/tvafolha/tvafolha/playlist.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "224"
+  },
+  {
+    "name": "TV Aldeia",
+    "logo": "https://i.imgur.com/rsfnv4Z.png",
+    "url": "https://stmv1.samcast.com.br/giovane7843/giovane7843/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "225"
+  },
+  {
+    "name": "TV Alternativa",
+    "logo": "https://i.imgur.com/wM9xXhc.png",
+    "url": "https://stmv5.samcast.com.br/wagner7919/wagner7919/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "226"
+  },
+  {
+    "name": "TV Aparecida",
+    "logo": "https://i.imgur.com/kxrja0X.png",
+    "url": "http://45.162.64.114/TV_APARECIDA/index.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "227"
+  },
+  {
+    "name": "TV Arapuan",
+    "logo": "https://i.imgur.com/3395A2h.png",
+    "url": "https://5b7f3c45ab7c2.streamlock.net/arapuan/ngrp:arapuan_all/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "228"
+  },
+  {
+    "name": "TV Assembleia Piaui",
+    "logo": "https://i.imgur.com/eMguSjM.png",
+    "url": "https://stmv1.srvstm.com/piaui8071/piaui8071/playlist.m3u8",
+    "group": "Político",
+    "category": "Político",
+    "active": false,
+    "enabled": false,
+    "id": "229"
+  },
+  {
+    "name": "TV Bahia (1080i)",
+    "logo": "https://i.imgur.com/sJOrvHg.png",
+    "url": "http://hls1.sua.tv/live/globotvbahiafhdbr2/s.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "230"
+  },
+  {
+    "name": "TV Brasil",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/TvBrasil2023.png/960px-TvBrasil2023.png",
+    "url": "http://45.162.64.114/TV_BRASIL/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "231"
+  },
+  {
+    "name": "TV Brasil Oeste",
+    "logo": "https://i.imgur.com/noqGfuy.png",
+    "url": "https://5ad482a77183d.streamlock.net/operacaotbomt.com/operacaotbomt.com/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "232"
+  },
+  {
+    "name": "TV BRICS Portuguese",
+    "logo": "https://i.imgur.com/vLpm8tN.png",
+    "url": "https://porbrics.mediacdn.ru/cdn/brics/portuguese/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "233"
+  },
+  {
+    "name": "TV Brusque",
+    "logo": "https://i.imgur.com/J2EAZPS.png",
+    "url": "https://5ad482a77183d.streamlock.net/rodrigotvbrusque.com.br/5d880199c902eb4a1e8df00d/playlist.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "234"
+  },
+  {
+    "name": "TV Câmara",
+    "logo": "https://i.imgur.com/Sdou1Ab.png",
+    "url": "https://stream3.camara.gov.br/tv1/manifest.m3u8",
+    "group": "Político",
+    "category": "Político",
+    "active": false,
+    "enabled": false,
+    "id": "235"
+  },
+  {
+    "name": "TV Cancao Nova",
+    "logo": "https://i.imgur.com/OaM9hkH.png",
+    "url": "http://45.162.64.114/CANCAO_NOVA/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "236"
+  },
+  {
+    "name": "TV Cidade Verde Cuiaba",
+    "logo": "https://i.imgur.com/e67h04h.png",
+    "url": "https://televisaocidadeverde.brasilstream.com.br/hls/televisaocidadeverde/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "237"
+  },
+  {
+    "name": "TV Clube",
+    "logo": "https://i.imgur.com/CpXjcyE.png",
+    "url": "https://5c483b9d1019c.streamlock.net/8186/8186/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "238"
+  },
+  {
+    "name": "TV Cultura",
+    "logo": "https://i.ibb.co/nm0jXMM/cultura-3x.png",
+    "url": "http://45.162.64.114/TV_CULTURA/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "239"
+  },
+  {
+    "name": "TV Curuça",
+    "logo": "https://i.imgur.com/JdCKNZ4.png",
+    "url": "https://stmv1.srvif.com/tvcurucasp/tvcurucasp/playlist.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "240"
+  },
+  {
+    "name": "TV Difusao",
+    "logo": "https://storage.googleapis.com/soultv-prod-media/media/brand/LOGO_TV_DIFUS%C3%83O_100x100px_doiivZN.png",
+    "url": "https://tvdsoultv.acessaradios.com.br/tvdsoultv/tvdsoultv.stream/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "241"
+  },
+  {
+    "name": "TV Evangelizar",
+    "logo": "https://i.imgur.com/IrYR7Kp.png",
+    "url": "http://45.162.64.114/EVANGELIZAR/index.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "242"
+  },
+  {
+    "name": "TV Fronteira (480i)",
+    "logo": "https://i.imgur.com/NtcoW6G.png",
+    "url": "https://tvfronteira.brasilstream.com.br/hls/tvfronteira/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "243"
+  },
+  {
+    "name": "TV Futuro",
+    "logo": "https://i.imgur.com/xonrNBf.png",
+    "url": "https://tv02.zas.media:1936/tvfuturo/tvfuturo/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "244"
+  },
+  {
+    "name": "TV Grande Natal",
+    "logo": "https://i.imgur.com/MTuErdw.png",
+    "url": "http://tvgrandenatalhd.duckdns.org:8080/hls/live.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "245"
+  },
+  {
+    "name": "TV Justica",
+    "logo": "https://i.imgur.com/rOQKiMO.png",
+    "url": "http://45.162.64.114/TV_JUSTICA/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "246"
+  },
+  {
+    "name": "TV Life America",
+    "logo": "https://i.imgur.com/HZI0ilU.png",
+    "url": "https://streaming.cloudecast.com/hls/tvlifeamerica/index.m3u8",
+    "group": "Cultura",
+    "category": "Cultura",
+    "active": false,
+    "enabled": false,
+    "id": "247"
+  },
+  {
+    "name": "TV Litoral RN",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/3/3e/TV_LITORAL_RN.jpg",
+    "url": "https://5ad482a77183d.streamlock.net/tvnordesteegmail.com/tvnordesteegmail.com/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "248"
+  },
+  {
+    "name": "TV Mais Maricá",
+    "logo": "https://i.imgur.com/lgCRX7q.png",
+    "url": "https://5cf4a2c2512a2.streamlock.net/tvmaismarica/tvmaismarica/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "249"
+  },
+  {
+    "name": "TV Maná Brasil",
+    "logo": "https://i.imgur.com/AFb712e.png",
+    "url": "https://w1.manasat.com/tvmana-brasil/smil:tvmana-brasil.smil/playlist.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "250"
+  },
+  {
+    "name": "TV Marajoara",
+    "logo": "https://i.imgur.com/9d9vBN7.png",
+    "url": "https://tv02.zas.media:1936/tvmarajoara/tvmarajoara/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "251"
+  },
+  {
+    "name": "TV Metropole",
+    "logo": "https://i.imgur.com/bJyjLpg.png",
+    "url": "https://cdn-fundacao-2110.ciclano.io:1443/fundacao-2110/fundacao-2110/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "252"
+  },
+  {
+    "name": "TV Natal",
+    "logo": "https://i.imgur.com/wqQmQml.png",
+    "url": "http://185.228.163.146:8000/play/a01y/index.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "253"
+  },
+  {
+    "name": "TV Padre Cicero",
+    "logo": "https://i.imgur.com/Y7b29VG.png",
+    "url": "https://video01.logicahost.com.br/tvpadrecicero/tvpadrecicero/playlist.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "254"
+  },
+  {
+    "name": "TV Pai Eterno",
+    "logo": "https://i.imgur.com/iuoXchN.png",
+    "url": "http://45.162.64.114/TV_PAI_ETERNO/index.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "255"
+  },
+  {
+    "name": "TV Pantanal MS",
+    "logo": "https://i.imgur.com/0FOmktl.png",
+    "url": "https://5a2b083e9f360.streamlock.net/tvpantanal/tvpantanal.sdp/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "256"
+  },
+  {
+    "name": "TV Paraense",
+    "logo": "https://duckduckgo.com/i/e408ea02.png",
+    "url": "https://video09.logicahost.com.br/tvparaense/tvparaense/playlist.m3u",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "257"
+  },
+  {
+    "name": "TV Paraná Turismo",
+    "logo": "https://i.imgur.com/I6pKoBd.png",
+    "url": "http://200.189.113.201/hls/tve.m3u8",
+    "group": "Travel",
+    "category": "Travel",
+    "active": false,
+    "enabled": false,
+    "id": "258"
+  },
+  {
+    "name": "TV Passo Fundo",
+    "logo": "https://i.imgur.com/QFE6TiV.png",
+    "url": "https://5a57bda70564a.streamlock.net/tvpasso/tvpasso.sdp/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "259"
+  },
+  {
+    "name": "TV Petropolis",
+    "logo": "https://web2.petropolis.rj.gov.br/imc/film-commission/uploads/profissional/perfil/785b645d9c574b4d88504a85dbd6ef37.png",
+    "url": "https://video02.logicahost.com.br/tvpetropolis/tvpetropolis/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "260"
+  },
+  {
+    "name": "TV Ra Tim Bum",
+    "logo": "https://i.imgur.com/JIQwz0w.png",
+    "url": "http://45.177.114.115/TV_RA_TIM_BUM/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "261"
+  },
+  {
+    "name": "TV São Raimundo",
+    "logo": "https://i.imgur.com/f34CQIG.png",
+    "url": "https://stmv1.voxtvhd.com.br/9030/9030/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "262"
+  },
+  {
+    "name": "TV Senado",
+    "logo": "https://i.imgur.com/duy6waL.png",
+    "url": "http://45.162.64.114/TV_SENADO/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "263"
+  },
+  {
+    "name": "TV Series 1 As Panteras",
+    "logo": "https://i.imgur.com/Ff5mj0o.png",
+    "url": "https://stmv1.srvif.com/tvserie/tvserie/playlist.m3u8",
+    "group": "Séries",
+    "category": "Séries",
+    "active": false,
+    "enabled": false,
+    "id": "264"
+  },
+  {
+    "name": "TV Sim Cachoeiro",
+    "logo": "https://i.imgur.com/t5oUK3C.png",
+    "url": "https://5cf4a2c2512a2.streamlock.net/8104/8104/playlist.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "265"
+  },
+  {
+    "name": "TV Sul Bahia",
+    "logo": "https://i.imgur.com/qM6nMWm.png",
+    "url": "https://live.cdn.upx.com/00046/myStream.sdp/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "266"
+  },
+  {
+    "name": "TV Terceiro Anjo",
+    "logo": "https://i.imgur.com/PExKWNv.png",
+    "url": "https://streamer1.streamhost.org/salive/GMI3anjoh/playlist.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "267"
+  },
+  {
+    "name": "TV UFOP",
+    "logo": "https://raw.githubusercontent.com/daniloroxette/tvufop/refs/heads/main/images/tvufop_logo.png",
+    "url": "https://app.tvufop.com.br/hls/tvufop.m3u8",
+    "group": "Cultura",
+    "category": "Cultura",
+    "active": false,
+    "enabled": false,
+    "id": "268"
+  },
+  {
+    "name": "TV Universal",
+    "logo": "https://i.imgur.com/TIsk5zN.png",
+    "url": "https://644398c.ha.azioncdn.net/primary/tvuniversal_480p.sdp/playlist.m3u8",
+    "group": "Religioso",
+    "category": "Religioso",
+    "active": false,
+    "enabled": false,
+    "id": "269"
+  },
+  {
+    "name": "TV Viçosa",
+    "logo": "https://i.imgur.com/TZF55f9.png",
+    "url": "http://wz4.dnip.com.br/fratevitv/fratevitv.sdp/playlist.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "270"
+  },
+  {
+    "name": "TV Vila Real",
+    "logo": "https://i.imgur.com/Z1uWe7g.png",
+    "url": "https://cdn.jmvstream.com/w/LVW-10841/LVW10841_mT77z9o2cP/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "271"
+  },
+  {
+    "name": "TV Zoom",
+    "logo": "https://i.imgur.com/jCGrjf5.png",
+    "url": "https://cdn.jmvstream.com/w/LVW-9730/LVW9730_LmUwslM8jt/playlist.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "272"
+  },
+  {
+    "name": "TV+Pet",
+    "logo": "https://www.tvmaispet.com.br/images/tvpet-logo.png",
+    "url": "https://stmv5.samcast.com.br/tvmaispet6354/tvmaispet6354/playlist.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "273"
+  },
+  {
+    "name": "TVCOM DF",
+    "logo": "https://i.imgur.com/uxefHY3.png",
+    "url": "https://5b7f3c45ab7c2.streamlock.net/8008/smil:8008.smil/playlist.m3u8?DVR=",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "274"
+  },
+  {
+    "name": "TVCOM Maceió",
+    "logo": "https://i.imgur.com/IE7IZzi.png",
+    "url": "https://srv5.zcast.com.br/tvcommaceio/tvcommaceio/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "275"
+  },
+  {
+    "name": "TVE RS",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0d/TVE_Bahia_logo.svg/960px-TVE_Bahia_logo.svg.png",
+    "url": "http://streaming.procergs.com.br:1935/tve/stve/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "276"
+  },
+  {
+    "name": "TVE RS",
+    "logo": "https://i.imgur.com/MQ6lJpS.png",
+    "url": "https://streaming.procergs.com.br:8443/tve/stve/playlist.m3u8",
+    "group": "Cultura",
+    "category": "Cultura",
+    "active": false,
+    "enabled": false,
+    "id": "277"
+  },
+  {
+    "name": "TVídeoNews",
+    "logo": "https://i.imgur.com/vstHOYx.png",
+    "url": "https://video01.logicahost.com.br/tvideonews/tvideonews/playlist.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "278"
+  },
+  {
+    "name": "TVitapé",
+    "logo": "https://i.imgur.com/XeqcwKe.png",
+    "url": "https://stream01.msolutionbrasil.com.br/hls/tvitape/live.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "279"
+  },
+  {
+    "name": "TVLatinaSat",
+    "logo": "https://latinasat.com.br/logo.png",
+    "url": "https://www.latinasat.com.br/hls/live/stream/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "280"
+  },
+  {
+    "name": "TVNBN",
+    "logo": "https://i.imgur.com/zoHBxn1.png",
+    "url": "https://cdn.jmvstream.com/w/LVW-8410/LVW8410_uiZOVm6vz1/playlist.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "281"
+  },
+  {
+    "name": "UMA TV",
+    "logo": "https://i.imgur.com/m0RVb79.png",
+    "url": "https://umatv.nuvemplay.live/hls/stream.m3u8",
+    "group": "Entretenimento",
+    "category": "Entretenimento",
+    "active": false,
+    "enabled": false,
+    "id": "282"
+  },
+  {
+    "name": "UNISUL TV",
+    "logo": "https://i.imgur.com/N0TvAFz.png",
+    "url": "https://sitetv.brasilstream.com.br/hls/sitetv/index.m3u8?token=",
+    "group": "Cultura",
+    "category": "Cultura",
+    "active": false,
+    "enabled": false,
+    "id": "283"
+  },
+  {
+    "name": "VEJA+ TV",
+    "logo": "https://i.imgur.com/n0pxHo4.png",
+    "url": "https://gpa-vja.otteravision.com/gpa/vja/vja.m3u8",
+    "group": "Notícias",
+    "category": "Notícias",
+    "active": false,
+    "enabled": false,
+    "id": "284"
+  },
+  {
+    "name": "WooHoo",
+    "logo": "https://i.imgur.com/me622pa.png",
+    "url": "http://45.162.64.114/WOOHOO/index.m3u8",
+    "group": "Variedades",
+    "category": "Variedades",
+    "active": false,
+    "enabled": false,
+    "id": "285"
+  },
+  {
+    "name": "TV Verdes Mares Cariri (afiliada TV Globo)",
+    "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/TV_Verdes_Mares_Cariri_logo.png/320px-TV_Verdes_Mares_Cariri_logo.png",
+    "url": "http://hls1.sua.tv/live/globotvbahiafhdbr2/s.m3u8",
+    "group": "Abertos",
+    "category": "Afiliadas Globo",
+    "active": false,
+    "enabled": false,
+    "id": "15"
+  }
+]

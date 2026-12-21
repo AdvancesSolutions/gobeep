@@ -3,13 +3,12 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Tabs } from 'expo-router';
 import { CustomTabBar } from '../../components/CustomTabBar';
 import { io } from 'socket.io-client';
-import Constants from 'expo-constants';
+import { getServerUrl } from '../../src/config/server';
 import * as Haptics from 'expo-haptics';
 import { useAuth } from '../../contexts/AuthContext';
 import Animated, { FadeIn, FadeOut, ZoomIn, ZoomOut, BounceIn } from 'react-native-reanimated';
 
-const hostIp = Constants.expoConfig?.hostUri?.split(':')[0] || '10.0.2.2';
-const socket = io(`http://${hostIp}:3002`);
+const socket = io(getServerUrl());
 
 export default function TabLayout() {
   const { user } = useAuth();
@@ -44,6 +43,7 @@ export default function TabLayout() {
       >
         <Tabs.Screen name="index" />
         <Tabs.Screen name="social" />
+        <Tabs.Screen name="bets" />
         <Tabs.Screen name="wallet" />
         <Tabs.Screen name="profile" />
       </Tabs>

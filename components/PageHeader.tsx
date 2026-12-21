@@ -8,6 +8,7 @@ import { TVControlButton } from './TVControlButton';
 
 interface PageHeaderProps {
   title: string;
+  subtitle?: string;
   totalPoints?: number;
   onBack?: () => void;
   showBack?: boolean;
@@ -15,7 +16,7 @@ interface PageHeaderProps {
   showTVControl?: boolean;
 }
 
-export function PageHeader({ title, totalPoints, onBack, showBack = true, isDark = false, showTVControl = false }: PageHeaderProps) {
+export function PageHeader({ title, subtitle, totalPoints, onBack, showBack = true, isDark = false, showTVControl = false }: PageHeaderProps) {
   const insets = useSafeAreaInsets();
 
   const handleBack = () => {
@@ -40,7 +41,7 @@ export function PageHeader({ title, totalPoints, onBack, showBack = true, isDark
       }} 
       className="z-40"
     >
-      <View className="flex-row items-center gap-3">
+      <View className="flex-row items-center gap-3 flex-1 mr-3">
         {showBack && (
           <TouchableOpacity 
             onPress={handleBack} 
@@ -49,10 +50,13 @@ export function PageHeader({ title, totalPoints, onBack, showBack = true, isDark
             <ChevronLeft size={20} color={isDark ? "#fff" : "#fff"} />
           </TouchableOpacity>
         )}
-        <View className="flex-row items-center gap-2.5">
+        <View className="flex-row items-center gap-2.5 flex-shrink">
           <Image source={{ uri: beepLogoBase64 }} style={{ width: 28, height: 28 }} resizeMode="contain" />
           <View className={`w-[1px] h-5 ${isDark ? 'bg-white/30' : 'bg-border/80'}`} />
           <Text className={`text-xl font-bold ${isDark ? 'text-white' : 'text-foreground'}`}>{title}</Text>
+          {!!subtitle && (
+            <Text numberOfLines={1} ellipsizeMode="tail" style={{ flexShrink: 1 }} className={`text-xs ${isDark ? 'text-white/60' : 'text-muted-foreground'}`}>{subtitle}</Text>
+          )}
         </View>
       </View>
       

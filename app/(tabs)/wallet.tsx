@@ -10,11 +10,11 @@ import { router } from 'expo-router';
 import { PageHeader } from '../../components/PageHeader';
 import { initialVouchers, Voucher } from '../../constants/vouchers';
 import { io } from 'socket.io-client';
-import Constants from 'expo-constants';
+import { getServerUrl } from '../../src/config/server';
 import { useAuth } from '../../contexts/AuthContext';
+import { fabScrollProps } from '../../components/fabVisibility';
 
-const hostIp = Constants.expoConfig?.hostUri?.split(':')[0] || '10.0.2.2';
-const socket = io(`http://${hostIp}:3002`);
+const socket = io(getServerUrl());
 
 export default function WalletScreen() {
   const { width } = Dimensions.get('window');
@@ -131,7 +131,7 @@ export default function WalletScreen() {
     <View className="flex-1 bg-background">
       <PageHeader title="Carteira" totalPoints={totalPoints} />
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+      <ScrollView {...fabScrollProps} contentContainerStyle={{ padding: 16, paddingBottom: 170 }} showsVerticalScrollIndicator={false}>
         {/* Balance Card */}
         <Animated.View entering={FadeInDown.delay(100).springify()} className="rounded-2xl overflow-hidden mb-5" style={{ elevation: 8, shadowColor: '#ffcc00', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.25, shadowRadius: 32 }}>
           <LinearGradient colors={['#ffcc00', '#ffcc00', '#d97706']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 20, position: 'relative' }}>
@@ -290,7 +290,7 @@ export default function WalletScreen() {
             <View>
               <View className="flex-row items-center justify-between mb-6">
                 <Text className="text-xl font-black text-foreground">Transferir Pontos</Text>
-                <TouchableOpacity onPress={() => setActiveModal(null)} className="w-8 h-8 rounded-full bg-muted items-center justify-center">
+                <TouchableOpacity onPress={() => setActiveModal(null)} accessibilityLabel="Fechar" className="w-8 h-8 rounded-full bg-muted items-center justify-center">
                   <X size={16} color="#888" />
                 </TouchableOpacity>
               </View>
@@ -330,7 +330,7 @@ export default function WalletScreen() {
             <View>
               <View className="flex-row items-center justify-between mb-6">
                 <Text className="text-xl font-black text-foreground">Sua Chave Beepix</Text>
-                <TouchableOpacity onPress={() => setActiveModal(null)} className="w-8 h-8 rounded-full bg-muted items-center justify-center">
+                <TouchableOpacity onPress={() => setActiveModal(null)} accessibilityLabel="Fechar" className="w-8 h-8 rounded-full bg-muted items-center justify-center">
                   <X size={16} color="#888" />
                 </TouchableOpacity>
               </View>
