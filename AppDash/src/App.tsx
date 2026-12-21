@@ -1,79 +1,24 @@
-import React from "react";
-import { BrowserRouter, Routes, Route, useNavigate, Navigate } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import PortalHome from "./pages/PortalHome";
 import MapPage from "./pages/MapPage";
-import DirectorDashboard from "./pages/director/DirectorDashboard";
-import PresenterDashboard from "./pages/presenter/PresenterDashboard";
-import AdvertiserDashboard from "./pages/advertiser/AdvertiserDashboard";
-import PoliticianDashboard from "./pages/politician/PoliticianDashboard";
-import BroadcasterDashboard from "./pages/broadcaster/BroadcasterDashboard";
+import { readToken } from "./lib/adminApi";
 import "./App.css";
 
-interface ProtectedRouteProps {
-  children: React.ReactNode;
-  allowedRoles: string[];
+// Lê o token a cada visita: depois de "Sair", a raiz volta a mostrar o login.
+function Entry() {
+  return readToken() ? <Navigate to="/map" replace /> : <PortalHome />;
 }
 
-function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
-  const userType = sessionStorage.getItem("@beepdash_user_type");
-  if (!userType || !allowedRoles.includes(userType)) {
-    return <Navigate to="/" replace />;
-  }
-  return <>{children}</>;
-}
-
-function AppRoutes() {
-  const navigate = useNavigate();
-
-  const handleBack = () => {
-    sessionStorage.removeItem("@beepdash_user_type");
-    navigate("/");
-  };
-
-  return (
-    <Routes>
-      <Route path="/" element={<PortalHome />} />
-      <Route path="/map" element={<MapPage />} />
-      
-      <Route path="/director" element={
-        <ProtectedRoute allowedRoles={["diretor"]}>
-          <DirectorDashboard onBack={handleBack} />
-        </ProtectedRoute>
-      } />
-      
-      <Route path="/presenter" element={
-        <ProtectedRoute allowedRoles={["apresentador"]}>
-          <PresenterDashboard onBack={handleBack} />
-        </ProtectedRoute>
-      } />
-      
-      <Route path="/advertiser" element={
-        <ProtectedRoute allowedRoles={["agencia", "anunciante"]}>
-          <AdvertiserDashboard onBack={handleBack} />
-        </ProtectedRoute>
-      } />
-      
-      <Route path="/politician" element={
-        <ProtectedRoute allowedRoles={["gabinete"]}>
-          <PoliticianDashboard onBack={handleBack} />
-        </ProtectedRoute>
-      } />
-      
-      <Route path="/broadcaster" element={
-        <ProtectedRoute allowedRoles={["emissora"]}>
-          <BroadcasterDashboard onBack={handleBack} />
-        </ProtectedRoute>
-      } />
-    </Routes>
-  );
-}
-
-function App() {
+// Os painéis de diretor, apresentador, anunciante, gabinete e emissora (src/pages/*) usam dados de exemplo e
+// não têm conta própria no servidor. Só voltam às rotas quando tiverem login e dados reais.
+export default function App() {
   return (
     <BrowserRouter>
-      <AppRoutes />
+      <Routes>
+        <Route path="/" element={<Entry />} />
+        <Route path="/map" element={<MapPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </BrowserRouter>
   );
 }
-
-export default App;

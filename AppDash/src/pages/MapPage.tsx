@@ -1,207 +1,123 @@
-﻿import React, { useEffect, useState } from "react";
-import { io } from "socket.io-client";
+import { useCallback, useEffect, useState } from "react";
 import { ComposableMap, Geographies, Geography, Marker, ZoomableGroup } from "react-simple-maps";
-import { motion, AnimatePresence } from "framer-motion";
-import { Users, Tv, Wifi, WifiOff } from "lucide-react";
+import { Navigate, useNavigate } from "react-router-dom";
+import { LogOut, Users, Wifi, WifiOff } from "lucide-react";
+import { ApiError, clearToken, fetchAudience, readToken, type Audience, type City } from "../lib/adminApi";
 
-const SERVER_URL = "http://192.168.15.38:3002";
-
-interface Viewer {
-  id: string;
-  lat: number;
-  lng: number;
-  channelName: string;
-  city?: string;
-}
-
-// Espectadores mock distribuídos pelo Brasil para demonstração
-const MOCK_VIEWERS: Viewer[] = [
-  { id: "1", lat: -23.55, lng: -46.63, channelName: "TV Globo", city: "São Paulo" },
-  { id: "2", lat: -22.90, lng: -43.17, channelName: "Band", city: "Rio de Janeiro" },
-  { id: "3", lat: -19.92, lng: -43.93, channelName: "SBT", city: "Belo Horizonte" },
-  { id: "4", lat: -25.43, lng: -49.27, channelName: "Record", city: "Curitiba" },
-  { id: "5", lat: -30.03, lng: -51.23, channelName: "TV Globo", city: "Porto Alegre" },
-  { id: "6", lat: -3.72, lng: -38.54, channelName: "Band", city: "Fortaleza" },
-  { id: "7", lat: -8.05, lng: -34.88, channelName: "SBT", city: "Recife" },
-  { id: "8", lat: -12.97, lng: -38.51, channelName: "TV Globo", city: "Salvador" },
-  { id: "9", lat: -1.45, lng: -48.50, channelName: "Record", city: "Belém" },
-  { id: "10", lat: -3.10, lng: -60.02, channelName: "Band", city: "Manaus" },
-  { id: "11", lat: -15.78, lng: -47.93, channelName: "TV Globo", city: "Brasília" },
-  { id: "12", lat: -20.32, lng: -40.34, channelName: "SBT", city: "Vitória" },
-];
-
-const CHANNEL_COLORS: Record<string, string> = {
-  "TV Globo": "#2563eb",
-  "Band": "#dc2626",
-  "SBT": "#d97706",
-  "Record": "#7c3aed",
-  "Cidade FM": "#16a34a",
-};
-
-const getColor = (channel: string) => CHANNEL_COLORS[channel] || "#ffcc00";
-
-const geoUrl = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json";
+// Contorno do Brasil (Natural Earth, domínio público), servido pelo próprio site.
+const GEO_URL = "/brasil.json";
+const REFRESH_MS = 15000;
+const place = (c: City) => [c.city, c.region].filter(Boolean).join(" - ");
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 export default function MapPage() {
-  const [viewers, setViewers] = useState<Viewer[]>(MOCK_VIEWERS);
-  const [connected, setConnected] = useState(false);
-  const [selectedViewer, setSelectedViewer] = useState<Viewer | null>(null);
-  const [totalLive, setTotalLive] = useState(MOCK_VIEWERS.length);
-  const [pulse, setPulse] = useState(false);
+  const navigate = useNavigate();
+  const [data, setData] = useState<Audience | null>(null);
+  const [error, setError] = useState("");
+  const [selected, setSelected] = useState("");
+  const logged = !!readToken();
+
+  const leave = useCallback((notice = "") => {
+    clearToken();
+    navigate("/", { replace: true, state: { notice } });
+  }, [navigate]);
 
   useEffect(() => {
-    const socket = io(SERVER_URL, { transports: ["websocket"] });
-    socket.on("connect", () => setConnected(true));
-    socket.on("disconnect", () => setConnected(false));
+    if (!logged) return;
+    let alive = true;
+    const load = async () => {
+      try {
+        const d = await fetchAudience();
+        if (alive) { setData(d); setError(""); }
+      } catch (e) {
+        if (!alive) return;
+        if (e instanceof ApiError && e.expired) leave(e.message);
+        else setError(e instanceof Error ? e.message : "Falha ao buscar a audiência.");
+      }
+    };
+    load();
+    const id = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
+    return () => { alive = false; clearInterval(id); };
+  }, [logged, leave]);
 
-    socket.on("viewers_update", (data: Viewer[]) => {
-      setViewers([...MOCK_VIEWERS, ...data]);
-      setTotalLive(MOCK_VIEWERS.length + data.length);
-      setPulse(true);
-      setTimeout(() => setPulse(false), 800);
-    });
+  if (!logged) return <Navigate to="/" replace />;
 
-    // Simular pulsos periódicos de espectadores chegando e saindo
-    const interval = setInterval(() => {
-      setViewers(prev => {
-        const shuffled = [...prev];
-        // Pequena variação aleatória de posição para simular movimento
-        return shuffled.map(v => ({
-          ...v,
-          lat: v.lat + (Math.random() - 0.5) * 0.02,
-          lng: v.lng + (Math.random() - 0.5) * 0.02,
-        }));
-      });
-      setPulse(true);
-      setTimeout(() => setPulse(false), 800);
-    }, 5000);
-
-    return () => { socket.disconnect(); clearInterval(interval); };
-  }, []);
-
-  const channels = [...new Set(viewers.map(v => v.channelName))];
+  const cities = data?.cities ?? [];
+  const onMap = cities.filter((c) => c.lat !== null && c.lon !== null);
+  const picked = cities.find((c) => place(c) === selected);
 
   return (
-    <div style={{ minHeight: "100vh", backgroundColor: "#0a0a0f", color: "#fff", fontFamily: "system-ui, sans-serif" }}>
-      {/* Header */}
-      <div style={{ background: "linear-gradient(90deg, #0f0f1a, #1a0f2e)", borderBottom: "1px solid rgba(255,204,0,0.15)", padding: "16px 24px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ fontSize: 28 }}>🐝</span>
+    <div className="flex min-h-screen flex-col bg-[#0a0a0f] text-white">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 px-6 py-4">
+        <div className="flex items-center gap-3">
+          <img src="/favicon-beep.ico" alt="" className="h-9 w-9" />
           <div>
-            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 900, color: "#ffcc00" }}>BeepApp · Mapa ao Vivo</h1>
-            <p style={{ margin: 0, fontSize: 12, color: "rgba(255,255,255,0.5)" }}>Espectadores em tempo real pelo Brasil</p>
+            <h1 className="text-lg font-black text-yellow-400">Mapa de audiência</h1>
+            <p className="text-sm text-white/60">Aparelhos com o Beep aberto agora. Cidade aproximada.</p>
           </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-          <div style={{
-            display: "flex", alignItems: "center", gap: 6,
-            padding: "6px 14px", borderRadius: 999,
-            backgroundColor: pulse ? "rgba(255,204,0,0.2)" : "rgba(255,255,255,0.05)",
-            border: "1px solid rgba(255,204,0,0.2)",
-            transition: "all 0.3s"
-          }}>
-            <Users size={14} color="#ffcc00" />
-            <span style={{ fontSize: 14, fontWeight: 700, color: "#ffcc00" }}>{totalLive}</span>
-            <span style={{ fontSize: 11, color: "rgba(255,255,255,0.4)" }}>ao vivo</span>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: connected ? "#22c55e" : "#ef4444" }}>
-            {connected ? <Wifi size={14} /> : <WifiOff size={14} />}
-            {connected ? "Conectado" : "Offline"}
-          </div>
+        <div className="flex items-center gap-4 text-sm">
+          {data && <span className="flex items-center gap-2 font-bold text-yellow-400"><Users size={16} /> {data.sample.watching} assistindo de {plural(data.sample.active, "aparelho", "aparelhos")}</span>}
+          <span className={`flex items-center gap-1.5 ${error ? "text-red-300" : "text-emerald-400"}`}>
+            {error ? <WifiOff size={16} /> : <Wifi size={16} />}{error ? "Sem atualização" : data ? "Atualizado" : "Conectando"}
+          </span>
+          <button onClick={() => leave()} className="flex items-center gap-1.5 rounded-full border border-white/20 px-4 py-2 hover:bg-white/10"><LogOut size={14} /> Sair</button>
         </div>
-      </div>
+      </header>
 
-      <div style={{ display: "flex", height: "calc(100vh - 73px)" }}>
-        {/* Sidebar */}
-        <div style={{ width: 260, background: "rgba(255,255,255,0.02)", borderRight: "1px solid rgba(255,255,255,0.06)", padding: 16, overflowY: "auto", flexShrink: 0 }}>
-          <p style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.4)", textTransform: "uppercase", letterSpacing: 1, marginBottom: 12 }}>Canais</p>
-          {channels.map(ch => {
-            const count = viewers.filter(v => v.channelName === ch).length;
-            const color = getColor(ch);
-            return (
-              <div key={ch} style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10, padding: "8px 10px", borderRadius: 10, background: "rgba(255,255,255,0.04)" }}>
-                <div style={{ width: 10, height: 10, borderRadius: "50%", backgroundColor: color, boxShadow: `0 0 6px ${color}` }} />
-                <div style={{ flex: 1 }}>
-                  <p style={{ margin: 0, fontSize: 12, fontWeight: 600 }}>{ch}</p>
-                </div>
-                <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.4)", background: "rgba(255,255,255,0.06)", borderRadius: 8, padding: "2px 8px" }}>{count}</span>
-              </div>
-            );
-          })}
+      {error && <div role="alert" className="border-b border-red-500/30 bg-red-500/10 px-6 py-3 text-sm text-red-300">{error}{data ? ` Os números abaixo são das ${new Date(data.at).toLocaleTimeString("pt-BR")}.` : ""} Tentamos de novo a cada 15 segundos.</div>}
 
-          {selectedViewer && (
-            <div style={{ marginTop: 20, padding: 12, borderRadius: 12, background: "rgba(255,204,0,0.08)", border: "1px solid rgba(255,204,0,0.2)" }}>
-              <p style={{ margin: "0 0 6px", fontSize: 11, color: "rgba(255,255,255,0.4)", fontWeight: 700, textTransform: "uppercase" }}>Espectador</p>
-              <p style={{ margin: "0 0 4px", fontSize: 13, fontWeight: 700 }}>{selectedViewer.city || "Brasil"}</p>
-              <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                <Tv size={12} color="#ffcc00" />
-                <span style={{ fontSize: 12, color: "#ffcc00" }}>{selectedViewer.channelName}</span>
-              </div>
-              <button onClick={() => setSelectedViewer(null)} style={{ marginTop: 8, fontSize: 11, background: "none", border: "none", color: "rgba(255,255,255,0.4)", cursor: "pointer", padding: 0 }}>Fechar</button>
+      <div className="flex flex-1 flex-col md:flex-row">
+        <aside className="w-full shrink-0 border-white/10 p-5 md:w-72 md:border-r">
+          <h2 className="mb-3 text-sm font-bold text-white/70">Canais</h2>
+          {data && data.channels.length === 0 && <p className="text-sm text-white/60">Ninguém assistindo agora.</p>}
+          <ul className="flex flex-col gap-2">
+            {data?.channels.map((c) => (
+              <li key={c.name} className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2 text-sm"><span>{c.name}</span><b>{c.viewers}</b></li>
+            ))}
+          </ul>
+          <h2 className="mb-3 mt-6 text-sm font-bold text-white/70">Cidades</h2>
+          {data && cities.length === 0 && <p className="text-sm text-white/60">Nenhum aparelho conectado agora.</p>}
+          <ul className="flex flex-col gap-2">
+            {cities.map((c) => (
+              <li key={place(c)}>
+                <button onClick={() => setSelected(place(c))} aria-pressed={selected === place(c)} className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left text-sm ${selected === place(c) ? "bg-yellow-500/20" : "bg-white/5 hover:bg-white/10"}`}>
+                  <span>{place(c)}</span><b>{c.devices}</b>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {picked && (
+            <div className="mt-5 rounded-xl border border-yellow-500/30 bg-yellow-500/10 p-4 text-sm">
+              <b>{place(picked)}</b>
+              <p className="mt-1 text-white/75">{plural(picked.devices, "aparelho", "aparelhos")}, {picked.watching} assistindo</p>
+              {picked.topChannel && <p className="mt-1 text-white/75">Mais visto: {picked.topChannel}</p>}
             </div>
           )}
-        </div>
+        </aside>
 
-        {/* Map */}
-        <div style={{ flex: 1, position: "relative" }}>
-          <ComposableMap
-            projection="geoMercator"
-            projectionConfig={{ center: [-53, -15], scale: 850 }}
-            style={{ width: "100%", height: "100%" }}
-          >
-            <ZoomableGroup>
-              <Geographies geography={geoUrl}>
-                {({ geographies }) =>
-                  geographies
-                    .filter((g: any) => g.properties.name === "Brazil")
-                    .map((geo: any) => (
-                      <Geography
-                        key={geo.rsmKey}
-                        geography={geo}
-                        fill="#1a1a2e"
-                        stroke="#ffcc0020"
-                        strokeWidth={0.5}
-                        style={{ default: { outline: "none" }, hover: { outline: "none" }, pressed: { outline: "none" } }}
-                      />
-                    ))
-                }
+        <main className="relative min-h-[420px] flex-1">
+          <ComposableMap projection="geoMercator" projectionConfig={{ center: [-53, -15], scale: 780 }} style={{ width: "100%", height: "100%", maxHeight: "calc(100vh - 80px)" }}>
+            <ZoomableGroup center={[-53, -15]}>
+              <Geographies geography={GEO_URL}>
+                {({ geographies }: { geographies: { rsmKey: string }[] }) => geographies.map((geo) => (
+                  <Geography key={geo.rsmKey} geography={geo} fill="#1c1c33" stroke="#ffcc0066" strokeWidth={0.6} style={{ default: { outline: "none" }, hover: { outline: "none" }, pressed: { outline: "none" } }} />
+                ))}
               </Geographies>
-
-              {viewers.map(viewer => {
-                const color = getColor(viewer.channelName);
+              {onMap.map((c) => {
+                const r = Math.min(22, 5 + Math.sqrt(c.devices) * 2);
                 return (
-                  <Marker key={viewer.id} coordinates={[viewer.lng, viewer.lat]} onClick={() => setSelectedViewer(viewer)}>
-                    <g style={{ cursor: "pointer" }}>
-                      <circle r={12} fill={`${color}20`} />
-                      <circle r={6} fill={`${color}80`} />
-                      <circle r={3} fill={color} />
-                    </g>
+                  <Marker key={place(c)} coordinates={[c.lon as number, c.lat as number]} onClick={() => setSelected(place(c))}>
+                    <title>{`${place(c)}: ${plural(c.devices, "aparelho", "aparelhos")}`}</title>
+                    <circle r={r + 5} fill="#ffcc0030" style={{ cursor: "pointer" }} />
+                    <circle r={r} fill="#ffcc00" style={{ cursor: "pointer" }} />
                   </Marker>
                 );
               })}
             </ZoomableGroup>
           </ComposableMap>
-
-          {/* Live badge */}
-          <div style={{
-            position: "absolute", top: 16, right: 16,
-            display: "flex", alignItems: "center", gap: 6,
-            background: "rgba(0,0,0,0.6)", backdropFilter: "blur(12px)",
-            padding: "8px 14px", borderRadius: 999,
-            border: "1px solid rgba(255,255,255,0.1)"
-          }}>
-            <div style={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: "#22c55e", animation: "pulse 2s infinite" }} />
-            <span style={{ fontSize: 12, fontWeight: 700, color: "#22c55e" }}>AO VIVO</span>
-          </div>
-        </div>
+        </main>
       </div>
-
-      <style>{`
-        @keyframes pulse {
-          0%, 100% { opacity: 1; transform: scale(1); }
-          50% { opacity: 0.5; transform: scale(1.3); }
-        }
-      `}</style>
     </div>
   );
 }
