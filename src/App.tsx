@@ -10,6 +10,7 @@ import TvRecognition from "./pages/TvRecognition";
 import RecognitionHistory from "./pages/RecognitionHistory";
 import Wallet from "./pages/Wallet";
 import Bets from "./pages/Bets";
+import PlayerPage from "./pages/PlayerPage";
 import DirectorDashboard from "./pages/director/DirectorDashboard";
 import PresenterDashboard from "./pages/presenter/PresenterDashboard";
 import AdvertiserDashboard from "./pages/advertiser/AdvertiserDashboard";
@@ -40,8 +41,8 @@ const pageVariants = {
   }),
 };
 
-type Page = "home" | "detail" | "stationprofile" | "recognition" | "tv-recognition" | "history" | "wallet" | "bets" | "profile";
-const pageOrder: Page[] = ["home", "detail", "stationprofile", "recognition", "tv-recognition", "history", "wallet", "bets", "profile"];
+type Page = "home" | "detail" | "stationprofile" | "recognition" | "tv-recognition" | "history" | "wallet" | "bets" | "profile" | "player";
+const pageOrder: Page[] = ["home", "detail", "stationprofile", "recognition", "tv-recognition", "history", "wallet", "bets", "profile", "player"];
 
 const pageToNav: Record<Page, string> = {
   home: "home",
@@ -53,6 +54,7 @@ const pageToNav: Record<Page, string> = {
   wallet: "wallet",
   bets: "bets",
   profile: "profile",
+  player: "home",
 };
 
 const App = () => {
@@ -70,6 +72,7 @@ const App = () => {
   const [direction, setDirection] = useState(1);
   const [selectedStationId, setSelectedStationId] = useState<string>("cidade-fm");
   const [selectedSessionId, setSelectedSessionId] = useState<number>(1);
+  const [selectedProgramTitle, setSelectedProgramTitle] = useState<string>("");
   const [showDirector, setShowDirector] = useState(false);
   const [showPresenter, setShowPresenter] = useState(false);
   const [showAdvertiser, setShowAdvertiser] = useState(false);
@@ -78,17 +81,18 @@ const App = () => {
     return !localStorage.getItem("beep_onboarded");
   });
 
-  const navigateTo = (page: Page, opts?: { stationId?: string; sessionId?: number }) => {
+  const navigateTo = (page: Page, opts?: { stationId?: string; sessionId?: number; programTitle?: string }) => {
     if (opts?.stationId) setSelectedStationId(opts.stationId);
     if (opts?.sessionId) setSelectedSessionId(opts.sessionId);
+    if (opts?.programTitle) setSelectedProgramTitle(opts.programTitle);
     const currentIdx = pageOrder.indexOf(currentPage);
     const nextIdx = pageOrder.indexOf(page);
     setDirection(nextIdx >= currentIdx ? 1 : -1);
     setCurrentPage(page);
   };
 
-  const handleNavigate = (page: string, stationId?: string, sessionId?: number) => {
-    navigateTo(page as Page, { stationId, sessionId });
+  const handleNavigate = (page: string, stationId?: string, sessionId?: number, programTitle?: string) => {
+    navigateTo(page as Page, { stationId, sessionId, programTitle });
   };
 
   const renderPage = () => {
@@ -111,6 +115,8 @@ const App = () => {
         return <Wallet onNavigate={handleNavigate} />;
       case "bets":
         return <Bets onNavigate={handleNavigate} />;
+      case "player":
+        return <PlayerPage onNavigate={handleNavigate} stationId={selectedStationId} programTitle={selectedProgramTitle} />;
     }
   };
 

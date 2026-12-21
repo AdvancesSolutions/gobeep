@@ -197,7 +197,8 @@ const StationProfile = ({ onNavigate, stationId }: { onNavigate: (page: string, 
           {programs.map((prog) => (
             <button
               key={prog.name}
-              className="flex items-center gap-3 w-full py-3 px-3.5 text-left bg-card rounded-xl border border-border hover:border-primary/30 transition-colors"
+              onClick={() => onNavigate("player", stationId, undefined, prog.name)}
+              className="flex items-center gap-3 w-full py-3 px-3.5 text-left bg-card rounded-xl border border-border hover:border-primary/30 transition-colors active:scale-[0.98]"
             >
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                 {isTV ? <Tv size={18} className="text-primary" /> : <Mic size={18} className="text-primary" />}

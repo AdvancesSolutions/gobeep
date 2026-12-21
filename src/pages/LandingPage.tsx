@@ -38,6 +38,9 @@ import {
 import beepLogo from "@/assets/beep-logo.png";
 import tvHero from "@/assets/tv-hero.jpg";
 
+// Endereco da area de conta (cadastro e entrada). Defina VITE_ACCOUNT_URL no build para trocar.
+const ACCOUNT_URL = (import.meta.env.VITE_ACCOUNT_URL as string | undefined) || "https://gobeep.com.br/app";
+
 interface LandingPageProps {
   onOpenApp: () => void;
 }
@@ -50,37 +53,8 @@ export default function LandingPage({ onOpenApp }: LandingPageProps) {
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
   const [liveListeners, setLiveListeners] = useState(247850);
 
-  // Admin authentication state for restricted portal access
-  const [isAdminLogged, setIsAdminLogged] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("gobeep_admin_auth") === "true";
-    }
-    return false;
-  });
-  const [showAdminModal, setShowAdminModal] = useState<boolean>(false);
-  const [adminUser, setAdminUser] = useState<string>("admin");
-  const [adminPass, setAdminPass] = useState<string>("");
-  const [adminError, setAdminError] = useState<string>("");
-
-  const handleAdminLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanUser = adminUser.trim();
-    const cleanPass = adminPass.trim();
-    if (cleanUser === "admin" && (cleanPass === "100%Suporte" || cleanPass === "100%%Suporte" || cleanPass === "admin123")) {
-      localStorage.setItem("gobeep_admin_auth", "true");
-      setIsAdminLogged(true);
-      setShowAdminModal(false);
-      setAdminPass("");
-      setAdminError("");
-    } else {
-      setAdminError("Usuário ou senha inválidos. Tente novamente.");
-    }
-  };
-
-  const handleAdminLogout = () => {
-    localStorage.removeItem("gobeep_admin_auth");
-    setIsAdminLogged(false);
-  };
+  // Login de gestão fica no servidor (admin.gobeep.com.br); sem senha no front-end
+  const ADMIN_URL = "https://admin.gobeep.com.br";
 
   // Subtle live counter oscillation for realism
   useEffect(() => {
@@ -131,66 +105,8 @@ export default function LandingPage({ onOpenApp }: LandingPageProps) {
         </span>
         <span className="font-semibold text-white">Ecossistema GoBeep v2.4 Live:</span>
         <span className="hidden sm:inline text-amber-100/90">Smart TV webOS + BeeBank Fintech + Dashboards Operacionais.</span>
-        <button
-          onClick={onOpenApp}
-          className="ml-2 underline font-bold hover:text-white inline-flex items-center gap-1 transition-colors"
-        >
-          Acessar App <ArrowRight className="w-3 h-3" />
-        </button>
       </div>
 
-      {/* Session bar for Authenticated Admin */}
-      {isAdminLogged && (
-        <div className="bg-gradient-to-r from-amber-500/20 via-amber-600/15 to-amber-500/20 border-b border-amber-500/30 px-4 py-2 text-xs backdrop-blur-md sticky top-0 z-50 shadow-lg shadow-black/40">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-amber-200">
-              <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-              <span className="font-bold">Painel de Gestão GoBeep (admin):</span>
-              <span className="text-amber-300/80 hidden md:inline">Sessão autorizada ativa</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs">
-              <a
-                href="https://admin.gobeep.com.br"
-                target="_blank"
-                rel="noreferrer"
-                className="px-3 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 font-bold border border-amber-500/40 flex items-center gap-1.5 transition-all shadow-[0_0_12px_rgba(245,158,11,0.25)]"
-              >
-                <Sliders className="w-3.5 h-3.5 text-amber-400" />
-                <span>Painel Gerencial</span>
-                <ExternalLink className="w-3 h-3 opacity-80" />
-              </a>
-              <a
-                href="https://bank.gobeep.com.br"
-                target="_blank"
-                rel="noreferrer"
-                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 font-medium border border-white/15 flex items-center gap-1.5 transition-all"
-              >
-                <Wallet className="w-3.5 h-3.5 text-amber-400" />
-                <span>BeeBank</span>
-                <ExternalLink className="w-3 h-3 opacity-80" />
-              </a>
-              <a
-                href="https://dash.gobeep.com.br"
-                target="_blank"
-                rel="noreferrer"
-                className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-slate-200 font-medium border border-white/15 flex items-center gap-1.5 transition-all"
-              >
-                <BarChart3 className="w-3.5 h-3.5 text-amber-400" />
-                <span>AppDash</span>
-                <ExternalLink className="w-3 h-3 opacity-80" />
-              </a>
-              <button
-                onClick={handleAdminLogout}
-                className="px-2 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 font-semibold border border-red-500/30 flex items-center gap-1 transition-all"
-                title="Encerrar sessão de gestão"
-              >
-                <LogOut className="w-3 h-3" />
-                <span>Sair</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Main Navbar */}
       <header className="sticky top-0 z-40 backdrop-blur-xl bg-[#07090E]/80 border-b border-white/[0.08] transition-all">
@@ -213,71 +129,31 @@ export default function LandingPage({ onOpenApp }: LandingPageProps) {
             </div>
           </div>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-8 text-sm font-medium text-slate-300">
-            <a href="#demo-interativa" className="hover:text-amber-400 transition-colors">A Plataforma</a>
-            <a href="#smart-tv" className="hover:text-amber-400 transition-colors">Smart TV</a>
-            <a href="#ia-acustica" className="hover:text-amber-400 transition-colors">IA Acústica</a>
-            <a href="#ecossistema" className="hover:text-amber-400 transition-colors">Portais</a>
-            <a href="#faq" className="hover:text-amber-400 transition-colors">FAQ</a>
-          </nav>
-
           {/* Direct Portals Quick Actions */}
           <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2 border-r border-white/10 pr-3">
+            <div className="flex items-center gap-2">
               <a
-                href="https://bank.gobeep.com.br"
+                href={ACCOUNT_URL + "/#/entrar"}
+                className="text-xs px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/[0.06] transition-all"
+              >
+                Entrar
+              </a>
+              <a
+                href={ACCOUNT_URL + "/#/cadastro"}
+                className="text-xs px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black font-bold transition-all"
+              >
+                Criar conta
+              </a>
+              <a
+                href={ADMIN_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 hover:text-white border border-white/[0.06] transition-all flex items-center gap-1.5"
-                title="BeeBank Carteira Digital"
+                className="text-xs px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white border border-white/[0.06] transition-all flex items-center gap-1.5"
+                title="Acesso aos Portais de Gestão"
               >
-                <Wallet className="w-3.5 h-3.5 text-amber-400" />
-                <span className="hidden sm:inline">BeeBank</span>
+                <Lock className="w-3.5 h-3.5 text-slate-400" />
               </a>
-              {isAdminLogged ? (
-                <>
-                  <a
-                    href="https://admin.gobeep.com.br"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 font-bold border border-amber-500/30 transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(245,158,11,0.15)]"
-                    title="Painel Gerencial"
-                  >
-                    <Sliders className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Painel Gerencial</span>
-                  </a>
-                  <button
-                    onClick={handleAdminLogout}
-                    className="text-xs px-2 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 transition-all flex items-center gap-1 cursor-pointer"
-                    title="Encerrar sessão de gestão"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                  </button>
-                </>
-              ) : (
-                <button
-                  onClick={() => setShowAdminModal(true)}
-                  className="text-xs px-2.5 py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white border border-white/[0.06] transition-all flex items-center gap-1.5 cursor-pointer"
-                  title="Acesso aos Portais de Gestão"
-                >
-                  <Lock className="w-3.5 h-3.5 text-slate-400" />
-                  <span className="hidden sm:inline">Acesso Gestão</span>
-                </button>
-              )}
             </div>
-
-            <button
-              onClick={onOpenApp}
-              className="relative group overflow-hidden rounded-xl p-[1px] focus:outline-none focus:ring-2 focus:ring-amber-400 shadow-[0_0_25px_rgba(245,158,11,0.25)]"
-            >
-              <span className="absolute inset-0 bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 rounded-xl animate-gradient-x group-hover:opacity-100 transition-opacity"></span>
-              <span className="relative flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#090D15] group-hover:bg-[#090D15]/80 text-white font-semibold text-sm transition-all">
-                <Smartphone className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
-                <span>Abrir Web App</span>
-                <ArrowRight className="w-4 h-4 text-amber-400 group-hover:translate-x-1 transition-transform" />
-              </span>
-            </button>
           </div>
         </div>
       </header>
@@ -1138,25 +1014,15 @@ export default function LandingPage({ onOpenApp }: LandingPageProps) {
                   <Play className="w-5 h-5 fill-white" />
                   <span>Acessar Web App Agora</span>
                 </button>
-                {isAdminLogged ? (
-                  <a
-                    href="https://admin.gobeep.com.br"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-8 py-4 rounded-2xl bg-white/20 hover:bg-white/30 text-slate-950 font-bold text-base border border-black/10 transition-all flex items-center justify-center gap-2"
-                  >
-                    <span>Painel Gerencial</span>
-                    <ArrowUpRight className="w-5 h-5" />
-                  </a>
-                ) : (
-                  <button
-                    onClick={() => setShowAdminModal(true)}
-                    className="px-8 py-4 rounded-2xl bg-white/20 hover:bg-white/30 text-slate-950 font-bold text-base border border-black/10 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Lock className="w-5 h-5" />
-                    <span>Acesso Gestão</span>
-                  </button>
-                )}
+                <a
+                  href={ADMIN_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="px-8 py-4 rounded-2xl bg-white/20 hover:bg-white/30 text-slate-950 font-bold text-base border border-black/10 transition-all flex items-center justify-center gap-2"
+                >
+                  <Lock className="w-5 h-5" />
+                  <span>Acesso Gestão</span>
+                </a>
               </div>
             </div>
           </div>
@@ -1196,11 +1062,7 @@ export default function LandingPage({ onOpenApp }: LandingPageProps) {
               <ul className="space-y-2 text-xs text-slate-400">
                 <li><button onClick={onOpenApp} className="hover:text-amber-400 transition-colors">GoBeep Web App</button></li>
                 <li><a href="https://bank.gobeep.com.br" target="_blank" rel="noreferrer" className="hover:text-amber-400 transition-colors">BeeBank Digital</a></li>
-                {isAdminLogged ? (
-                  <li><a href="https://admin.gobeep.com.br" target="_blank" rel="noreferrer" className="hover:text-amber-400 text-amber-300 font-semibold transition-colors flex items-center gap-1"><Sliders className="w-3 h-3" /> Painel Gerencial (Ativo)</a></li>
-                ) : (
-                  <li><button onClick={() => setShowAdminModal(true)} className="hover:text-amber-400 text-slate-500 transition-colors flex items-center gap-1 cursor-pointer"><Lock className="w-3 h-3" /> Acesso Gestão</button></li>
-                )}
+                <li><a href={ADMIN_URL} target="_blank" rel="noreferrer" className="hover:text-amber-400 text-slate-500 transition-colors flex items-center gap-1"><Lock className="w-3 h-3" /> Acesso Gestão</a></li>
                 <li><a href="https://dash.gobeep.com.br" target="_blank" rel="noreferrer" className="hover:text-amber-400 transition-colors">AppDash Audiência</a></li>
                 <li><a href="https://api.gobeep.com.br" target="_blank" rel="noreferrer" className="hover:text-amber-400 transition-colors">API Gateway</a></li>
               </ul>
@@ -1244,100 +1106,6 @@ export default function LandingPage({ onOpenApp }: LandingPageProps) {
         </div>
       </footer>
 
-      {/* ADMIN AUTH MODAL */}
-      <AnimatePresence>
-        {showAdminModal && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="relative w-full max-w-md rounded-3xl bg-[#0C101B] border border-white/15 p-8 shadow-[0_25px_80px_rgba(0,0,0,0.85)] overflow-hidden"
-            >
-              {/* Subtle ambient light */}
-              <div className="absolute top-0 right-0 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
-
-              {/* Close Button */}
-              <button
-                onClick={() => { setShowAdminModal(false); setAdminError(""); }}
-                className="absolute top-6 right-6 p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-400 hover:text-white transition-all cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-
-              {/* Header */}
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center shadow-lg overflow-hidden">
-                  <img src={beepLogo} alt="GoBeep" className="w-7 h-7 object-contain" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-extrabold text-white">Acesso Gerencial</h3>
-                    <span className="text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300">
-                      Restrito
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400">Portais Administrativos & Operacionais</p>
-                </div>
-              </div>
-
-              <p className="text-xs text-slate-300 mb-6 leading-relaxed">
-                Entre com suas credenciais de gestão para liberar o acesso ao <strong>Painel Gerencial</strong>, <strong>BeeBank</strong> e outros sistemas da rede GoBeep.
-              </p>
-
-              {adminError && (
-                <div className="p-3 mb-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-semibold flex items-center gap-2">
-                  <Shield className="w-4 h-4 flex-shrink-0" />
-                  <span>{adminError}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleAdminLogin} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-                    Usuário
-                  </label>
-                  <input
-                    type="text"
-                    value={adminUser}
-                    onChange={(e) => setAdminUser(e.target.value)}
-                    placeholder="admin"
-                    required
-                    className="w-full bg-black/50 border border-white/15 focus:border-amber-400 rounded-xl px-4 py-3 text-white text-sm outline-none transition-all placeholder:text-slate-600"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-                    Senha de Gestão
-                  </label>
-                  <input
-                    type="password"
-                    value={adminPass}
-                    onChange={(e) => setAdminPass(e.target.value)}
-                    placeholder="••••••••••••"
-                    required
-                    className="w-full bg-black/50 border border-white/15 focus:border-amber-400 rounded-xl px-4 py-3 text-white text-sm outline-none transition-all placeholder:text-slate-600"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-extrabold text-sm shadow-[0_0_25px_rgba(245,158,11,0.3)] hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-center gap-2 mt-2 cursor-pointer"
-                >
-                  <Lock className="w-4 h-4" />
-                  <span>Autenticar & Liberar Acesso</span>
-                </button>
-              </form>
-
-              <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-center justify-between text-[11px] text-slate-500">
-                <span>Ambiente Seguro GoBeep</span>
-                <span>Criptografia SHA-256</span>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
