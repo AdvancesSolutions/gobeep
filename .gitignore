@@ -34,3 +34,14 @@ Servidor/channels.json.bak
 Servidor/*.keystore
 Servidor/*.jks
 Servidor/keystore.properties
+
+# Configuração local do Claude e segredos gerados por ferramentas
+.claude/settings.local.json
+**/app-secret
+SiteNovo/.nuxt/
+SiteNovo/.output/
+
+# Builds locais que não entram no Git
+dist_publico/
+dist_hd_720p/
+release*/
