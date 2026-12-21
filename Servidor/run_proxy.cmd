@@ -1,3 +1,3 @@
 @echo off
-cd /d Z:\CLIENTES\BeepApp\Projeto\Servidor
-node server.js >> Z:\CLIENTES\BeepApp\Projeto\Servidor\proxy_run.log 2>&1
+cd /d "%~dp0"
+node server.js >> "%~dp0proxy_run.log" 2>&1
