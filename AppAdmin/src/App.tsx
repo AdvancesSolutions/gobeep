@@ -4,11 +4,16 @@ import {
   LogOut, Loader2, Layers, RefreshCw,
   Bug, Eye, Zap, Lock, Unlock, Radio, Send, Sparkles, ShieldCheck, Terminal,
   Image as ImageIcon, Plus, ExternalLink, Pencil, X, Globe, ArrowLeft,
-  Search, CheckSquare, Square, Filter, Activity
+  Search, CheckSquare, Square, Filter, Activity, ListPlus
 } from "lucide-react";
 import { motion } from "framer-motion";
 import { io, Socket } from "socket.io-client";
 import "./App.css";
+import AudiencePanel from "./AudiencePanel";
+import AdsPanel from "./AdsPanel";
+import WaitlistPanel from "./WaitlistPanel";
+import M3uPanel from "./M3uPanel";
+import M3uChannelsBlock from "./M3uChannelsBlock";
 
 const getBackendUrl = () => {
   if (typeof window !== "undefined") {
@@ -22,6 +27,28 @@ const getBackendUrl = () => {
   return "http://localhost:3002";
 };
 const SERVER_URL = getBackendUrl();
+
+// Login real: o servidor devolve um token que vai em toda chamada ao servidor Beep.
+const TOKEN_KEY = "admin_token";
+if (typeof window !== "undefined" && !(window as any).__beepFetch) {
+  (window as any).__beepFetch = true;
+  const orig = window.fetch.bind(window);
+  window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    const tok = localStorage.getItem(TOKEN_KEY);
+    if (tok && url.startsWith(SERVER_URL)) {
+      const h = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
+      if (!h.has("Authorization")) h.set("Authorization", `Bearer ${tok}`);
+      init = { ...init, headers: h };
+    }
+    const res = await orig(input, init);
+    if (res.status === 401 && url.startsWith(SERVER_URL) && !url.endsWith("/admin/login")) {
+      localStorage.removeItem(TOKEN_KEY);
+      window.dispatchEvent(new Event("beep-logout"));
+    }
+    return res;
+  };
+}
 
 interface Channel {
   id: string;
@@ -86,29 +113,87 @@ interface AdLayout {
 
 export default function App() {
   const [isLogged, setIsLogged] = useState(() => {
-    if (typeof window !== "undefined") {
-      const urlParams = new URLSearchParams(window.location.search);
-      const authParam = urlParams.get("auth");
-      if (authParam === "100%Suporte" || authParam === "100%%Suporte" || authParam === "admin" || authParam === "admin123") {
-        localStorage.setItem("admin_logged", "true");
-        return true;
-      }
-      return localStorage.getItem("admin_logged") === "true";
-    }
-    return false;
+    if (typeof window === "undefined") return false;
+    localStorage.removeItem("admin_logged"); // acesso antigo, sem validacao
+    return !!localStorage.getItem(TOKEN_KEY);
   });
+  useEffect(() => {
+    const out = () => setIsLogged(false);
+    window.addEventListener("beep-logout", out);
+    if (localStorage.getItem(TOKEN_KEY)) fetch(`${SERVER_URL}/admin/session`).then((r) => r.json()).then((d) => { if (typeof d.recoveryLeft === "number") setRcLeft(d.recoveryLeft); }).catch(() => {});
+    return () => window.removeEventListener("beep-logout", out);
+  }, []);
+  const [pwOpen, setPwOpen] = useState(false);
+  const [pwCur, setPwCur] = useState("");
+  const [pwNew, setPwNew] = useState("");
+  const [pwNew2, setPwNew2] = useState("");
+  const [pwMsg, setPwMsg] = useState("");
+  // codigos de recuperacao (sem e-mail)
+  const [rcLeft, setRcLeft] = useState<number | null>(null);
+  const [rcCur, setRcCur] = useState("");
+  const [rcCodes, setRcCodes] = useState<string[]>([]);
+  const [rcMsg, setRcMsg] = useState("");
+  const handleRecoveryCodes = async () => {
+    setRcMsg("");
+    try {
+      const r = await fetch(`${SERVER_URL}/admin/recovery-codes`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ current: rcCur }) });
+      const d = await r.json();
+      if (!r.ok) return setRcMsg(d.error || "Não foi possível gerar os códigos.");
+      setRcCodes(d.codes); setRcLeft(d.codes.length); setRcCur("");
+    } catch { setRcMsg("Sem conexão com o servidor."); }
+  };
+  const downloadCodes = () => {
+    const txt = "Painel Gerencial Beep - códigos de recuperação\nCada código vale uma vez. Use em \"Esqueci a senha\" na tela de login.\nGerados em " + new Date().toLocaleString("pt-BR") + "\n\n" + rcCodes.join("\n") + "\n";
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], { type: "text/plain" }));
+    a.download = "beep-painel-codigos-recuperacao.txt";
+    a.click();
+  };
+  // tela "Esqueci a senha"
+  const [forgot, setForgot] = useState(false);
+  const [fgCode, setFgCode] = useState("");
+  const [fgNew, setFgNew] = useState("");
+  const [fgNew2, setFgNew2] = useState("");
+  const [fgMsg, setFgMsg] = useState("");
+  const handleRecover = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (fgNew.length < 10) return setFgMsg("A nova senha precisa ter pelo menos 10 caracteres.");
+    if (fgNew !== fgNew2) return setFgMsg("A confirmação não confere.");
+    try {
+      const r = await fetch(`${SERVER_URL}/admin/recover`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: fgCode, next: fgNew }) });
+      const d = await r.json();
+      if (!r.ok) return setFgMsg(d.error || "Não foi possível recuperar.");
+      localStorage.setItem(TOKEN_KEY, d.token);
+      setRcLeft(d.recoveryLeft);
+      setFgCode(""); setFgNew(""); setFgNew2(""); setFgMsg(""); setForgot(false);
+      setIsLogged(true);
+    } catch { setFgMsg("Sem conexão com o servidor Beep."); }
+  };
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pwNew.length < 10) return setPwMsg("A nova senha precisa ter pelo menos 10 caracteres.");
+    if (pwNew !== pwNew2) return setPwMsg("A confirmação não confere.");
+    try {
+      const r = await fetch(`${SERVER_URL}/admin/password`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ current: pwCur, next: pwNew }) });
+      const d = await r.json();
+      if (!r.ok) return setPwMsg(d.error || "Não foi possível trocar a senha.");
+      localStorage.setItem(TOKEN_KEY, d.token);
+      setPwCur(""); setPwNew(""); setPwNew2(""); setPwMsg("Senha trocada.");
+      setTimeout(() => { setPwOpen(false); setPwMsg(""); }, 1500);
+    } catch { setPwMsg("Sem conexão com o servidor."); }
+  };
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleLogout = () => {
-    localStorage.removeItem("admin_logged");
+    localStorage.removeItem(TOKEN_KEY);
     setIsLogged(false);
   };
   
   // Tabs
-  type TabType = "tv_controls" | "logs" | "remote" | "god_mode" | "channels" | "banners" | "users" | "layouts";
+  type TabType = "tv_controls" | "logs" | "remote" | "god_mode" | "channels" | "m3u" | "banners" | "users" | "layouts" | "audience" | "waitlist";
   const [activeTab, setActiveTab] = useState<TabType>("tv_controls");
 
   // System Config State (Super Admin)
@@ -159,7 +244,7 @@ export default function App() {
   const [bannerMsg, setBannerMsg] = useState("");
 
   // Ad Layouts
-  const [layouts, setLayouts] = useState<AdLayout[]>([]);
+  const [, setLayouts] = useState<AdLayout[]>([]);
 
   // Socket.io connection for Super Admin live updates
   const socketRef = useRef<Socket | null>(null);
@@ -373,18 +458,23 @@ export default function App() {
     setLoading(true);
     setError("");
 
-    setTimeout(() => {
-      const u = username.trim();
-      const p = password.trim();
-      if ((u === "admin" && (p === "100%Suporte" || p === "100%%Suporte" || p === "admin123")) || p === "7777" || p === "admin") {
-        setIsLogged(true);
-        localStorage.setItem("admin_logged", "true");
-        if (p === "7777") setGodModeUnlocked(true);
-      } else {
-        setError("Credenciais inválidas. Verifique seu usuário e senha.");
-      }
-      setLoading(false);
-    }, 400);
+    fetch(`${SERVER_URL}/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user: username.trim(), password }),
+    })
+      .then(async (r) => {
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.token) {
+          localStorage.setItem(TOKEN_KEY, d.token);
+          setPassword("");
+          setIsLogged(true);
+        } else {
+          setError(d.error || "Usuário ou senha inválidos.");
+        }
+      })
+      .catch(() => setError("Sem conexão com o servidor Beep."))
+      .finally(() => setLoading(false));
   };
 
   const handleToggleChannel = async (id: string, currentStatus: boolean) => {
@@ -414,6 +504,42 @@ export default function App() {
 
   const activeChannelsCount = React.useMemo(() => channels.filter(c => c.enabled !== false).length, [channels]);
   const inactiveChannelsCount = channels.length - activeChannelsCount;
+
+  // selecao de canais para ativar/desativar em lote
+  const [pickedIds, setPickedIds] = useState<Set<string>>(new Set());
+  const togglePick = (id: string) => setPickedIds(prev => {
+    const next = new Set(prev);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    return next;
+  });
+  const allVisiblePicked = filteredChannels.length > 0 && filteredChannels.every(c => pickedIds.has(c.id));
+  const togglePickVisible = () => setPickedIds(prev => {
+    const next = new Set(prev);
+    filteredChannels.forEach(c => { if (allVisiblePicked) next.delete(c.id); else next.add(c.id); });
+    return next;
+  });
+
+  const handleSetPicked = async (enable: boolean) => {
+    const ids = channels.filter(c => pickedIds.has(c.id)).map(c => c.id);
+    if (ids.length === 0) return; // lista vazia no servidor significa "todos"
+    setIsBulkUpdating(true);
+    try {
+      const res = await fetch(`${SERVER_URL}/admin/channels/set-all`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ enabled: enable, ids }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setPickedIds(new Set());
+      setTestStatusMsg(`${ids.length} canais ${enable ? "ativados" : "desativados"}.`);
+      await loadChannels();
+    } catch {
+      setTestStatusMsg("Não foi possível salvar. Entre de novo no painel e tente outra vez.");
+    } finally {
+      setIsBulkUpdating(false);
+      setTimeout(() => setTestStatusMsg(null), 5000);
+    }
+  };
 
   const handleSelectAllFiltered = async (enable: boolean) => {
     setIsBulkUpdating(true);
@@ -479,6 +605,43 @@ export default function App() {
     }
   };
 
+  // Teste de todos os canais do projeto: so mostra o resultado, nao desliga nada
+  const [projectTest, setProjectTest] = useState<{ running: boolean; online: number; offline: number; results: Record<string, boolean> } | null>(null);
+
+  const handleTestProjectAll = async () => {
+    setProjectTest({ running: true, online: 0, offline: 0, results: {} });
+    try {
+      const res = await fetch(`${SERVER_URL}/admin/channels/test-streams`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ autoFilter: false }),
+      });
+      if (!res.ok) throw new Error("falha");
+      const data = await res.json();
+      const results: Record<string, boolean> = data.results || {};
+      const online = Object.values(results).filter(Boolean).length;
+      setProjectTest({ running: false, online, offline: Object.keys(results).length - online, results });
+    } catch {
+      setProjectTest(null);
+      setTestStatusMsg("Não consegui testar os canais do projeto.");
+      setTimeout(() => setTestStatusMsg(null), 5000);
+    }
+  };
+
+  const handleOffProjectFailed = async () => {
+    if (!projectTest) return;
+    const ids = Object.entries(projectTest.results).filter(([, ok]) => !ok).map(([id]) => id);
+    if (!ids.length) return;
+    await fetch(`${SERVER_URL}/admin/channels/set-all`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ enabled: false, ids }),
+    });
+    setTestStatusMsg(`${ids.length} canais offline desligados.`);
+    setTimeout(() => setTestStatusMsg(null), 5000);
+    await loadChannels();
+  };
+
   const handleSendToast = async () => {
     if (!toastInput.trim()) return;
     await sendRemoteCommand('toast_message', { text: toastInput.trim() });
@@ -531,6 +694,26 @@ export default function App() {
           </div>
           <p className="login-desc">Central de Gestão, Transmissão & Smart TV GoBeep</p>
 
+          {forgot ? (
+          <form onSubmit={handleRecover} className="login-form">
+            {fgMsg && <div className="login-error">{fgMsg}</div>}
+            <p className="text-xs text-slate-400 -mt-1 mb-1">Digite um dos códigos de recuperação gerados no painel (em "Trocar senha") e escolha uma nova senha. Cada código vale uma vez.</p>
+            <div className="form-group">
+              <label>Código de recuperação</label>
+              <input type="text" value={fgCode} onChange={e => setFgCode(e.target.value)} placeholder="XXXX-XXXX-XXXX" required autoComplete="off" />
+            </div>
+            <div className="form-group">
+              <label>Nova senha</label>
+              <input type="password" value={fgNew} onChange={e => setFgNew(e.target.value)} placeholder="mínimo 10 caracteres" required autoComplete="new-password" />
+            </div>
+            <div className="form-group">
+              <label>Repita a nova senha</label>
+              <input type="password" value={fgNew2} onChange={e => setFgNew2(e.target.value)} placeholder="••••••••" required autoComplete="new-password" />
+            </div>
+            <button type="submit" className="btn-login"><Unlock className="w-4 h-4" /><span>Redefinir senha e entrar</span></button>
+            <button type="button" onClick={() => { setForgot(false); setFgMsg(""); }} className="text-xs text-slate-400 hover:text-amber-400 mt-2">Voltar ao login</button>
+          </form>
+          ) : (
           <form onSubmit={handleLogin} className="login-form">
             {error && <div className="login-error">{error}</div>}
             
@@ -564,7 +747,9 @@ export default function App() {
                 </>
               )}
             </button>
+            <button type="button" onClick={() => { setForgot(true); setError(""); }} className="text-xs text-slate-400 hover:text-amber-400 mt-2">Esqueci a senha</button>
           </form>
+          )}
 
           <div className="mt-8 pt-4 border-t border-white/[0.08] flex items-center justify-between text-xs text-slate-400">
             <a href="https://gobeep.com.br" className="hover:text-amber-400 flex items-center gap-1.5 transition-colors">
@@ -619,11 +804,60 @@ export default function App() {
             <ExternalLink className="w-3 h-3 opacity-60" />
           </a>
 
+          <button
+            onClick={() => { setPwOpen(true); setPwMsg(""); }}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-slate-300 hover:text-white border border-white/10 text-xs font-semibold transition-all cursor-pointer"
+          >
+            <Lock className="w-3.5 h-3.5 text-amber-400" /> Trocar senha
+            {rcLeft === 0 && <span className="ml-1 w-2 h-2 rounded-full bg-amber-400" title="Gere os códigos de recuperação" />}
+          </button>
+
           <button onClick={handleLogout} className="btn-logout cursor-pointer">
             <LogOut className="w-4 h-4" /> Sair
           </button>
         </div>
       </header>
+
+      {pwOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4" onClick={() => setPwOpen(false)}>
+          <form onSubmit={handleChangePassword} onClick={(e) => e.stopPropagation()} className="w-full max-w-sm bg-[#0c0c14] border border-white/10 rounded-2xl p-6 space-y-3">
+            <h3 className="text-lg font-bold text-white flex items-center gap-2"><Lock className="w-5 h-5 text-amber-400" /> Trocar senha do painel</h3>
+            <input type="password" value={pwCur} onChange={(e) => setPwCur(e.target.value)} placeholder="Senha atual" required className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white text-sm" />
+            <input type="password" value={pwNew} onChange={(e) => setPwNew(e.target.value)} placeholder="Nova senha (mín. 10 caracteres)" required className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white text-sm" />
+            <input type="password" value={pwNew2} onChange={(e) => setPwNew2(e.target.value)} placeholder="Repita a nova senha" required className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white text-sm" />
+            {pwMsg && <div className="text-xs text-amber-300">{pwMsg}</div>}
+            <div className="flex justify-end gap-2 pt-1">
+              <button type="button" onClick={() => setPwOpen(false)} className="px-4 py-2 rounded-lg border border-white/10 text-slate-300 text-sm">Cancelar</button>
+              <button type="submit" className="px-4 py-2 rounded-lg bg-amber-500 text-black text-sm font-bold">Salvar</button>
+            </div>
+            <p className="text-[11px] text-slate-500">Ao trocar, os outros acessos abertos com a senha antiga são encerrados.</p>
+
+            <div className="pt-4 mt-2 border-t border-white/10 space-y-2">
+              <h4 className="text-sm font-bold text-white">Códigos de recuperação</h4>
+              <p className="text-[11px] text-slate-400">Servem para entrar se você esquecer a senha (link "Esqueci a senha" no login). {rcLeft !== null && <b className={rcLeft ? "text-emerald-400" : "text-amber-400"}>{rcLeft ? `${rcLeft} código(s) disponível(is).` : "Nenhum código gerado ainda."}</b>}</p>
+              {rcCodes.length > 0 ? (
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-1 font-mono text-sm text-amber-200 bg-black/40 border border-amber-500/30 rounded-lg p-3">
+                    {rcCodes.map((c) => <span key={c}>{c}</span>)}
+                  </div>
+                  <p className="text-[11px] text-amber-300">Guarde agora: eles não aparecem de novo. Gerar outros invalida estes.</p>
+                  <div className="flex gap-2">
+                    <button type="button" onClick={() => navigator.clipboard?.writeText(rcCodes.join("\n"))} className="px-3 py-1.5 rounded-lg border border-white/10 text-slate-300 text-xs">Copiar</button>
+                    <button type="button" onClick={downloadCodes} className="px-3 py-1.5 rounded-lg border border-white/10 text-slate-300 text-xs">Baixar .txt</button>
+                    <button type="button" onClick={() => setRcCodes([])} className="px-3 py-1.5 rounded-lg border border-white/10 text-slate-300 text-xs ml-auto">Já guardei</button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <input type="password" value={rcCur} onChange={(e) => setRcCur(e.target.value)} placeholder="Senha atual" className="flex-1 bg-black/40 border border-white/10 rounded-lg px-3 py-2 text-white text-sm" />
+                  <button type="button" onClick={handleRecoveryCodes} className="px-3 py-2 rounded-lg bg-white/10 text-white text-xs font-bold">Gerar códigos</button>
+                </div>
+              )}
+              {rcMsg && <div className="text-xs text-amber-300">{rcMsg}</div>}
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Main Container */}
       <div className="admin-container">
@@ -632,6 +866,14 @@ export default function App() {
           <div className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 px-3 py-1">
             Operação & TV
           </div>
+
+          <button 
+            className={`nav-item ${activeTab === 'audience' ? 'active' : ''}`}
+            onClick={() => setActiveTab('audience')}
+          >
+            <Activity className="w-5 h-5 text-amber-400" />
+            <span>Audiência</span>
+          </button>
 
           <button 
             className={`nav-item ${activeTab === 'tv_controls' ? 'active' : ''}`}
@@ -698,12 +940,28 @@ export default function App() {
             <span>Canais IPTV</span>
           </button>
 
+          <button
+            className={`nav-item ${activeTab === 'm3u' ? 'active' : ''}`}
+            onClick={() => setActiveTab('m3u')}
+          >
+            <ListPlus className="w-5 h-5 text-emerald-400" />
+            <span>Listas M3U</span>
+          </button>
+
           <button 
             className={`nav-item ${activeTab === 'layouts' ? 'active' : ''}`}
             onClick={() => setActiveTab('layouts')}
           >
             <Layers className="w-5 h-5 text-amber-400" />
             <span>Formatos Anúncio</span>
+          </button>
+
+          <button
+            className={`nav-item ${activeTab === 'waitlist' ? 'active' : ''}`}
+            onClick={() => setActiveTab('waitlist')}
+          >
+            <ListPlus className="w-5 h-5 text-emerald-400" />
+            <span>Lista de Espera</span>
           </button>
 
           <button 
@@ -717,6 +975,12 @@ export default function App() {
 
         {/* Content Area */}
         <main className="admin-content">
+          {activeTab === "audience" && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <AudiencePanel serverUrl={SERVER_URL} />
+            </motion.div>
+          )}
+
           {/* TAB 1: TV CONTROLS & VISIBILIDADE */}
           {activeTab === "tv_controls" && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
@@ -1202,6 +1466,34 @@ export default function App() {
                 </div>
               )}
 
+              {/* Canais do projeto, em acordeao (aberto por padrao) */}
+              <details open className="group space-y-4">
+                <summary className="cursor-pointer select-none list-none flex items-center justify-between gap-3 bg-[#0c0c14] px-5 py-4 rounded-2xl border border-white/10 hover:bg-white/5">
+                  <span className="font-bold text-white">Canais do projeto <span className="text-xs text-gray-400 font-normal">({channels.length} canais)</span></span>
+                  <span className="text-gray-400 text-xs transition-transform group-open:rotate-180">▼</span>
+                </summary>
+
+              {/* Teste de todos os canais do projeto (nao desliga nada sozinho) */}
+              <div className="bg-[#0c0c14] p-4 rounded-2xl border border-blue-500/30 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div className="text-xs text-gray-300">
+                  {projectTest === null && "Teste os canais do projeto para ver quais respondem. Nada é desligado sozinho."}
+                  {projectTest?.running && "Testando os canais do projeto... pode levar um pouco."}
+                  {projectTest && !projectTest.running && (
+                    <span>Resultado: <strong className="text-emerald-400">{projectTest.online} online</strong>, <strong className="text-rose-400">{projectTest.offline} offline</strong>.</span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button disabled={!!projectTest?.running} onClick={handleTestProjectAll}
+                    className="px-3 py-2 bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 rounded-xl text-blue-300 text-xs font-bold disabled:opacity-40">
+                    Testar todos os canais do projeto
+                  </button>
+                  <button disabled={!projectTest || projectTest.running || projectTest.offline === 0} onClick={handleOffProjectFailed}
+                    className="px-3 py-2 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 rounded-xl text-amber-300 text-xs font-bold disabled:opacity-40">
+                    Desligar os offline ({projectTest?.offline ?? 0})
+                  </button>
+                </div>
+              </div>
+
               {/* Barra de Ações Rápidas e Busca */}
               <div className="bg-[#0c0c14] p-4 rounded-2xl border border-white/10 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
                 {/* Campo de Busca */}
@@ -1229,7 +1521,7 @@ export default function App() {
                     className="flex items-center gap-1.5 px-3 py-2 bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 rounded-xl text-blue-300 text-xs font-bold transition-all disabled:opacity-50"
                   >
                     <CheckSquare className="w-3.5 h-3.5" />
-                    Selecionar Todos ({filteredChannels.length})
+                    Ativar Todos ({filteredChannels.length})
                   </button>
 
                   <button
@@ -1238,7 +1530,7 @@ export default function App() {
                     className="flex items-center gap-1.5 px-3 py-2 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 rounded-xl text-rose-300 text-xs font-bold transition-all disabled:opacity-50"
                   >
                     <Square className="w-3.5 h-3.5" />
-                    Desmarcar Todos
+                    Desativar Todos
                   </button>
 
                   <button
@@ -1287,6 +1579,28 @@ export default function App() {
                 {channelSearch && <span>Filtro de busca: "<em>{channelSearch}</em>"</span>}
               </div>
 
+              {/* Selecao em lote */}
+              <div className="sticky top-0 z-20 bg-[#0c0c14] p-3 rounded-2xl border border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <label className="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
+                  <input type="checkbox" checked={allVisiblePicked} onChange={togglePickVisible} disabled={filteredChannels.length === 0} className="w-4 h-4 accent-blue-600 cursor-pointer" />
+                  Selecionar os {filteredChannels.length} exibidos
+                  <span className="text-gray-500">· {pickedIds.size} selecionados</span>
+                </label>
+                <div className="flex flex-wrap items-center gap-2">
+                  {pickedIds.size > 0 && (
+                    <button onClick={() => setPickedIds(new Set())} className="px-3 py-2 rounded-xl text-xs text-gray-400 hover:text-white">
+                      Limpar seleção
+                    </button>
+                  )}
+                  <button disabled={isBulkUpdating || pickedIds.size === 0} onClick={() => handleSetPicked(true)} className="px-3 py-2 bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/40 rounded-xl text-blue-300 text-xs font-bold disabled:opacity-40">
+                    Ativar selecionados
+                  </button>
+                  <button disabled={isBulkUpdating || pickedIds.size === 0} onClick={() => handleSetPicked(false)} className="px-3 py-2 bg-rose-600 hover:bg-rose-500 rounded-xl text-white text-xs font-bold disabled:opacity-40">
+                    Desativar selecionados ({pickedIds.size})
+                  </button>
+                </div>
+              </div>
+
               {/* Grid de Canais */}
               {filteredChannels.length === 0 ? (
                 <div className="bg-[#0c0c14] p-12 rounded-2xl border border-white/10 text-center">
@@ -1309,9 +1623,12 @@ export default function App() {
                         }`}
                       >
                         <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <input type="checkbox" checked={pickedIds.has(channel.id)} onChange={() => togglePick(channel.id)} aria-label={`Selecionar ${channel.name}`} className="w-4 h-4 accent-blue-600 cursor-pointer flex-shrink-0" />
                           <img 
                             src={channel.logo || "https://placehold.co/40"} 
                             alt={channel.name} 
+                            loading="lazy"
+                            decoding="async"
                             onError={(e) => { e.currentTarget.src = "https://placehold.co/40"; }}
                             className="w-10 h-10 rounded-lg object-contain bg-black/60 p-1 border border-white/5 flex-shrink-0" 
                           />
@@ -1344,10 +1661,15 @@ export default function App() {
                   })}
                 </div>
               )}
+              </details>
+
+              <M3uChannelsBlock serverUrl={SERVER_URL} />
             </motion.div>
           )}
 
           {/* TAB: BANNERS GESTÃO */}
+          {activeTab === "m3u" && <M3uPanel serverUrl={SERVER_URL} />}
+
           {activeTab === "banners" && (
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
               {/* Header Banner */}
@@ -1666,14 +1988,19 @@ export default function App() {
                   <Layers className="w-6 h-6" /> Formatos de Anúncio Dinâmicos (L-Bar & Overlays)
                 </h2>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {layouts.map(l => (
-                  <div key={l.id} className="bg-[#0c0c14] p-4 rounded-xl border border-white/10">
-                    <h4 className="font-bold text-white text-sm">{l.name}</h4>
-                    <p className="text-xs text-gray-400 font-mono mt-1">ID: {l.id}</p>
-                  </div>
-                ))}
+              <AdsPanel serverUrl={SERVER_URL} />
+            </motion.div>
+          )}
+
+          {/* TAB: LISTA DE ESPERA DO LANÇAMENTO */}
+          {activeTab === "waitlist" && (
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
+              <div className="bg-[#0c0c14] p-6 rounded-2xl border border-emerald-500/30">
+                <h2 className="text-xl font-black text-emerald-400 flex items-center gap-2">
+                  <ListPlus className="w-6 h-6" /> Lista de Espera do Lançamento
+                </h2>
               </div>
+              <WaitlistPanel serverUrl={SERVER_URL} />
             </motion.div>
           )}
 
