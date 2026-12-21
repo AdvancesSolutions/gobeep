@@ -1,11 +1,14 @@
 {
   "expo": {
-    "name": "AppMobile",
+    "name": "Beep",
     "slug": "AppMobile",
-    "version": "1.0.3",
+    "version": "1.0.20",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "appmobile",
+    "scheme": [
+      "beepapp",
+      "com.googleusercontent.apps.791725380159-r8mmj7drfuh3t1jvvke9sfn4ou6rul8i"
+    ],
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -14,12 +17,24 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.beepapp.BeepApp",
+      "infoPlist": {
+        "NSCameraUsageDescription": "O Beep usa a câmera para ler o QR Code da TV e reconhecer a programação.",
+        "NSMicrophoneUsageDescription": "O Beep usa o microfone para reconhecer a rádio ou o programa que está tocando.",
+        "NSPhotoLibraryUsageDescription": "O Beep acessa suas fotos para você escolher o que publicar.",
+        "NSLocalNetworkUsageDescription": "O Beep procura a sua TV e o servidor na rede local.",
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        },
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "jsEngine": "hermes",
     "android": {
       "package": "com.beepapp.BeepApp",
       "jsEngine": "hermes",
+      "usesCleartextTraffic": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
@@ -50,7 +65,9 @@
           "icon": "./assets/images/icon.png",
           "color": "#ffcc00"
         }
-      ]
+      ],
+      "expo-video",
+      "@react-native-google-signin/google-signin"
     ],
     "experiments": {
       "typedRoutes": true
@@ -62,7 +79,7 @@
       }
     },
     "owner": "advances",
-    "runtimeVersion": "1.0.3",
+    "runtimeVersion": "1.0.4",
     "updates": {
       "enabled": true,
       "url": "https://u.expo.dev/8127ea06-d216-4c26-a878-69b208568da2"
