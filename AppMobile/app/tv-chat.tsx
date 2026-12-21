@@ -239,7 +239,7 @@ function TVChatContent() {
             </View>
             
             <TouchableOpacity 
-              onPress={handleSend}
+              onPress={handleSend} accessibilityLabel="Enviar mensagem"
               style={{
                 width: 48,
                 height: 48,

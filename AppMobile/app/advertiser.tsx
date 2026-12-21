@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader';
 import React, { useState, useMemo } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Dimensions, TextInput, Alert, Modal, KeyboardAvoidingView, Platform, Image } from 'react-native';
 import { BarChart3, Megaphone, Users, Building2, UserCheck, ArrowLeft, Plus, Pause, Play, Check, PencilLine, TrendingUp, TrendingDown, QrCode } from 'lucide-react-native';
@@ -11,10 +12,9 @@ const { width } = Dimensions.get('window');
 // ── Dados do Banco de Dados Simulado ─────────────────────────────────────────
 import { advertisers, getAdvertiserCampaigns, formatNumber, initialLeads, Lead } from '../constants/advertisers';
 import { io } from 'socket.io-client';
-import Constants from 'expo-constants';
+import { getServerUrl, getApiUrl } from '../src/config/server';
 
-const hostIp = Constants.expoConfig?.hostUri?.split(':')[0] || '10.0.2.2';
-const socket = io(`http://${hostIp}:3002`);
+const socket = io(getServerUrl());
 
 const currentAdvertiserId = "adv1"; // Coca-Cola Brasil
 const advertiserData = advertisers.find(a => a.id === currentAdvertiserId) || advertisers[0];
@@ -238,6 +238,7 @@ export default function AdvertiserDashboardScreen() {
         reach: 0,
         startDate: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }),
         endDate: 'Contínuo',
+        ctr: 0,
         layout: `${newCampType}_${newCampSize}` as any,
         adUrl: newCampUrl,
         targetUrl: newCampTargetUrl
@@ -347,7 +348,7 @@ export default function AdvertiserDashboardScreen() {
   }, []);
 
   React.useEffect(() => {
-    fetch(`http://${hostIp}:3002/admin/layouts`)
+    fetch(getApiUrl('/admin/layouts'))
       .then(r => r.ok ? r.json() : [])
       .then((data: { id: string; name: string }[]) => {
         setAdLayouts(data);
@@ -397,13 +398,11 @@ export default function AdvertiserDashboardScreen() {
 
   return (
     <View className="flex-1 bg-background">
+      <PageHeader title="Painel do Anunciante" />
       {/* Top Bar */}
-      <View style={{ paddingTop: insets.top }} className="bg-card-dark px-5 pb-4">
+      <View className="bg-card-dark px-5 pb-4">
         <View className="flex-row items-center justify-between mt-4">
           <View className="flex-row items-center gap-3">
-            <TouchableOpacity onPress={() => router.back()} className="w-8 h-8 rounded-lg bg-white/10 items-center justify-center">
-              <ArrowLeft size={16} color="rgba(255,255,255,0.7)" />
-            </TouchableOpacity>
             <View>
               <Text className="text-[10px] text-card-dark-foreground/40 uppercase tracking-wider font-bold">Anunciante</Text>
               <Text className="text-base font-black text-card-dark-foreground">{advertiserData.name}</Text>

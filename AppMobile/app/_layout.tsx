@@ -14,7 +14,7 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import React, { useState } from 'react';
 import Animated, { FadeOut, useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import { View, Image, StyleSheet } from 'react-native';
+import { View, Text, Image, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { beepLogoBase64 } from '../constants/logos';
 
@@ -61,6 +61,10 @@ import { LogBox } from 'react-native';
 
 LogBox.ignoreLogs(['expo-notifications', 'Possible Unhandled Promise Rejection']);
 
+// Controle do OTA (EAS Update). false = o APK embutido é a fonte única de código.
+// Troque para true e publique um novo update (deploy_mobile.ps1) para reativar.
+const OTA_ENABLED = false;
+
 // Inicia as configurações globais de Push Notification fora do componente principal
 registerForPushNotificationsAsync().catch(err => {
   console.log('\n\n================ PUSH NOTIFICATION ERROR ================');
@@ -104,9 +108,14 @@ function RootLayoutNav() {
   }, [setColorScheme]);
 
   // Checagem de atualizações OTA (EAS Update)
+  // OTA_ENABLED=false mantém o código embutido no APK como fonte única. Enquanto
+  // houver um bundle antigo publicado no canal 'preview' para o mesmo runtime,
+  // o expo-updates o baixaria no launch e sobrescreveria as correções locais.
+  // Reative (true) somente depois de publicar um novo update com o código atual.
   useEffect(() => {
     async function checkOTA() {
       if (__DEV__) return; // Ignora em desenvolvimento
+      if (!OTA_ENABLED) return; // OTA desativado: usa o código embutido no APK
       try {
         const check = await Updates.checkForUpdateAsync();
         if (check.isAvailable) {
@@ -137,10 +146,12 @@ function RootLayoutNav() {
               <StatusBar style="light" translucent />
             <Stack>
               <Stack.Screen name="index" options={{ headerShown: false }} />
+              <Stack.Screen name="conta" options={{ headerShown: false }} />
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="chat/[stationId]" options={{ headerShown: false }} />
               <Stack.Screen name="tv-chat" options={{ headerShown: false }} />
               <Stack.Screen name="tv-remote" options={{ headerShown: false }} />
+              <Stack.Screen name="tv-player" options={{ headerShown: false }} />
               <Stack.Screen name="recognition" options={{ headerShown: false }} />
               <Stack.Screen name="presenter" options={{ headerShown: false }} />
               <Stack.Screen name="advertiser" options={{ headerShown: false }} />
@@ -150,6 +161,7 @@ function RootLayoutNav() {
               <Stack.Screen name="stationprofile" options={{ headerShown: false }} />
               <Stack.Screen name="snap-scanner" options={{ headerShown: false }} />
               <Stack.Screen name="detail" options={{ headerShown: false }} />
+              <Stack.Screen name="cartola" options={{ headerShown: false }} />
               <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
               <Stack.Screen name="+not-found" />
             </Stack>

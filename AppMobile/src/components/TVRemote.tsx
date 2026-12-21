@@ -31,6 +31,8 @@ export const TVRemote = () => {
     favorites,
     toggleFavorite,
     sendControl,
+    sendPip,
+    sendCameraPtz,
     votePoll,
     castVote,
     sendKey,
@@ -59,6 +61,11 @@ export const TVRemote = () => {
   const trackpadTouchRef = React.useRef<{ x: number; y: number } | null>(null);
   const trackpadTsRef = React.useRef<number>(0);
   const [searchQuery, setSearchQuery] = useState('');
+  const [camOn, setCamOn] = useState(false);
+  const [camPos, setCamPos] = useState('br');
+  const [camSize, setCamSize] = useState('m');
+  const [camBlack, setCamBlack] = useState(false);
+  const [camLens, setCamLens] = useState(0);
 
   // Glare Animation Effect
   const glareX = useSharedValue(-width);
@@ -505,6 +512,78 @@ export const TVRemote = () => {
                 </TouchableOpacity>
               </View>
             </View>
+
+            {/* Câmera Wi-Fi na TV (PiP): ligar e posicionar */}
+            <View className="bg-card border border-border/50 rounded-2xl p-4 mb-4">
+              <Text className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">Câmera na TV</Text>
+              <TouchableOpacity
+                onPress={() => { const next = !camOn; setCamOn(next); sendPip({ on: next, pos: camPos, size: camSize, black: camBlack }); }}
+                className={`${camOn ? 'bg-red-500' : 'bg-primary'} p-3 rounded-xl items-center flex-row justify-center gap-2 mb-3`}
+              >
+                <Camera size={18} color={camOn ? '#ffffff' : '#000000'} />
+                <Text className={`${camOn ? 'text-white' : 'text-black'} font-black text-xs uppercase`}>{camOn ? 'Desligar câmera' : 'Ligar câmera na TV'}</Text>
+              </TouchableOpacity>
+              <Text className="text-[11px] text-muted-foreground mb-2 text-center">Lente da câmera</Text>
+              <View className="flex-row gap-2 mb-3">
+                {[0, 1, 2].map((n) => (
+                  <TouchableOpacity
+                    key={n}
+                    onPress={() => { setCamLens(n); sendPip({ lens: n }); }}
+                    className={`${camLens === n ? 'bg-primary' : 'bg-muted'} flex-1 p-2.5 rounded-xl items-center`}
+                  >
+                    <Text className={`${camLens === n ? 'text-black' : 'text-foreground'} font-bold text-xs`}>Lente {n + 1}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <Text className="text-[11px] text-muted-foreground mb-2 text-center">Mover câmera (PTZ)</Text>
+              <View style={{ width: 196, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+                {[
+                  ['zoomin', '+', 'Zoom'], ['up', '▲', ''], ['zoomout', '−', 'Zoom'],
+                  ['left', '◀', ''], ['', '', ''], ['right', '▶', ''],
+                  ['', '', ''], ['down', '▼', ''], ['', '', ''],
+                ].map(([dir, label], i) => (
+                  dir ? (
+                    <TouchableOpacity
+                      key={i}
+                      onPress={() => sendCameraPtz(dir as string)}
+                      style={{ width: 60, height: 44, borderRadius: 10, backgroundColor: '#ffcc00', alignItems: 'center', justifyContent: 'center' }}
+                    >
+                      <Text style={{ fontSize: 18, fontWeight: '900', color: '#000' }}>{label}</Text>
+                    </TouchableOpacity>
+                  ) : <View key={i} style={{ width: 60, height: 44 }} />
+                ))}
+              </View>
+              <Text className="text-[11px] text-muted-foreground mb-2 text-center">Posição na tela da TV</Text>
+              <View style={{ width: 168, alignSelf: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
+                {['tl', 'tc', 'tr', 'ml', 'mc', 'mr', 'bl', 'bc', 'br'].map((p) => (
+                  <TouchableOpacity
+                    key={p}
+                    onPress={() => { setCamPos(p); sendPip({ pos: p }); }}
+                    style={{ width: 52, height: 36, borderRadius: 8, backgroundColor: camPos === p ? '#ffcc00' : '#e5e5e5', alignItems: 'center', justifyContent: 'center' }}
+                  >
+                    <Camera size={14} color={camPos === p ? '#000' : '#999'} />
+                  </TouchableOpacity>
+                ))}
+              </View>
+              <View className="flex-row gap-2">
+                {[['s', 'Pequena'], ['m', 'Média'], ['l', 'Grande'], ['f', 'Tela cheia']].map(([k, label]) => (
+                  <TouchableOpacity
+                    key={k}
+                    onPress={() => { setCamSize(k); sendPip({ size: k }); }}
+                    className={`${camSize === k ? 'bg-primary' : 'bg-muted'} flex-1 p-2.5 rounded-xl items-center`}
+                  >
+                    <Text className={`${camSize === k ? 'text-black' : 'text-foreground'} font-bold text-xs`}>{label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            <TouchableOpacity
+              onPress={() => { const n = !camBlack; setCamBlack(n); sendPip({ black: n }); }}
+              className={`${camBlack ? 'bg-primary' : 'bg-muted'} mt-2 p-3 rounded-xl items-center`}
+            >
+              <Text className={`${camBlack ? 'text-black' : 'text-foreground'} font-bold text-sm`}>{camBlack ? 'Tela da TV 100% preta: ligada' : 'Deixar tela da TV 100% preta'}</Text>
+            </TouchableOpacity>
 
             {/* Impulso de Energia FX Coletiva para Ativação na TV */}
             <FxEnergyBooster />

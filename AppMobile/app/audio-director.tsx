@@ -123,7 +123,7 @@ export default function AudioDirectorScreen() {
                     </View>
                   </View>
                 </View>
-                <TouchableOpacity>
+                <TouchableOpacity accessibilityLabel="Mais opções">
                   <MoreHorizontal size={20} color="#999" />
                 </TouchableOpacity>
               </View>

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, TextInput, TouchableOpacity, ScrollView, KeyboardAvoidingView, Platform, Dimensions, StyleSheet } from 'react-native';
 import { useLocalSearchParams, router, Stack } from 'expo-router';
 import { io } from 'socket.io-client';
-import Constants from 'expo-constants';
+import { getServerUrl } from '../../src/config/server';
 import { ChevronLeft, Send, Zap, User, AlertCircle, MessageSquare, Tv, BellRing, Sparkles } from 'lucide-react-native';
 import { getStation } from '../../data/stations';
 import * as Haptics from 'expo-haptics';
@@ -13,8 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { usePoints } from '../../contexts/PointsContext';
 import { PageHeader } from '../../components/PageHeader';
 
-const hostIp = Constants.expoConfig?.hostUri?.split(':')[0] || '10.0.2.2';
-const socket = io(`http://${hostIp}:3002`);
+const socket = io(getServerUrl());
 
 export default function ChatScreen() {
   const { width } = Dimensions.get('window');
@@ -57,20 +56,24 @@ export default function ChatScreen() {
       { id: 'sys1', type: 'system', text: `Você entrou no chat da ${station?.name || 'Emissora'}.` }
     ]);
 
-    // Ouvir mensagens
-    socket.on('chat_message', (msg) => {
+    // Ouvir mensagens (apenas as da estação; chat de TV é outro contexto)
+    const onStationMessage = (msg: any) => {
+      if (!msg || !msg.stationId) return;
       setMessages((prev) => [...prev, msg]);
       setTimeout(() => scrollViewRef.current?.scrollToEnd({ animated: true }), 100);
       
       // Haptic se for menção
-      if (msg.text.includes(`@${user?.name}`)) {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      if (msg.text && msg.text.includes(`@${user?.name}`)) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
       }
-    });
+    };
+    socket.on('chat_message', onStationMessage);
 
     return () => {
       socket.emit('leave_station_chat', stationId);
-      socket.off('chat_message');
+      // Remove SOMENTE o listener desta tela — um off() geral mataria o
+      // listener do SocketContext (chat da TV pareada).
+      socket.off('chat_message', onStationMessage);
     };
   }, [stationId]);
 
@@ -238,14 +241,14 @@ export default function ChatScreen() {
               onSubmitEditing={handleSend}
             />
             {inputText.includes('@') && (
-              <TouchableOpacity onPress={handleBuzz} className="ml-2 w-8 h-8 rounded-full bg-yellow-500/20 items-center justify-center">
+              <TouchableOpacity onPress={handleBuzz} accessibilityLabel="Enviar buzz" className="ml-2 w-8 h-8 rounded-full bg-yellow-500/20 items-center justify-center">
                 <Zap color="#ffcc00" size={16} />
               </TouchableOpacity>
             )}
           </View>
           
           <TouchableOpacity 
-            onPress={handleSend}
+            onPress={handleSend} accessibilityLabel="Enviar mensagem"
             className={`w-12 h-12 rounded-full items-center justify-center ${inputText.trim() ? 'bg-primary' : 'bg-muted'}`}
             disabled={!inputText.trim()}
           >

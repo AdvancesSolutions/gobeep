@@ -22,10 +22,9 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import * as tf from '@tensorflow/tfjs';
 import { bundleResourceIO } from '@tensorflow/tfjs-react-native';
 import { io } from 'socket.io-client';
-import Constants from 'expo-constants';
+import { getServerUrl } from '../../src/config/server';
 
-const hostIp = Constants.expoConfig?.hostUri?.split(':')[0] || '10.0.2.2';
-const socket = io(`http://${hostIp}:3002`);
+const socket = io(getServerUrl());
 
 const modelJson = require('../../assets/models/model.json');
 const modelWeights = require('../../assets/models/weights.bin');

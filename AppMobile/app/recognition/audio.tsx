@@ -20,20 +20,15 @@ import { PageHeader } from '../../components/PageHeader';
 import { Audio } from 'expo-av';
 import { Platform } from 'react-native';
 import { io } from 'socket.io-client';
-import Constants from 'expo-constants';
+import { getServerUrl } from '../../src/config/server';
 
-// Get the actual local IP address from Expo's dev server to ensure physical devices can connect
-const debuggerHost = Constants.expoConfig?.hostUri;
-const hostIp = debuggerHost?.split(':')[0] || '10.0.2.2';
-const socketUrl = 'http://' + hostIp + ':3002';
-
-const socket = io(socketUrl);
+// URL do servidor centralizada em src/config/server.ts
+const socket = io(getServerUrl());
 
 // ==========================================
 // AUDD.IO - Reconhecimento de Áudio
 // Token Oficial do Usuário
 // ==========================================
-const AUDD_API_TOKEN = 'd1919fa06ee9fb09354719681b58e4bc'; 
 // ==========================================
 
 const { width } = Dimensions.get('window');
@@ -154,16 +149,12 @@ export default function AudioRecognitionScreen() {
         // ENVIO PARA O AUDD.IO
         // =========================================
         
-        const formData = new FormData();
-        formData.append('file', { uri, type: 'audio/m4a', name: 'sample.m4a' } as any);
-        formData.append('api_token', AUDD_API_TOKEN);
-
-        const res = await fetch(`https://api.audd.io/`, {
+        // A chave do AudD fica só no servidor (AUDD_API_TOKEN); o app não a conhece.
+        const audioBlob = await (await fetch(uri)).blob();
+        const res = await fetch(`${getServerUrl()}/api/recognize-audio`, {
           method: 'POST',
-          body: formData,
-          headers: {
-             'Accept': 'application/json',
-          }
+          body: audioBlob,
+          headers: { 'Content-Type': 'audio/m4a', 'Accept': 'application/json' },
         });
         
         const result = await res.json();
@@ -185,21 +176,10 @@ export default function AudioRecognitionScreen() {
            // Gamification hook
            evaluateAction('audio_recognized', { title, isMultiplierActive });
            
-           // EMIT TO REAL-TIME SERVER
-           // Mock de dados ricos para visualização do SaaS
-           const mockUserData = {
-             name: 'Alessandro',
-             age: 32,
-             gender: 'Masculino',
-             avatar: 'https://i.pravatar.cc/150?u=alessandro',
-             interests: ['Música', 'Tecnologia', 'Notícias']
-           };
-
-           socket.emit('audio_recognized', { 
-             city: 'Brasília, DF', 
-             coords: [-15.7938, -47.8827],
+           // EMIT TO REAL-TIME SERVER: só dados reais do reconhecimento (sem usuário fictício)
+           socket.emit('audio_recognized', {
              title,
-             user: mockUserData
+             recognizedAt: new Date().toISOString(),
            });
 
            Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -401,7 +381,7 @@ export default function AudioRecognitionScreen() {
               <Text className="text-white font-bold text-base">{newUnlockedAchievement.title}</Text>
               <Text className="text-white/60 text-xs mt-0.5" numberOfLines={2}>{newUnlockedAchievement.description}</Text>
             </View>
-            <TouchableOpacity onPress={clearNewAchievement} className="p-2">
+            <TouchableOpacity onPress={clearNewAchievement} accessibilityLabel="Fechar" className="p-2">
               <MaterialCommunityIcons name="close" size={20} color="#666" />
             </TouchableOpacity>
           </Animated.View>

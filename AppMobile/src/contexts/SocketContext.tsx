@@ -4,12 +4,11 @@ import { Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { usePoints } from '../../contexts/PointsContext';
 
-import Constants from 'expo-constants';
+import { getServerUrl } from '../config/server';
 
-const getTVServerUrl = () => {
-  const hostIp = Constants.expoConfig?.hostUri?.split(':')[0] || '192.168.15.38';
-  return `http://${hostIp}:3002`;
-};
+// URL do servidor centralizada em src/config/server.ts — mesma fonte usada
+// por todo o AppMobile e alinhada com o AppWeb TV (porta 3002).
+const getTVServerUrl = () => getServerUrl();
 
 const TV_SERVER = getTVServerUrl();
 const PAIR_STORAGE_KEY = '@beepapp_tv_pair';
@@ -94,6 +93,10 @@ interface SocketCtx {
   activeTvFx: { fx: string; name: string; duration: number; startedAt?: number } | null;
   /** Envia impulso de Energia FX para disparar filtros visuais na TV. */
   sendFxEnergy: (amount?: number) => void;
+  /** Liga/desliga e posiciona a câmera IP (PiP) na TV. pos: tl|tc|tr|ml|mc|mr|bl|bc|br; size: s|m|l. */
+  sendPip: (p: { on?: boolean; pos?: string; size?: string; lens?: number; black?: boolean }) => void;
+  /** Move o PTZ da câmera (up|down|left|right|zoomin|zoomout). */
+  sendCameraPtz: (dir: string, ms?: number) => void;
 }
 
 const DEFAULT: SocketCtx = {
@@ -136,6 +139,8 @@ const DEFAULT: SocketCtx = {
   fxEnergy: { current: 0, goal: 1000, percent: 0, activeFx: null },
   activeTvFx: null,
   sendFxEnergy: () => {},
+  sendPip: () => {},
+  sendCameraPtz: () => {},
   sendMouse: () => {},
   sendMouseClick: () => {},
 };
@@ -179,6 +184,8 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const heartbeatRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const tvOnlineRef = useRef(false);
   const pairStatusRef = useRef<PairStatus>('idle');
+  /** PINs de todas as TVs pareadas (restauração completa após reconexão). */
+  const pairedPinsRef = useRef<string[]>([]);
 
   const markTvOnline = (online: boolean) => {
     tvOnlineRef.current = online;
@@ -190,18 +197,29 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   // Registra uma TV pareada (1 celular controla várias).
   const registerPairedTV = (pin: string, name?: string) => {
-    if (!pin) return;
+    if (!pin || !PIN_RE.test(pin)) return;
+    if (!pairedPinsRef.current.includes(pin)) {
+      pairedPinsRef.current = [...pairedPinsRef.current, pin];
+    }
     setPairedTVs((prev) => {
       if (prev.some((t) => t.pin === pin)) return prev;
       return [...prev, { pin, name: name || `TV ${pin}` }];
     });
     setActivePin((cur) => cur ?? pin); // primeira TV vira ativa
   };
-  const selectTV = (pin: string) => setActivePin(pin);
+  const selectTV = (pin: string) => {
+    setActivePin(pin);
+    // O heartbeat passa a acompanhar a TV selecionada.
+    if (PIN_RE.test(pin)) pendingPinRef.current = pin;
+  };
 
   const sendPing = () => {
     const s = sockRef.current;
-    if (!s || !s.connected || pairStatus !== 'paired') return;
+    if (!s || !s.connected) return;
+    // Usa o ref (não o valor do closure): sem isso o setInterval capturava
+    // 'idle' do primeiro render e o heartbeat nunca era enviado, deixando o
+    // indicador de TV online preso até um evento externo chegar.
+    if (pairStatusRef.current !== 'paired' && !pendingPinRef.current) return;
     // Se já estava offline, mantém; se estava online, aguarda pong.
     if (pongTimerRef.current) clearTimeout(pongTimerRef.current);
     pongTimerRef.current = setTimeout(() => {
@@ -221,13 +239,18 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       try {
         const saved = await AsyncStorage.getItem(PAIR_STORAGE_KEY);
         if (saved) {
-          const { pin, room } = JSON.parse(saved);
-          pendingPinRef.current = pin;
-          // Re-emite o pareamento sem alterar a UI para "pairing" se já tivermos room.
-          if (room) setPairedRoom(String(room));
-          setPairStatus(room ? 'paired' : 'pairing');
-          s.emit('mobile_pair', { pin });
-          if (room) { markTvOnline(true); sendPing(); }
+          const parsed = JSON.parse(saved);
+          // Compatível com o formato antigo {pin, room} e o novo {pins: []}.
+          const pins: string[] = Array.isArray(parsed.pins) && parsed.pins.length
+            ? parsed.pins.filter((p: any) => typeof p === 'string' && PIN_RE.test(p))
+            : (PIN_RE.test(parsed?.pin || '') ? [parsed.pin] : []);
+          pins.forEach((p) => registerPairedTV(p));
+          pendingPinRef.current = parsed.pin || pins[0] || null;
+          if (parsed.room) setPairedRoom(String(parsed.room));
+          setPairStatus(pins.length > 0 || parsed.room ? 'paired' : 'pairing');
+          // Re-pareia todas as TVs conhecidas (restaura salas no servidor).
+          pins.forEach((p) => s.emit('mobile_pair', { pin: p }));
+          if (parsed.room) { markTvOnline(true); sendPing(); }
         }
       } catch (e) { /* ignora storage */ }
     });
@@ -240,13 +263,18 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       const room = payload?.room ?? payload?.pin ?? pendingPinRef.current;
       if (room) setPairedRoom(String(room));
       registerPairedTV(String(room ?? pendingPinRef.current ?? ''));
+      // A TV recém-vinculada vira a ativa (evita mandar comandos para um PIN antigo).
+      if (room && PIN_RE.test(String(room))) setActivePin(String(room));
       const ack = ackRef.current;
       ackRef.current = null;
       if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
       ack?.(true);
-      // Persiste o pareamento para reconexões futuras.
-      AsyncStorage.setItem(PAIR_STORAGE_KEY, JSON.stringify({ pin: pendingPinRef.current, room: room ?? pendingPinRef.current }))
-        .catch(() => {});
+      // Persiste o pareamento para reconexões futuras (todas as TVs).
+      AsyncStorage.setItem(PAIR_STORAGE_KEY, JSON.stringify({
+        pin: pendingPinRef.current,
+        room: room ?? pendingPinRef.current,
+        pins: pairedPinsRef.current,
+      })).catch(() => {});
       // TV acabou de parear: já está online e dispara 1º ping.
       markTvOnline(true);
       sendPing();
@@ -310,7 +338,10 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
 
     // Chat ao vivo: mensagens da TV ou do próprio celular (echo do servidor).
+    // Mensagens de estação (chat social) têm stationId e são tratadas pela
+    // tela da estação — não podem aparecer no chat da TV pareada.
     s.on('chat_message', (msg: any) => {
+      if (!msg || msg.stationId || !msg.text) return;
       setChatMessages((prev) => [...prev, msg].slice(-50));
     });
 
@@ -434,6 +465,10 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setPairError(null);
       pendingPinRef.current = pin;
 
+      // Limpa tentativa anterior: senão o timeout antigo derrubaria o ack novo.
+      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
+      ackRef.current = null;
+
       // Resolve o promise quando o servidor confirmar (ou após timeout).
       ackRef.current = (ok: boolean, msg?: string) => {
         if (!ok && msg) setPairError(msg);
@@ -462,6 +497,8 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       }
       setPairStatus('pairing');
       setPairError(null);
+      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
+      ackRef.current = null;
       ackRef.current = (ok: boolean, msg?: string) => {
         if (!ok && msg) setPairError(msg);
         resolve(ok);
@@ -564,12 +601,20 @@ export const SocketProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const getBeepix = () => { sockRef.current?.emit('beepix_get', { pin: activePin ?? undefined }); };
   const dismissProduct = () => { setActiveProduct(null); };
 
+  const sendPip = (p: { on?: boolean; pos?: string; size?: string; lens?: number; black?: boolean }) => {
+    if (typeof p.lens === 'number') sockRef.current?.emit('camera_lens', { lens: p.lens });
+    sockRef.current?.emit('tv_control', { action: 'pip', ...p, pin: activePin ?? undefined });
+  };
+  const sendCameraPtz = (dir: string, ms = 350) => {
+    sockRef.current?.emit('camera_ptz', { dir, ms });
+  };
+
   const sendFxEnergy = (amount = 35) => {
     sockRef.current?.emit('send_fx_energy', { amount, pin: activePin ?? undefined });
   };
 
   return (
-    <Ctx.Provider value={{ socket, connected, pairedRoom, pairStatus, pairError, tvOnline, pairTV, resetPair, refreshTvStatus, sendReaction, changeChannel, requestChannels, channels, changeChannelById, sendChat, chatMessages, favorites, toggleFavorite, sendControl, votePoll, castVote, sendKey, sendMouse, sendMouseClick, nowWatching, setNowWatching, reactionFeed, stats, getStats, beepix, getBeepix, autoPair, pairedTVs, activePin, selectTV, adState, activeProduct, dismissProduct, fxEnergy, activeTvFx, sendFxEnergy }}>
+    <Ctx.Provider value={{ socket, connected, pairedRoom, pairStatus, pairError, tvOnline, pairTV, resetPair, refreshTvStatus, sendReaction, changeChannel, requestChannels, channels, changeChannelById, sendChat, chatMessages, favorites, toggleFavorite, sendControl, votePoll, castVote, sendKey, sendMouse, sendMouseClick, nowWatching, setNowWatching, reactionFeed, stats, getStats, beepix, getBeepix, autoPair, pairedTVs, activePin, selectTV, adState, activeProduct, dismissProduct, fxEnergy, activeTvFx, sendFxEnergy, sendPip, sendCameraPtz }}>
       {children}
     </Ctx.Provider>
   );

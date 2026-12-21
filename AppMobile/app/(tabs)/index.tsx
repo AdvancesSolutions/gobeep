@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Image, StyleSheet, Dimensions, Alert, Modal, TextInput, KeyboardAvoidingView, Platform } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { FadeIn, FadeInDown, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withRepeat, withTiming, Easing, withSpring } from 'react-native-reanimated';
-import { Bell, TrendingUp, Zap, BarChart3, Send, Radio, User, Tv, Music, ChevronDown, Trophy, Gamepad2, Podcast, Star, Activity, MessageCircle, Gift, CheckCircle, Share2, Heart, Scan, Camera } from 'lucide-react-native';
+import { Bell, TrendingUp, Zap, BarChart3, Send, Radio, User, Tv, Music, ChevronDown, Trophy, Gamepad2, Podcast, Star, Activity, MessageCircle, Gift, CheckCircle, Share2, Heart, Scan, Camera, Landmark, Target } from 'lucide-react-native';
 import { beepLogoBase64 } from '../../constants/logos';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,9 +12,15 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useTVSocket } from '../../src/contexts/SocketContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Sharing from 'expo-sharing';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
+import { fabScrollProps } from '../../components/fabVisibility';
 
 const { width } = Dimensions.get('window');
+
+const saudacao = () => {
+  const h = new Date().getHours();
+  return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+};
 
 const BlurredOrb = ({ size, color, opacity }: { size: number, color: string, opacity: number }) => (
   <View style={{ width: size, height: size }}>
@@ -36,8 +42,10 @@ const AnimatedLinearGradient = Animated.createAnimatedComponent(LinearGradient);
 const quickActions = [
   { label: "Scan TV", icon: Scan, action: "/snap-scanner" },
   { label: "Controle TV", icon: Tv, action: "/tv-remote" },
-  { label: "Ao Vivo", icon: Zap, action: "/recognition" },
+  { label: "Beep Cam", icon: Camera, action: "/cameras" },
+  { label: "Reconhecer", icon: Zap, action: "/recognition" },
   { label: "Ranking", icon: Trophy, action: "/ranking" },
+  { label: "Cartola", icon: Star, action: "/cartola" },
 ];
 
 const stations = [
@@ -47,9 +55,32 @@ const stations = [
 ];
 
 const sessions = [
-  { id: 1, stationId: "cidade", station: "Radio Cidade FM", type: "radio", freq: "98.5 FM", tracks: 12, timeAgo: "20min atras" },
-  { id: 2, stationId: "globo", station: "TV Globo", type: "tv", freq: "Canal 5", tracks: 18, timeAgo: "1h atras" },
-  { id: 3, stationId: "band", station: "Band FM", type: "radio", freq: "96.1 FM", tracks: 15, timeAgo: "1 dia atras" },
+  { id: 1, stationId: "cidade", station: "Radio Cidade FM", type: "radio", freq: "98.5 FM", tracks: 12, timeAgo: "20 min atrás" },
+  { id: 2, stationId: "globo", station: "TV Globo", type: "tv", freq: "Canal 5", tracks: 18, timeAgo: "1 h atrás" },
+  { id: 3, stationId: "band", station: "Band FM", type: "radio", freq: "96.1 FM", tracks: 15, timeAgo: "1 dia atrás" },
+];
+
+type TagTone = "red" | "yellow" | "orange" | "purple" | "blue";
+const tagToneClass: Record<TagTone, string> = {
+  red: "bg-red-500/15 text-red-500",
+  yellow: "bg-primary/20 text-primary",
+  orange: "bg-orange-500/15 text-orange-500",
+  purple: "bg-purple-500/15 text-purple-500",
+  blue: "bg-blue-500/15 text-blue-500",
+};
+
+const paraVoceHighlights = [
+  { id: "h1", icon: Landmark, title: "Debate da Semana", description: "Acompanhe os principais debates políticos ao vivo", tag: "AO VIVO", tone: "red" as TagTone, points: 50, duration: "1h" },
+  { id: "h2", icon: Trophy, title: "Arena Esportiva", description: "Transmissão dos melhores jogos com narração exclusiva", tag: "POPULAR", tone: "yellow" as TagTone, points: 40, duration: "2h" },
+];
+
+const paraVoceSuggestions = [
+  { id: "s1", icon: Target, title: "Desafio: Palpiteiro", description: "Dê seus palpites e ganhe pontos extras", tag: "NOVO", tone: "red" as TagTone, points: 120, type: "desafio" },
+  { id: "s2", icon: Music, title: "Top Hits da Semana", description: "As músicas mais tocadas nas rádios do Brasil", tag: "HOT", tone: "orange" as TagTone, points: 25, type: "playlist" },
+  { id: "s3", icon: Tv, title: "Tech News Flash", description: "As novidades mais quentes do mundo tech", tag: "DIÁRIO", tone: "yellow" as TagTone, points: 40, type: "programa" },
+  { id: "s4", icon: Gamepad2, title: "Desafio: Meme Quiz", description: "Identifique o meme e ganhe pontos", tag: "VIRAL", tone: "purple" as TagTone, points: 70, type: "quiz" },
+  { id: "s5", icon: Tv, title: "Plantão BEEP", description: "Alertas de notícias em tempo real personalizados", tag: "24H", tone: "blue" as TagTone, points: 45, type: "programa" },
+  { id: "s6", icon: Zap, title: "Desafio Diário BEEP", description: "Complete tarefas diárias e acumule pontos", tag: "DIÁRIO", tone: "yellow" as TagTone, points: 50, type: "desafio" },
 ];
 
 type SocialPost = {
@@ -85,7 +116,7 @@ export default function HomeScreen() {
   const handleOpenChest = () => {
     if (chestUnlocked) {
       setChestOpened(true);
-      addPoints(500, "Bau Diario de Missoes");
+      addPoints(500, "Baú Diário de Missões");
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
   };
@@ -103,7 +134,7 @@ export default function HomeScreen() {
     };
   });
 
-  const [userName, setUserName] = useState("Usuario");
+  const [userName, setUserName] = useState("Usuário");
   const [avatarUri, setAvatarUri] = useState<string | null>(null);
   const [activePoll, setActivePoll] = useState<any>(null);
   const [votedOption, setVotedOption] = useState<string | null>(null);
@@ -113,7 +144,7 @@ export default function HomeScreen() {
   const [feedPosts, setFeedPosts] = useState<SocialPost[]>([
     {
       id: "mock1", author: "BeepBot", avatar: "https://api.dicebear.com/7.x/bottts/png?seed=BeepBot",
-      timeAgo: "2h atras", content: "Bem-vindo ao Feed Social do BeepApp! Capture momentos na sua TV e compartilhe aqui.", likes: 42
+      timeAgo: "2 h atrás", content: "Bem-vindo ao Feed Social do BeepApp! Capture momentos na sua TV e compartilhe aqui.", likes: 42
     }
   ]);
   const [showPublishModal, setShowPublishModal] = useState(false);
@@ -184,7 +215,7 @@ export default function HomeScreen() {
   const scrollToTop = () => { scrollViewRef.current?.scrollTo({ y: 0, animated: true }); };
   const handleBellPress = () => {
     if (notifications.length > 0) { setShowNotifModal(true); }
-    else { Alert.alert("Notificacoes", "Nenhuma nova notificacao no momento."); }
+    else { Alert.alert("Notificações", "Nenhuma nova notificação no momento."); }
   };
   const handleReShare = async (n: any) => {
     setShowNotifModal(false);
@@ -267,27 +298,27 @@ export default function HomeScreen() {
       <Animated.ScrollView
         ref={scrollViewRef}
         onScroll={scrollHandler}
-        scrollEventThrottle={16}
+        scrollEventThrottle={16} {...fabScrollProps}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 100 }}
+        contentContainerStyle={{ paddingBottom: 170 }}
       >
         <View className="bg-card-dark pb-6 px-5 overflow-hidden" style={{ paddingTop: insets.top + 20, borderBottomLeftRadius: 32, borderBottomRightRadius: 32 }}>
-          <View className="flex-row items-center justify-between mb-8">
-            <View>
+          <View className="flex-row items-start justify-between mb-8">
+            <View className="flex-1 mr-3">
               <View className="flex-row items-center gap-3">
                 <Image source={{ uri: beepLogoBase64 }} style={{ width: 44, height: 44 }} resizeMode="contain" />
                 <View className="bg-[#ffcc00]/15 px-2.5 py-1 rounded-full border border-[#ffcc00]/10">
                   <Text className="text-[10px] font-bold text-[#ffcc00] tracking-wider">REDE BEEP</Text>
                 </View>
               </View>
-              <Text className="text-[15px] font-bold text-card-dark-foreground/80 mt-2">Boa tarde, {userName} 👋</Text>
-            </View>
-            <View className="flex-row items-center gap-2">
-              <View className="flex-row items-center gap-1.5 bg-[#ffcc00]/15 px-3 py-2 rounded-full border border-[#ffcc00]/10">
+              <Text className="text-[15px] font-bold text-card-dark-foreground/80 mt-2" numberOfLines={1}>{saudacao()}, {userName} 👋</Text>
+              <View className="flex-row items-center gap-1.5 bg-[#ffcc00]/15 self-start px-3 py-1.5 rounded-full border border-[#ffcc00]/10 mt-2">
                 <Trophy size={14} color="#ffcc00" />
-                <Text className="text-xs font-black text-[#ffcc00]">{totalPoints} <Text className="text-[10px] font-normal opacity-70">pts</Text></Text>
+                <Text className="text-xs font-black text-[#ffcc00]">{totalPoints} <Text className="text-[10px] font-normal opacity-70">Bips</Text></Text>
               </View>
-              <TouchableOpacity onPress={handleBellPress} className="w-10 h-10 rounded-full bg-card-dark-foreground/10 items-center justify-center">
+            </View>
+            <View className="flex-row items-center gap-2 flex-shrink-0">
+              <TouchableOpacity onPress={handleBellPress} accessibilityLabel="Notificações" className="w-10 h-10 rounded-full bg-card-dark-foreground/10 items-center justify-center">
                 {notifications.length > 0 && (
                   <View className="absolute -top-1 -right-1 bg-[#ffcc00] rounded-full min-w-[18px] h-[18px] items-center justify-center z-10 px-1 border-2 border-[#1c1c1e]">
                     <Text className="text-[10px] font-bold text-black">{notifications.length}</Text>
@@ -295,51 +326,109 @@ export default function HomeScreen() {
                 )}
                 <Bell size={18} color="#fff" />
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => router.push('/tv-chat')} className="w-10 h-10 rounded-full bg-card-dark-foreground/10 items-center justify-center">
+              <TouchableOpacity onPress={() => router.push('/tv-chat')} accessibilityLabel="Chat da TV" className="w-10 h-10 rounded-full bg-card-dark-foreground/10 items-center justify-center">
                 <MessageCircle size={18} color="#fff" />
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => router.push('/profile')} className="w-10 h-10 rounded-full bg-card-dark-foreground/10 items-center justify-center overflow-hidden">
+              <TouchableOpacity onPress={() => router.push('/profile')} accessibilityLabel="Meu perfil" className="w-10 h-10 rounded-full bg-card-dark-foreground/10 items-center justify-center overflow-hidden">
                 {avatarUri ? <Image source={{ uri: avatarUri }} className="w-full h-full" /> : <User size={18} color="#fff" />}
               </TouchableOpacity>
             </View>
           </View>
 
-          <Animated.View entering={FadeInDown.delay(300).springify()} className="bg-card-dark-foreground/5 border border-card-dark-foreground/15 rounded-2xl p-4 mb-2 overflow-hidden">
-            <View className="flex-row items-start justify-between">
-              <View>
-                <Text className="text-xs font-semibold text-card-dark-foreground/60">Sessoes este mes</Text>
-                <Text className="text-[35px] font-extrabold text-card-dark-foreground mt-1 tracking-tight">47</Text>
-                <Text className="text-[11px] text-card-dark-foreground/55 mt-1">8 sessoes a mais que no mes anterior</Text>
+          <TouchableOpacity onPress={() => router.push('/tv-player' as never)} activeOpacity={0.85} style={{ marginBottom: 12, borderRadius: 18, overflow: 'hidden' }}>
+            <LinearGradient colors={['#ffcc00', '#ff9d00']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Tv size={28} color="#0a0a0c" />
+              <View style={{ flex: 1 }}>
+                <Text style={{ color: '#0a0a0c', fontWeight: '800', fontSize: 17 }}>Assistir TV ao vivo</Text>
+                <Text style={{ color: '#0a0a0c', opacity: 0.7, fontSize: 12, marginTop: 2 }}>910 canais · ganhe Beepix assistindo</Text>
               </View>
-              <Animated.View entering={FadeIn.delay(800).springify()} className="flex-row items-center gap-1.5 bg-primary/20 rounded-full px-2.5 py-1">
-                <TrendingUp size={11} color="#ffcc00" />
-                <Text className="text-[10px] font-bold text-primary">+14.8%</Text>
-              </Animated.View>
-            </View>
-            <View className="flex-row justify-between mt-4">
-              {[{ icon: Music, value: "312", label: "faixas" }, { icon: Radio, value: "8", label: "radios" }, { icon: Tv, value: "4", label: "TVs" }].map((item, i) => (
-                <Animated.View key={item.label} entering={FadeInDown.delay(550 + i * 80).springify()} className="flex-1 mx-1 rounded-xl bg-card-dark-foreground/10 border border-card-dark-foreground/10 py-2 items-center">
-                  <item.icon size={12} color="#ffcc00" />
-                  <Text className="text-sm font-bold text-card-dark-foreground">{item.value}</Text>
-                  <Text className="text-[10px] text-card-dark-foreground/60 mt-0.5">{item.label}</Text>
-                </Animated.View>
-              ))}
-            </View>
-          </Animated.View>
+              <Text style={{ color: '#0a0a0c', fontWeight: '800', fontSize: 22 }}>{'›'}</Text>
+            </LinearGradient>
+          </TouchableOpacity>
 
-          <View className="flex-row justify-between mt-5">
+          <View className="flex-row flex-wrap justify-between mt-5" style={{ rowGap: 10 }}>
             {quickActions.map((action, i) => (
-              <Animated.View key={action.label} entering={FadeInDown.delay(400 + i * 80).springify()}>
-                <TouchableOpacity onPress={() => router.push(action.action as never)} className="items-center gap-1.5">
-                  <View className="w-12 h-12 rounded-2xl bg-card-dark-foreground/10 items-center justify-center">
-                    <action.icon size={20} color="rgba(255,255,255,0.8)" />
-                  </View>
-                  <Text className="text-[11px] font-medium text-card-dark-foreground/60">{action.label}</Text>
+              <Animated.View key={action.label} entering={FadeInDown.delay(400 + i * 60).springify()} style={{ width: '31.5%', marginLeft: quickActions.length % 3 === 1 && i === quickActions.length - 1 ? '34.25%' : undefined }}>
+                <TouchableOpacity onPress={() => router.push(action.action as never)} className="items-center justify-center gap-2 rounded-2xl bg-card-dark-foreground/10 border border-card-dark-foreground/10 py-3.5">
+                  <action.icon size={22} color="#ffcc00" />
+                  <Text className="text-[12px] font-semibold text-card-dark-foreground/80" numberOfLines={1}>{action.label}</Text>
                 </TouchableOpacity>
               </Animated.View>
             ))}
           </View>
+
+                    {/* Carteira Bips (saldo real) */}
+          <TouchableOpacity onPress={() => router.push('/wallet' as never)} activeOpacity={0.85} className="mt-5 bg-card-dark-foreground/5 border border-card-dark-foreground/10 rounded-2xl p-4 flex-row items-center justify-between">
+            <View>
+              <Text className="text-[10px] font-medium text-card-dark-foreground/60 uppercase tracking-wider">Carteira</Text>
+              <Text className="text-xl font-extrabold text-card-dark-foreground tracking-tight">{totalPoints} Bips</Text>
+            </View>
+            <Text className="text-sm font-bold text-[#ffcc00]">Ver carteira ›</Text>
+          </TouchableOpacity>
         </View>
+
+        {/* Para Você — Destaques */}
+        <Animated.View entering={FadeInDown.delay(650)} className="px-5 mt-6">
+          <View className="flex-row items-center gap-2 mb-4">
+            <View className="w-1.5 h-1.5 rounded-full bg-primary" />
+            <Text className="font-black text-lg text-foreground">Para Você</Text>
+            <View className="flex-row items-center gap-1 bg-primary/15 px-2 py-0.5 rounded-full border border-primary/20">
+              <Zap size={10} color="#ffcc00" fill="#ffcc00" />
+              <Text className="text-[10px] font-bold text-primary">Personalizado</Text>
+            </View>
+          </View>
+
+          <View className="flex-row gap-3 mb-4">
+            {paraVoceHighlights.map((item) => (
+              <TouchableOpacity key={item.id} activeOpacity={0.85} className="flex-1 bg-card border border-border rounded-2xl p-4 shadow-sm">
+                <View className="flex-row items-center justify-between mb-3">
+                  <View className="w-11 h-11 rounded-xl bg-muted items-center justify-center">
+                    <item.icon size={22} color="#ffcc00" />
+                  </View>
+                  <View className={`px-2 py-0.5 rounded-full ${tagToneClass[item.tone]}`}>
+                    <Text className="text-[9px] font-black uppercase">{item.tag}</Text>
+                  </View>
+                </View>
+                <Text className="font-black text-[15px] text-foreground mb-1">{item.title}</Text>
+                <Text className="text-[11px] text-muted-foreground leading-tight mb-3">{item.description}</Text>
+                <View className="flex-row items-center justify-between">
+                  <View className="flex-row items-center gap-1">
+                    <Trophy size={12} color="#ffcc00" />
+                    <Text className="text-xs font-black text-primary">+{item.points} Bips</Text>
+                  </View>
+                  <Text className="text-[11px] text-muted-foreground font-semibold">{item.duration}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {/* Para Você — Lista */}
+          <View className="gap-3">
+            {paraVoceSuggestions.map((item) => (
+              <TouchableOpacity key={item.id} activeOpacity={0.8} className="bg-card border border-border rounded-2xl p-3.5 flex-row items-center gap-3 shadow-sm">
+                <View className="w-12 h-12 rounded-xl bg-muted items-center justify-center">
+                  <item.icon size={22} color="#ffcc00" />
+                </View>
+                <View className="flex-1">
+                  <View className="flex-row items-center gap-1.5 flex-wrap">
+                    <Text className="font-black text-[15px] text-foreground">{item.title}</Text>
+                    <View className={`px-1.5 py-0.5 rounded-full ${tagToneClass[item.tone]}`}>
+                      <Text className="text-[9px] font-black uppercase">{item.tag}</Text>
+                    </View>
+                  </View>
+                  <Text className="text-[11px] text-muted-foreground mt-0.5" numberOfLines={2}>{item.description}</Text>
+                </View>
+                <View className="items-end">
+                  <View className="flex-row items-center gap-1">
+                    <Trophy size={12} color="#ffcc00" />
+                    <Text className="text-xs font-black text-primary">+{item.points}</Text>
+                  </View>
+                  <Text className="text-[10px] text-muted-foreground mt-0.5 font-semibold">{item.type}</Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </Animated.View>
 
         {(activePoll || activePromo) && (
           <Animated.View entering={FadeInDown.delay(200)} className="px-5 mt-6 mb-2">
@@ -399,7 +488,7 @@ export default function HomeScreen() {
           <View className="flex-row items-center justify-between mb-4">
             <View className="flex-row items-center gap-2">
               <View className="w-1.5 h-1.5 rounded-full bg-primary" />
-              <Text className="font-bold text-sm text-foreground">Sessoes Recentes</Text>
+              <Text className="font-bold text-sm text-foreground">Sessões Recentes</Text>
             </View>
           </View>
           <View className="gap-3">
@@ -439,7 +528,7 @@ export default function HomeScreen() {
           <View className="flex-row items-center justify-between mb-4 mt-2">
             <View className="flex-row items-center gap-2">
               <Star fill="#ffcc00" color="#ffcc00" size={18} />
-              <Text className="font-black text-lg text-foreground">Missoes Diarias</Text>
+              <Text className="font-black text-lg text-foreground">Missões Diárias</Text>
             </View>
             <Text className="text-sm font-bold text-muted-foreground">{completedQuests}/{quests.length}</Text>
           </View>
@@ -453,7 +542,7 @@ export default function HomeScreen() {
               {chestOpened ? <CheckCircle size={32} color="#22c55e" /> : <Gift size={32} color={chestUnlocked ? '#d97706' : '#888'} />}
             </Animated.View>
             <Text className={`text-sm font-black ${chestOpened ? 'text-green-500' : chestUnlocked ? 'text-amber-700' : 'text-muted-foreground'}`}>
-              {chestOpened ? '+500 Bips Resgatados!' : chestUnlocked ? 'TOCAR PARA ABRIR O BAU!' : 'Complete missoes para abrir'}
+              {chestOpened ? '+500 Bips resgatados!' : chestUnlocked ? 'TOCAR PARA ABRIR O BAÚ!' : 'Complete missões para abrir'}
             </Text>
           </TouchableOpacity>
           <View className="gap-3">
@@ -512,10 +601,10 @@ export default function HomeScreen() {
             </View>
           </View>
           <View className="flex-row items-center gap-2">
-            <TouchableOpacity onPress={scrollToTop} className="w-8 h-8 rounded-full bg-card-dark-foreground/10 items-center justify-center">
+            <TouchableOpacity onPress={scrollToTop} accessibilityLabel="Voltar ao topo" className="w-8 h-8 rounded-full bg-card-dark-foreground/10 items-center justify-center">
               <ChevronDown size={14} color="#ffffff" style={{ transform: [{ rotate: '180deg' }] }} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={handleBellPress} className="w-8 h-8 rounded-full bg-card-dark-foreground/10 items-center justify-center relative">
+            <TouchableOpacity onPress={handleBellPress} accessibilityLabel="Notificações" className="w-8 h-8 rounded-full bg-card-dark-foreground/10 items-center justify-center relative">
               <Bell size={16} color="#fff" />
               {notifications.length > 0 && (
                 <View className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full items-center justify-center">
@@ -581,7 +670,7 @@ export default function HomeScreen() {
               <TextInput
                 value={publishComment}
                 onChangeText={setPublishComment}
-                placeholder="Escreva um comentario sobre este momento..."
+                placeholder="Escreva um comentário sobre este momento..."
                 placeholderTextColor="#888"
                 multiline
                 numberOfLines={3}

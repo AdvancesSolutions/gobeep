@@ -2,11 +2,10 @@ import React, { createContext, useContext, useState, useCallback, useEffect, Rea
 import { useNotifications } from './NotificationsContext';
 import { Music, Gift, ArrowUpRight, Zap, TrendingUp, Send } from 'lucide-react-native';
 import { io } from 'socket.io-client';
-import Constants from 'expo-constants';
+import { getServerUrl } from '../src/config/server';
 import * as Haptics from 'expo-haptics';
 
-const hostIp = Constants.expoConfig?.hostUri?.split(':')[0] || '10.0.2.2';
-const socket = io(`http://${hostIp}:3002`);
+const socket = io(getServerUrl());
 
 export type Transaction = {
   id: number;

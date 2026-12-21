@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import * as Updates from 'expo-updates';
@@ -58,14 +59,14 @@ export default function Diagnostics() {
 
   return (
     <ScrollView style={styles.wrap}>
-      <Text style={styles.title}>🔧 EAS Update Diagnostics</Text>
+      <PageHeader title="Diagnóstico" />
 
       <TouchableOpacity
         style={[styles.updateBtn, updating && styles.updateBtnDisabled]}
         onPress={handleUpdate}
         disabled={updating}
       >
-        <Text style={styles.updateBtnText}>{updating ? 'Verificando...' : '⬇️ Verificar e instalar atualização'}</Text>
+        <Text style={styles.updateBtnText}>{updating ? 'Verificando...' : 'Verificar e instalar atualização'}</Text>
       </TouchableOpacity>
       {updateMsg && <Text style={styles.updateMsg}>{updateMsg}</Text>}
 

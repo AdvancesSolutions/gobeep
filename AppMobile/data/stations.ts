@@ -8,6 +8,8 @@ export interface Station {
   freq: string;
   type: StationType;
   icon: any;
+  /** Imagem de capa da estação (opcional). */
+  cover?: string;
   location?: string;
   phone?: string;
   website?: string;

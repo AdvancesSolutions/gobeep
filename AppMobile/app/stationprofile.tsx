@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Image, Dimensions, StyleSheet } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
@@ -52,6 +53,7 @@ export default function StationProfile() {
 
   return (
     <View style={{ flex: 1, backgroundColor: 'hsl(0, 0%, 96%)' }} className="dark:bg-[#0a0a0a]">
+      <PageHeader title="Emissora" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
         
         {/* Hero Section */}
@@ -70,18 +72,7 @@ export default function StationProfile() {
           />
           
           {/* Header Controls */}
-          <View style={{ marginTop: insets.top + 10 }} className="flex-row items-center justify-between px-4">
-            <View className="flex-row items-center gap-3">
-              <TouchableOpacity
-                onPress={() => router.back()}
-                className="w-11 h-11 rounded-full bg-[#1a1a1a]/60 items-center justify-center backdrop-blur-md"
-              >
-                <ChevronLeft size={24} color="#fff" />
-              </TouchableOpacity>
-              <View className="w-11 h-11 rounded-full bg-[#1a1a1a]/60 items-center justify-center backdrop-blur-md">
-                <Image source={{ uri: beepLogoBase64 }} style={{ width: 22, height: 22 }} resizeMode="contain" />
-              </View>
-            </View>
+          <View style={{ marginTop: 10 }} className="flex-row items-center justify-end px-4">
             
             <View className="flex-row items-center gap-3">
               <TouchableOpacity
@@ -90,7 +81,7 @@ export default function StationProfile() {
               >
                 <Heart size={22} color={isFavorite ? "#ffcc00" : "#fff"} fill={isFavorite ? "#ffcc00" : "transparent"} />
               </TouchableOpacity>
-              <TouchableOpacity className="w-11 h-11 rounded-full bg-[#1a1a1a]/60 items-center justify-center backdrop-blur-md">
+              <TouchableOpacity accessibilityLabel="Abrir link" className="w-11 h-11 rounded-full bg-[#1a1a1a]/60 items-center justify-center backdrop-blur-md">
                 <ExternalLink size={22} color="#fff" />
               </TouchableOpacity>
             </View>

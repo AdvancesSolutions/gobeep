@@ -1,6 +1,7 @@
+import { PageHeader } from '../components/PageHeader';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Dimensions, TextInput } from 'react-native';
-import { ListChecks, Plus, Flame, LayoutDashboard, User, ArrowLeft, CheckCircle2, AlertCircle } from 'lucide-react-native';
+import { ListChecks, Plus, Flame, LayoutDashboard, User, ArrowLeft, CheckCircle2, AlertCircle, Flag, Landmark, Scroll, Scale, PenLine, Building2, Building, LucideIcon } from 'lucide-react-native';
 import Animated, { FadeIn, FadeInDown, SlideInDown } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,14 +21,14 @@ const cargoLabels: Record<string, string> = {
   vereador: "Vereador(a)",
 };
 
-const cargoIcons: Record<string, string> = {
-  presidente: "🇧🇷",
-  governador: "🏛️",
-  senador: "📜",
-  deputado_federal: "⚖️",
-  deputado_estadual: "📝",
-  prefeito: "🏢",
-  vereador: "🏙️",
+const cargoIcons: Record<string, LucideIcon> = {
+  presidente: Flag,
+  governador: Landmark,
+  senador: Scroll,
+  deputado_federal: Scale,
+  deputado_estadual: PenLine,
+  prefeito: Building2,
+  vereador: Building,
 };
 
 const mockPolls = [
@@ -53,7 +54,7 @@ const SetupTab = ({ onComplete }: { onComplete: (data: any) => void }) => {
         {Object.entries(cargoLabels).map(([key, label], i) => (
           <Animated.View key={key} entering={FadeInDown.delay(i * 50).springify()}>
             <TouchableOpacity onPress={() => { setCargo(key); Haptics.impactAsync(); }} className="flex-row items-center gap-3 p-4 bg-card rounded-2xl border border-border active:scale-95">
-              <Text style={{ fontSize: 24 }}>{cargoIcons[key]}</Text>
+              {React.createElement(cargoIcons[key] ?? Building, { size: 24, color: "#ffcc00" })}
               <Text className="font-bold text-foreground text-base">{label}</Text>
             </TouchableOpacity>
           </Animated.View>
@@ -68,7 +69,7 @@ const SetupTab = ({ onComplete }: { onComplete: (data: any) => void }) => {
         <ArrowLeft size={16} color="#888" />
       </TouchableOpacity>
       <View className="flex-row items-center gap-3 mb-4">
-        <Text style={{ fontSize: 32 }}>{cargoIcons[cargo]}</Text>
+        {React.createElement(cargoIcons[cargo] ?? Building, { size: 32, color: "#ffcc00" })}
         <View>
           <Text className="text-xl font-black text-foreground">Cadastro</Text>
           <Text className="text-sm text-muted-foreground">{cargoLabels[cargo]}</Text>
@@ -192,16 +193,7 @@ export default function PoliticianDashboardScreen() {
   if (!profile) {
     return (
       <View className="flex-1 bg-background">
-        <View style={{ paddingTop: insets.top }} className="bg-card-dark px-5 pb-4">
-          <View className="flex-row items-center gap-3 mt-4">
-            <TouchableOpacity onPress={() => router.back()} className="w-8 h-8 rounded-lg bg-white/10 items-center justify-center">
-              <ArrowLeft size={16} color="rgba(255,255,255,0.7)" />
-            </TouchableOpacity>
-            <View>
-              <Text className="text-base font-black text-card-dark-foreground">Portal Político</Text>
-            </View>
-          </View>
-        </View>
+        <PageHeader title="Portal Político" />
         <ScrollView contentContainerStyle={{ paddingBottom: Math.max(insets.bottom + 20, 40) }}>
           <SetupTab onComplete={setProfile} />
         </ScrollView>
@@ -211,19 +203,17 @@ export default function PoliticianDashboardScreen() {
 
   return (
     <View className="flex-1 bg-background">
+      <PageHeader title="Portal Político" />
       {/* Top Bar */}
-      <View style={{ paddingTop: insets.top }} className="bg-card-dark px-5 pb-4">
+      <View className="bg-card-dark px-5 pb-4">
         <View className="flex-row items-center justify-between mt-4">
           <View className="flex-row items-center gap-3">
-            <TouchableOpacity onPress={() => router.back()} className="w-8 h-8 rounded-lg bg-white/10 items-center justify-center">
-              <ArrowLeft size={16} color="rgba(255,255,255,0.7)" />
-            </TouchableOpacity>
             <View>
               <Text className="text-[10px] text-card-dark-foreground/40 uppercase tracking-wider font-bold">{cargoLabels[profile.cargo]}</Text>
               <Text className="text-base font-black text-card-dark-foreground">{profile.nome}</Text>
             </View>
           </View>
-          <Text style={{ fontSize: 24 }}>{cargoIcons[profile.cargo]}</Text>
+          {React.createElement(cargoIcons[profile.cargo] ?? Building, { size: 24, color: "#ffcc00" })}
         </View>
       </View>
 

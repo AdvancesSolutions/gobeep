@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { BarChart3, MessageSquare, Calendar, User, ArrowLeft, ChevronDown, TrendingUp, TrendingDown, Users, Eye, Clock, Heart, CheckCircle2, Mic } from 'lucide-react-native';
@@ -242,10 +243,12 @@ export default function PresenterDashboardScreen() {
   // Step 1 — Pick broadcaster
   if (!selectedBroadcaster) {
     return (
-      <View className="flex-1 bg-background items-center justify-center px-6">
+      <View className="flex-1 bg-background">
+        <PageHeader title="Painel do Apresentador" />
+        <View className="flex-1 items-center justify-center px-6">
         <Animated.View entering={FadeIn} className="items-center mb-10">
           <View className="w-20 h-20 rounded-3xl bg-card-dark items-center justify-center mb-5">
-            <Text style={{ fontSize: 36 }}>🎤</Text>
+            <Mic size={36} color="#ffcc00" />
           </View>
           <Text className="text-2xl font-black text-foreground text-center">Painel do Apresentador</Text>
           <Text className="text-sm text-muted-foreground mt-2">Selecione sua emissora</Text>
@@ -259,7 +262,7 @@ export default function PresenterDashboardScreen() {
                 className="flex-row items-center gap-4 p-4 bg-card rounded-2xl border border-border active:scale-95"
               >
                 <View className="w-12 h-12 rounded-xl items-center justify-center" style={{ backgroundColor: b.color + '20' }}>
-                  <Text style={{ fontSize: 24 }}>{b.logo}</Text>
+                  <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: b.color }} />
                 </View>
                 <View>
                   <Text className="font-bold text-foreground">{b.name}</Text>
@@ -274,6 +277,7 @@ export default function PresenterDashboardScreen() {
           <ArrowLeft size={14} color="#888" />
           <Text className="text-sm text-muted-foreground">Voltar ao app</Text>
         </TouchableOpacity>
+        </View>
       </View>
     );
   }
@@ -284,9 +288,11 @@ export default function PresenterDashboardScreen() {
 
   if (!selectedHost) {
     return (
-      <View className="flex-1 bg-background items-center justify-center px-6">
+      <View className="flex-1 bg-background">
+        <PageHeader title="Painel do Apresentador" />
+        <View className="flex-1 items-center justify-center px-6">
         <Animated.View entering={FadeIn} className="items-center mb-8">
-          <Text style={{ fontSize: 36, marginBottom: 12 }}>{selectedBroadcaster.logo}</Text>
+          <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: selectedBroadcaster.color }} />
           <Text className="text-xl font-black text-foreground">Quem é você?</Text>
           <Text className="text-sm text-muted-foreground mt-1">Selecione seu nome</Text>
         </Animated.View>
@@ -316,6 +322,7 @@ export default function PresenterDashboardScreen() {
           <ArrowLeft size={14} color="#888" />
           <Text className="text-sm text-muted-foreground">Trocar emissora</Text>
         </TouchableOpacity>
+        </View>
       </View>
     );
   }
@@ -324,17 +331,15 @@ export default function PresenterDashboardScreen() {
 
   return (
     <View className="flex-1 bg-background">
+      <PageHeader title="Painel do Apresentador" />
       {/* Top Bar */}
-      <View style={{ paddingTop: insets.top }} className="bg-card-dark px-5 pb-4">
+      <View className="bg-card-dark px-5 pb-4">
         <View className="flex-row items-center justify-between mt-4">
           <View className="flex-row items-center gap-3">
-            <TouchableOpacity onPress={() => router.back()} className="w-8 h-8 rounded-lg bg-white/10 items-center justify-center">
-              <ArrowLeft size={16} color="rgba(255,255,255,0.7)" />
-            </TouchableOpacity>
             <View>
               <Text className="text-[10px] text-card-dark-foreground/40 uppercase tracking-wider font-bold">Apresentador</Text>
               <TouchableOpacity onPress={() => { setShowPicker(v => !v); Haptics.impactAsync(); }} className="flex-row items-center gap-1.5 mt-0.5">
-                <Text style={{ fontSize: 18 }}>{selectedBroadcaster.logo}</Text>
+                <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: selectedBroadcaster.color }} />
                 <Text className="text-base font-black text-card-dark-foreground">{selectedHost}</Text>
                 <ChevronDown size={14} color="rgba(255,255,255,0.5)" />
               </TouchableOpacity>

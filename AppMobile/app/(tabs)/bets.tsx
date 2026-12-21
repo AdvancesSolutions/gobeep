@@ -8,6 +8,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { usePoints } from '../../contexts/PointsContext';
 import { PageHeader } from '../../components/PageHeader';
+import { fabScrollProps } from '../../components/fabVisibility';
 
 export interface UserBet {
   id: string;
@@ -125,7 +126,7 @@ export default function BetsScreen() {
     <View className="flex-1 bg-background">
       <PageHeader title="Apostas" totalPoints={totalPoints} />
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 100 }} showsVerticalScrollIndicator={false}>
+      <ScrollView {...fabScrollProps} contentContainerStyle={{ paddingBottom: 170 }} showsVerticalScrollIndicator={false}>
         {/* Balance strip */}
         <Animated.View entering={FadeInDown.delay(50).springify()} className="px-5 py-4">
           <View className="flex-row items-center justify-between bg-card rounded-2xl p-4 border border-border/50">
@@ -404,7 +405,7 @@ export default function BetsScreen() {
           
           <View className="flex-row items-center justify-between mb-6">
             <Text className="text-xl font-black text-foreground">Fazer Aposta</Text>
-            <TouchableOpacity onPress={() => { setSelectedMatch(null); setSelectedPredictive(null); setSelectedPredictiveOption(null); setSelectedOdd(null); }} className="w-8 h-8 rounded-full bg-muted items-center justify-center">
+            <TouchableOpacity onPress={() => { setSelectedMatch(null); setSelectedPredictive(null); setSelectedPredictiveOption(null); setSelectedOdd(null); }} accessibilityLabel="Fechar" className="w-8 h-8 rounded-full bg-muted items-center justify-center">
               <X size={16} color="#888" />
             </TouchableOpacity>
           </View>

@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Dimensions } from 'react-native';
 import { BarChart3, Calendar, Tv, ArrowLeft, ChevronDown, TrendingUp, TrendingDown, Users, Eye, PlayCircle } from 'lucide-react-native';
@@ -94,7 +95,9 @@ export default function DirectorDashboardScreen() {
   // Broadcaster Selection Step
   if (!selectedBroadcaster) {
     return (
-      <View className="flex-1 bg-background items-center justify-center px-6">
+      <View className="flex-1 bg-background">
+        <PageHeader title="Painel do Diretor" />
+        <View className="flex-1 items-center justify-center px-6">
         <Animated.View entering={FadeIn} className="items-center mb-10">
           <View className="w-20 h-20 rounded-3xl bg-card-dark items-center justify-center mb-5">
             <Tv size={36} color="#ef4444" />
@@ -111,7 +114,7 @@ export default function DirectorDashboardScreen() {
                 className="flex-row items-center gap-4 p-4 bg-card rounded-2xl border border-border active:scale-95"
               >
                 <View className="w-12 h-12 rounded-xl items-center justify-center" style={{ backgroundColor: b.color + '20' }}>
-                  <Text style={{ fontSize: 24 }}>{b.logo}</Text>
+                  <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: b.color }} />
                 </View>
                 <View>
                   <Text className="font-bold text-foreground">{b.name}</Text>
@@ -126,23 +129,22 @@ export default function DirectorDashboardScreen() {
           <ArrowLeft size={14} color="#888" />
           <Text className="text-sm text-muted-foreground">Voltar ao app</Text>
         </TouchableOpacity>
+        </View>
       </View>
     );
   }
 
   return (
     <View className="flex-1 bg-background">
+      <PageHeader title="Painel do Diretor" />
       {/* Top Bar */}
-      <View style={{ paddingTop: insets.top }} className="bg-card-dark px-5 pb-4">
+      <View className="bg-card-dark px-5 pb-4">
         <View className="flex-row items-center justify-between mt-4">
           <View className="flex-row items-center gap-3">
-            <TouchableOpacity onPress={() => router.back()} className="w-8 h-8 rounded-lg bg-white/10 items-center justify-center">
-              <ArrowLeft size={16} color="rgba(255,255,255,0.7)" />
-            </TouchableOpacity>
             <View>
               <Text className="text-[10px] text-card-dark-foreground/40 uppercase tracking-wider font-bold">Painel do Diretor</Text>
               <TouchableOpacity onPress={() => { setShowPicker(v => !v); Haptics.impactAsync(); }} className="flex-row items-center gap-1.5 mt-0.5">
-                <Text style={{ fontSize: 18 }}>{selectedBroadcaster.logo}</Text>
+                <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: selectedBroadcaster.color }} />
                 <Text className="text-base font-black text-card-dark-foreground">{selectedBroadcaster.shortName}</Text>
                 <ChevronDown size={14} color="rgba(255,255,255,0.5)" />
               </TouchableOpacity>
@@ -158,7 +160,7 @@ export default function DirectorDashboardScreen() {
           <Animated.View entering={SlideInDown.springify().damping(25)} className="flex-row flex-wrap gap-2 mt-3 pt-3 border-t border-white/10">
             {broadcasters.map(b => (
               <TouchableOpacity key={b.id} onPress={() => { setSelectedBroadcaster(b); setShowPicker(false); }} className={`px-3 py-2 rounded-xl flex-row items-center gap-1 ${b.id === selectedBroadcaster.id ? "bg-white/20" : "bg-white/5"}`}>
-                <Text>{b.logo}</Text>
+                <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: b.color }} />
                 <Text className={`text-xs font-semibold ${b.id === selectedBroadcaster.id ? "text-card-dark-foreground" : "text-card-dark-foreground/50"}`}>{b.shortName}</Text>
               </TouchableOpacity>
             ))}

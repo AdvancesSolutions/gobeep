@@ -14,18 +14,15 @@ import { useTVSocket } from '../contexts/SocketContext';
 export const FxEnergyBooster: React.FC = () => {
   const { fxEnergy, activeTvFx, sendFxEnergy } = useTVSocket();
   const [combo, setCombo] = useState(0);
+  // Progresso otimista: a barra sobe na hora do toque, sem esperar o servidor.
+  const [localPct, setLocalPct] = useState(0);
+  useEffect(() => { setLocalPct(fxEnergy.percent); }, [fxEnergy.percent]);
   const comboTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   const scale = useSharedValue(1);
   const glow = useSharedValue(0);
 
   const handleTap = () => {
-    // Micro-haptics
-    Haptics.impactAsync(
-      combo > 5 
-        ? Haptics.ImpactFeedbackStyle.Heavy 
-        : Haptics.ImpactFeedbackStyle.Medium
-    ).catch(() => {});
 
     // Button pulse animation
     scale.value = withSequence(
@@ -45,8 +42,11 @@ export const FxEnergyBooster: React.FC = () => {
     }, 1800);
 
     // Send energy to backend (bonus energy for combos!)
-    const boost = combo > 10 ? 70 : combo > 5 ? 50 : 35;
+    const boost = combo > 10 ? 100 : combo > 5 ? 75 : 50;
     sendFxEnergy(boost);
+    setLocalPct(prev => Math.min(100, Math.max(prev, fxEnergy.percent) + Math.round((boost / (fxEnergy.goal || 200)) * 100)));
+    // Haptics depois do envio (não atrasa o toque)
+    Haptics.impactAsync(combo > 5 ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   };
 
   const animStyle = useAnimatedStyle(() => ({
@@ -63,7 +63,7 @@ export const FxEnergyBooster: React.FC = () => {
         </View>
 
         <Text style={styles.percentText}>
-          {activeTvFx ? '🔥 ATIVADO!' : `${fxEnergy.percent}%`}
+          {activeTvFx ? '🔥 ATIVADO!' : `${Math.max(localPct, fxEnergy.percent)}%`}
         </Text>
       </View>
 
@@ -73,7 +73,7 @@ export const FxEnergyBooster: React.FC = () => {
           style={[
             styles.progressBarFill, 
             { 
-              width: activeTvFx ? '100%' : `${Math.max(4, fxEnergy.percent)}%`,
+              width: activeTvFx ? '100%' : `${Math.max(4, Math.max(localPct, fxEnergy.percent))}%`,
               backgroundColor: activeTvFx ? '#10b981' : '#f59e0b'
             }
           ]} 

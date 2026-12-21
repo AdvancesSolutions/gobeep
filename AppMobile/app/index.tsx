@@ -1,13 +1,14 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Dimensions, Platform, ScrollView, Image, Keyboard, Pressable, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, KeyboardAvoidingView, Dimensions, Platform, ScrollView, Image, Keyboard, Pressable, StyleSheet, Alert, DimensionValue } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { useSharedValue, useAnimatedStyle, withTiming, withSpring, FadeIn, FadeOut, SlideInRight, SlideOutLeft, withSequence, Easing, withRepeat, withDelay, FadeInDown, FadeInUp, ZoomIn } from 'react-native-reanimated';
-import { User, Sparkles, ChevronRight, Check, Trophy, Plus, Sun, Moon, Tv } from 'lucide-react-native';
+import { User, Sparkles, ChevronRight, Check, Trophy, Plus, Sun, Moon, Tv, Landmark, Music, Laptop, Smile, Newspaper, Clapperboard } from 'lucide-react-native';
 import { beepLogoBase64 } from '../constants/logos';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Haptics from 'expo-haptics';
 import { usePoints } from '../contexts/PointsContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getStoredToken } from '../src/services/auth';
 import { useColorScheme } from 'nativewind';
 import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path, Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -19,21 +20,21 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const { width, height } = Dimensions.get('window');
 
 const DEFAULT_INTERESTS = [
-  { id: "politica", label: "Política", emoji: "🏛️" },
-  { id: "esportes", label: "Esportes", emoji: "⚽" },
-  { id: "novelas", label: "Novelas", emoji: "📺" },
-  { id: "musica", label: "Música", emoji: "🎵" },
-  { id: "tecnologia", label: "Tecnologia", emoji: "💻" },
-  { id: "humor", label: "Humor", emoji: "😂" },
-  { id: "noticias", label: "Notícias", emoji: "📰" },
-  { id: "cinema", label: "Cinema", emoji: "🎬" },
+  { id: "politica", label: "Política", icon: Landmark },
+  { id: "esportes", label: "Esportes", icon: Trophy },
+  { id: "novelas", label: "Novelas", icon: Tv },
+  { id: "musica", label: "Música", icon: Music },
+  { id: "tecnologia", label: "Tecnologia", icon: Laptop },
+  { id: "humor", label: "Humor", icon: Smile },
+  { id: "noticias", label: "Notícias", icon: Newspaper },
+  { id: "cinema", label: "Cinema", icon: Clapperboard },
 ];
 
 const POINTS_NAME = 30;
 const POINTS_PER_INTEREST = 10;
 const MAX_INTEREST_POINTS = 80;
 
-const HexagonItem = ({ pos, index }: { pos: { x: string, y: string, size: number }, index: number }) => {
+const HexagonItem = ({ pos, index }: { pos: { x: DimensionValue, y: DimensionValue, size: number }, index: number }) => {
   const svY = useSharedValue(0);
   useEffect(() => {
     svY.value = withDelay(index * 500, withRepeat(withSequence(
@@ -57,17 +58,19 @@ const HexagonItem = ({ pos, index }: { pos: { x: string, y: string, size: number
   );
 };
 
+const HEXAGON_POSITIONS: { x: DimensionValue; y: DimensionValue; size: number }[] = [
+  { x: "5%", y: "20%", size: 60 },
+  { x: "80%", y: "10%", size: 40 },
+  { x: "60%", y: "60%", size: 50 },
+  { x: "15%", y: "75%", size: 35 },
+  { x: "90%", y: "50%", size: 45 },
+  { x: "40%", y: "30%", size: 30 },
+];
+
 const Hexagons = () => {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      {[
-        { x: "5%", y: "20%", size: 60 },
-        { x: "80%", y: "10%", size: 40 },
-        { x: "60%", y: "60%", size: 50 },
-        { x: "15%", y: "75%", size: 35 },
-        { x: "90%", y: "50%", size: 45 },
-        { x: "40%", y: "30%", size: 30 },
-      ].map((pos, i) => (
+      {HEXAGON_POSITIONS.map((pos, i) => (
         <HexagonItem key={i} pos={pos} index={i} />
       ))}
     </View>
@@ -184,6 +187,13 @@ export default function OnboardingScreen() {
   const scrollViewRef = useRef<ScrollView>(null);
   const nameInputRef = useRef<TextInput>(null);
 
+  // Pré-preenche o nome com o da conta Google; o usuário pode editar.
+  useEffect(() => {
+    AsyncStorage.getItem('beep_google_name')
+      .then((g) => { if (g) setName((prev) => prev || g); })
+      .catch(() => {});
+  }, []);
+
   const insets = useSafeAreaInsets();
   const { colorScheme, setColorScheme } = useColorScheme();
   const isDark = colorScheme === 'dark';
@@ -256,9 +266,22 @@ export default function OnboardingScreen() {
     };
   });
 
-  // DESABILITAR ONBOARDING PARA TESTES
+  // Onboarding: quem ja concluiu vai direto para as tabs; quem nao concluiu
+  // ve a tela de boas-vindas (splash -> nome -> interesses). A flag gravada
+  // aqui/onFinish e o que habilita o FAB central do tab bar (CustomTabBar).
+  // Antes do cadastro: sem sessão da conta (e-mail ou Google), vai para a tela /conta.
   useEffect(() => {
-    router.replace('/(tabs)');
+    getStoredToken()
+      .then((token) => {
+        if (!token) {
+          router.replace('/conta' as any); // tipo de rota ainda não gerado para /conta
+          return;
+        }
+        return AsyncStorage.getItem('beep_onboarded').then((v) => {
+          if (v === 'true') router.replace('/(tabs)/social');
+        });
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -370,7 +393,7 @@ export default function OnboardingScreen() {
       }
     }
 
-    router.replace('/(tabs)');
+    router.replace('/(tabs)/social');
   };
 
   const handlePickAvatar = async () => {
@@ -390,7 +413,7 @@ export default function OnboardingScreen() {
                 quality: 0.5,
               });
               if (!result.canceled) {
-                setAvatarUri(result.assets[0].assets ? result.assets[0].uri : result.assets[0].uri);
+                setAvatarUri(result.assets?.[0]?.uri ?? '');
               }
             } else {
               Alert.alert("Permissão negada", "Precisamos de acesso à câmera.");
@@ -423,10 +446,10 @@ export default function OnboardingScreen() {
 
   const skipOnboarding = async () => {
     await AsyncStorage.setItem("beep_onboarded", "true");
-    router.replace('/(tabs)');
+    router.replace('/(tabs)/social');
   };
 
-  const allInterests = [...DEFAULT_INTERESTS, ...customInterests.map(c => ({ id: c, label: c, emoji: "✨" }))];
+  const allInterests = [...DEFAULT_INTERESTS, ...customInterests.map(c => ({ id: c, label: c, icon: Sparkles }))];
 
   const BOTTOM_BAR_HEIGHT = 14 + 56 + Math.max(insets.bottom, 16);
 
@@ -489,7 +512,7 @@ export default function OnboardingScreen() {
       )}
 
       {/* Skip button */}
-      {step !== -1 && (
+      {step > 0 && (
         <TouchableOpacity
           onPress={skipOnboarding}
           style={{ position: 'absolute', top: insets.top + 8, right: 20, zIndex: 100, backgroundColor: 'rgba(0,0,0,0.1)', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20 }}
@@ -519,7 +542,7 @@ export default function OnboardingScreen() {
           <Animated.View style={[{ flexDirection: 'row', gap: 8 }, stepPulseStyle]}>
             {[0, 1, 2].map((s) => {
               const isActiveSegment = s === step;
-              const fillWidth = s < step ? '100%' : s === step ? (s === 0 ? (nameCompleted ? '100%' : '30%') : s === 1 ? `${Math.min(selectedInterests.length * 14, 100)}%` : '100%') : '0%';
+              const fillWidth = (s < step ? '100%' : s === step ? (s === 0 ? (nameCompleted ? '100%' : '30%') : s === 1 ? `${Math.min(selectedInterests.length * 14, 100)}%` : '100%') : '0%') as `${number}%`;
               return (
                 <View key={s} style={{ flex: 1, height: 12, borderRadius: 6, overflow: 'hidden', backgroundColor: 'hsla(30, 50%, 15%, 0.15)' }}>
                   <View
@@ -653,7 +676,7 @@ export default function OnboardingScreen() {
                   {nameCompleted && (
                     <Animated.View entering={ZoomIn.duration(200)}>
                       <TouchableOpacity 
-                        onPress={goNext} 
+                        onPress={goNext} accessibilityLabel="Continuar" 
                         style={{ 
                           width: 44, height: 44, borderRadius: 12, 
                           backgroundColor: 'hsl(30, 50%, 15%)', 
@@ -712,7 +735,7 @@ export default function OnboardingScreen() {
                         borderColor: 'hsla(30, 50%, 15%, 0.15)' 
                       }]}
                     >
-                      <Text>{interest.emoji}</Text>
+                      <interest.icon size={16} color="hsl(30, 50%, 15%)" />
                       <Text style={{ fontSize: 14, fontWeight: '600', color: 'hsl(30, 50%, 15%)' }}>
                         {interest.label}
                       </Text>
@@ -743,7 +766,7 @@ export default function OnboardingScreen() {
                 onSubmitEditing={addCustomInterest}
               />
               <TouchableOpacity 
-                onPress={addCustomInterest} 
+                onPress={addCustomInterest} accessibilityLabel="Adicionar interesse" 
                 style={{ 
                   height: 44, 
                   width: 44, 
