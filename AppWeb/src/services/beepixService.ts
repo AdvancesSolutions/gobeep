@@ -4,7 +4,8 @@
 // em localStorage, e finalmente para um valor padrão. Quando o backend passar a
 // emitir 'saldo_atualizado' pelo socket, basta chamar setBeepix() a partir dele.
 
-const API_BASE = 'http://192.168.15.3:3002';
+import { getBackendUrl } from './backendUrl';
+
 const STORAGE_KEY = '@beepapp_beepix_balance';
 const DEFAULT_BALANCE = 0;
 
@@ -29,7 +30,7 @@ export const fetchBeepixBalance = async (): Promise<number> => {
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 4000);
-    const res = await fetch(`${API_BASE}/saldo`, { signal: ctrl.signal });
+    const res = await fetch(`${getBackendUrl()}/saldo`, { signal: ctrl.signal });
     clearTimeout(t);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();

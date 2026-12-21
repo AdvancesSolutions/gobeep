@@ -3,13 +3,14 @@ import { View, Text, FlatList, TouchableOpacity, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown, FadeIn } from 'react-native-reanimated';
 import { PageHeader } from '../../components/PageHeader';
-import { Heart, MessageCircle, Share2, Radio, Tv } from 'lucide-react-native';
+import { Heart, MessageCircle, Share2, Radio, Tv, MapPin } from 'lucide-react-native';
+import { router } from 'expo-router';
 import { io } from 'socket.io-client';
-import Constants from 'expo-constants';
+import { getServerUrl } from '../../src/config/server';
 import * as Haptics from 'expo-haptics';
+import { fabScrollProps } from '../../components/fabVisibility';
 
-const hostIp = Constants.expoConfig?.hostUri?.split(':')[0] || '10.0.2.2';
-const socket = io(`http://${hostIp}:3002`);
+const socket = io(getServerUrl());
 
 export interface FeedPost {
   id: string;
@@ -197,18 +198,18 @@ export default function SocialFeedScreen() {
         {/* Actions */}
         <View className="flex-row items-center justify-between pt-3 border-t border-border">
           <View className="flex-row items-center gap-4">
-            <TouchableOpacity onPress={() => handleLike(item.id)} className="flex-row items-center gap-1.5 p-1">
+            <TouchableOpacity onPress={() => handleLike(item.id)} accessibilityLabel={item.isLikedByMe ? "Descurtir" : "Curtir"} className="flex-row items-center gap-1.5 p-1">
               <Heart size={20} color={item.isLikedByMe ? '#ef4444' : '#888'} fill={item.isLikedByMe ? '#ef4444' : 'transparent'} />
               <Text className={`font-semibold text-xs ${item.isLikedByMe ? 'text-red-500' : 'text-muted-foreground'}`}>{item.likes}</Text>
             </TouchableOpacity>
             
-            <TouchableOpacity className="flex-row items-center gap-1.5 p-1">
+            <TouchableOpacity accessibilityLabel="Comentários" className="flex-row items-center gap-1.5 p-1">
               <MessageCircle size={20} color="#888" />
               <Text className="font-semibold text-xs text-muted-foreground">{item.comments}</Text>
             </TouchableOpacity>
           </View>
 
-          <TouchableOpacity className="p-1">
+          <TouchableOpacity accessibilityLabel="Compartilhar" className="p-1">
             <Share2 size={18} color="#888" />
           </TouchableOpacity>
         </View>
@@ -222,11 +223,15 @@ export default function SocialFeedScreen() {
         title="Feed Social" 
         subtitle="O que seus amigos estão consumindo agora"
       />
-      <FlatList
+      <TouchableOpacity onPress={() => router.push('/nearby' as never)} className="mx-5 mt-4 flex-row items-center justify-center gap-2 rounded-2xl bg-card border-2 border-border py-3">
+        <MapPin size={18} color="#d9a900" />
+        <Text className="font-bold text-foreground text-sm">Ver o que estão vendo perto de você</Text>
+      </TouchableOpacity>
+      <FlatList {...fabScrollProps}
         data={posts}
         keyExtractor={item => item.id}
         renderItem={renderPost}
-        contentContainerStyle={{ padding: 20, paddingBottom: 120 }}
+        contentContainerStyle={{ padding: 20, paddingBottom: 170 }}
         showsVerticalScrollIndicator={false}
       />
     </View>

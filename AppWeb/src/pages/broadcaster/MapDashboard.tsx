@@ -511,10 +511,9 @@ export default function MapDashboard() {
                         cy="50%"
                         innerRadius={60}
                         outerRadius={80}
-                        paddingAngle={5}
                         dataKey="value"
                       >
-                        {ageDataChart.map((entry, index) => (
+                        {ageDataChart.map((_entry, index) => (
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                         ))}
                       </RechartsPie>
@@ -542,7 +541,7 @@ export default function MapDashboard() {
                           cursor={{ fill: '#27272a' }}
                         />
                         <Bar dataKey="value" fill="#3b82f6" radius={[0, 4, 4, 0]}>
-                          {interestsDataChart.map((entry, index) => (
+                          {interestsDataChart.map((_entry, index) => (
                             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                           ))}
                         </Bar>

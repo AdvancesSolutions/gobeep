@@ -95,7 +95,7 @@ export const GamificationProvider = ({ children }: { children: ReactNode }) => {
   const evaluateAction = useCallback((actionType: 'daily_login' | 'audio_recognized' | 'profile_completed', metadata?: any) => {
     // 1. Process Actions and award XP
     if (actionType === 'daily_login') {
-      addXp(10, 'Login Diário');
+      addXp(10, 'Acesso diário');
       // Update streak (simplified logic, real app would check date strings)
       setStreak(prev => prev + 1);
     } else if (actionType === 'audio_recognized') {

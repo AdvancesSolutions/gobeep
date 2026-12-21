@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader';
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Dimensions, StyleSheet } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
@@ -55,18 +56,13 @@ export default function RecognitionDetail() {
 
   return (
     <View style={{ flex: 1, backgroundColor: 'hsl(0, 0%, 96%)' }} className="dark:bg-[#0a0a0a]">
+      <PageHeader title="Sessão" />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
         
         {/* Header Black Area */}
-        <View className="bg-card-dark px-5 pb-8 rounded-b-[40px]" style={{ paddingTop: insets.top + 20 }}>
+        <View className="bg-card-dark px-5 pb-8 rounded-b-[40px]" style={{ paddingTop: 20 }}>
           <View className="flex-row items-center justify-between mb-8">
             <View className="flex-row items-center gap-3">
-              <TouchableOpacity
-                onPress={() => router.back()}
-                className="w-10 h-10 rounded-full bg-primary items-center justify-center"
-              >
-                <ChevronLeft size={22} color="#1c1c1e" />
-              </TouchableOpacity>
               <Text className="text-sm font-medium text-card-dark-foreground/80">Jan 17, Sábado</Text>
             </View>
             <View className="bg-card-dark-foreground/10 rounded-full px-3 py-1.5">

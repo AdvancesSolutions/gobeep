@@ -2,6 +2,109 @@
 
 Registro de melhorias por sessão. Validação: `tsc --noEmit` (0 erros nos arquivos alterados) + `expo export` (OK, bundle gerado).
 
+## 2026-12-14 — v1.0.12 (mobile): revisão das telas principais
+
+### `app/(tabs)/index.tsx` (Início)
+- Acentos e pontuação corrigidos nos textos visíveis (Sessões, Missões, Baú, Notificações, comentário, "atrás", "Usuário").
+- Saudação por horário: Bom dia / Boa tarde / Boa noite (antes era sempre "Boa tarde").
+- Baú de missões paga em "pts", igual ao contador do topo (antes dizia "Bips").
+- Botões só com ícone (sino, chat, perfil, voltar ao topo) ganharam rótulo de acessibilidade.
+
+### `app/(tabs)/profile.tsx`
+- Local "São Paulo" com acento nos dispositivos conectados.
+- Botão de trocar foto com rótulo de acessibilidade.
+
+### Outras telas (acessibilidade)
+- `social.tsx`: curtir, comentar e compartilhar com rótulo.
+- `wallet.tsx` e `bets.tsx`: botões de fechar (X) com rótulo "Fechar".
+- `index.tsx`: botões de extrato e transferir do cartão com rótulo.
+- `chat/[stationId].tsx`: botão de buzz com rótulo.
+- `stationprofile.tsx`: botão de abrir link com rótulo.
+- `ranking.tsx`: botão de voltar com rótulo; "Bips acumulados" virou "pts acumulados".
+- `recognition/audio.tsx`: fechar a conquista com rótulo.
+- `audio-director.tsx`: menu "Mais opções" com rótulo.
+- `chat/[stationId].tsx`, `tv-chat.tsx`: enviar mensagem com rótulo.
+- `index.tsx` (login): seta "Continuar" e "Adicionar interesse" com rótulo.
+
+### Validação
+- `tsc --noEmit`: 0 erros.
+- Build release e instalação: ver a conversa do dia.
+
+## 2026-10-20 (2) — Banners + painel AppAdmin ligados ao backend central
+
+### `GET /banners/active` (fecha o 404 que a TV ignorava)
+- **`AppServer/server.js`**: rota pública usada por `TVHome.fetchActiveBanners`
+  lê `banners.json` (fallback `Servidor/banners.json`), filtra `active !== false`,
+  `imageUrl` presente e a janela `startDate`/`endDate`.
+- CRUD do painel: `GET|POST /admin/banners` (upsert por `id`),
+  `PATCH /admin/banners/:id/toggle`, `DELETE /admin/banners/:id` — toda mutação
+  emite `banners_updated` (TV filtra ativos, AppAdmin guarda a lista).
+
+### Painel AppAdmin completo no AppServer
+- `GET|POST /admin/config` persiste em `admin_config.json` e emite
+  `tv_config_update` para as TVs.
+- `GET|DELETE /admin/logs` (log em memória) + relay de `tv_error_reported`
+  vindo da TV.
+- `POST /admin/command {action, payload, pin?}` → `tv_remote_command`
+  (`toast_message`, `reload_tv`, `force_channel`, `reaction_storm`); a ação
+  `add_beepix_pin` credita saldo direto e emite `beepix_sync` na sala.
+- Rotas de canais do painel: `GET|POST /admin/channels`,
+  `/admin/channels/toggle`, `/admin/channels/set-all`,
+  `/admin/channels/test-streams` (lotes de 25, `autoFilter` desativa os que
+  falham) — gravam `channels.json` e emitem `channels_updated`.
+- `GET /admin/users` · `GET /admin/layouts` → `[]`.
+
+### Validação desta sessão
+- `node AppServer/test_integration.cjs` → **69/69 OK** (bloco [14] novo cobre
+  banners CRUD, config, comando remoto recebido pela TV e `add_beepix_pin`;
+  `BANNERS_FILE`/`CONFIG_FILE` isolados em `/tmp` nos testes).
+- Smoke E2E no navegador (TV em `localhost:5174` + AppServer 3002): modal
+  "Vincular Mobile" aberto, PIN `453282`, celular simulado pareou
+  (`pair_success` + `paired`), **TV mostrou "Celular conectado!" e
+  "Celular Vinculado!"**; depois `POST /admin/command add_beepix_pin`
+  apareceu ao vivo na TV (SALDO BEEPIX 250).
+- Pacotes: `.wgt` **assinado** reempacotado com o core atual (a CLI Tizen
+  existe em `D:\tizen-studio`, só não estava no PATH), `.ipk` webOS e
+  `.aab`/`.apk` Android TV regenerados.
+
+## 2026-10-20 — Integração total app ↔ TVs (Tizen/webOS/Android TV)
+
+### Heartbeat corrigido (bug que travava o indicador de TV online)
+- **`SocketContext.tsx`** (`sendPing`): o loop de heartbeat capturava o `pairStatus`
+  do primeiro render (`'idle'`) e **nunca enviava `ping_tv`** — o status online só
+  mudava se algum evento externo chegasse. Agora usa `pairStatusRef` e continua
+  pingando enquanto houver PIN pendente, permitindo auto-recuperação quando a TV
+  volta (o `tv_status {online:true}` restaura o estado `paired`).
+- **`pairTV`/`autoPair`**: limpam timeout/ack da tentativa anterior (o timer antigo
+  derrubava a tentativa nova com "Tempo esgotado").
+
+### QR Code da TV → deep link funciona de verdade
+- **`app.json`**: scheme `appmobile` → **`beepapp`** (o QR da TV gera
+  `beepapp://sync?pin=…` e o deep link de canal `beepapp://watch` — antes nenhum
+  abria o app).
+- **`AndroidManifest.xml`**: intent-filter com os dois schemes (`beepapp` +
+  `appmobile`, compatibilidade).
+- **`app/sync.tsx`** (novo): rota do deep link `beepapp://sync` — escaneou o QR
+  pela câmera do sistema, o app abre e **pareia sozinho**, indo para a home já
+  vinculado.
+- **`app/watch.tsx`** (novo): rota `beepapp://watch?channel=ID` — troca o canal
+  na TV pareada e volta ao fluxo.
+
+### Multi-TV e reconexão
+- **`SocketContext.tsx`**: persistência de **todas as TVs pareadas**
+  (`pins: []`, compatível com o formato antigo) — na reconexão re-pareia cada PIN;
+  `selectTV` move o heartbeat para a TV ativa.
+- **`chat/[stationId].tsx`**: filtro por `stationId` (mensagens de estação não
+  entram no chat da TV) e `off('chat_message', handler)` nominado — antes um
+  `off()` geral **matava o listener do chat da TV** do SocketContext.
+
+### Backend (contrato completo)
+- **`AppServer/server.js`** implementado de ponta a ponta (salas por PIN,
+  pareamento com espera, heartbeat, chat/estações, favoritos, enquetes, Beepix,
+  stats, FX, anúncios, dashboards, `/qr.png`, `/saldo`). Ver
+  `AppServer/README.md`. Teste: `node AppServer/test_integration.cjs` (69/69) +
+  `Servidor/test_client.js` + `AppMobile/test_multitv.cjs` passando.
+
 ## 2026-08-12 — Sessão de evolução (pareamento + atualizações)
 
 ### Pareamento robusto

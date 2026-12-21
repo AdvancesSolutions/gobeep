@@ -22,14 +22,9 @@ export interface Campaign {
   clicks: number;
   reach: number;
   ctr: number;
-  // Espaço premium (anúncio overlay na TV)
-  formato?: 'L' | 'horizontal';
-  squares?: string[];
-  columns?: 1 | 2;
-  horario?: string;
-  tempo?: number;
-  imagem?: string;
-  preco?: number;
+  layout?: "L_BAR_FULL" | "L_BAR_HALF" | "HORIZONTAL_FULL" | "HORIZONTAL_HALF";
+  adUrl?: string;
+  targetUrl?: string;
 }
 
 export type LeadStatus = "new" | "contacted" | "converted" | "lost";

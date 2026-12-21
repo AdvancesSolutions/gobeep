@@ -85,7 +85,7 @@ export default function PlaylistManager({ onClose, onListUpdated }: PlaylistMana
               className={`p-4 rounded-xl flex items-center gap-4 outline-none transition-all ${activeTab === 'add_xtream' ? 'bg-[#ffcc00] text-black font-bold' : 'bg-white/5 text-white/70 hover:bg-white/10 focus:ring-2 focus:ring-[#ffcc00]'}`}
             >
               <Server size={24} />
-              Login Xtream Codes
+              Entrar no Xtream Codes
             </button>
             <div className="mt-auto p-4 bg-white/5 rounded-xl">
               <p className="text-sm text-white/50">Dica: Use o aplicativo BeepApp no celular para parear contas de forma mais fácil na TV.</p>

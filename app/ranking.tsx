@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader';
 import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Image } from 'react-native';
 import { router } from 'expo-router';
@@ -8,6 +9,16 @@ import { usePoints } from '../contexts/PointsContext';
 import { useAuth } from '../contexts/AuthContext';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
+
+type RankingPlayer = {
+  id: string;
+  name: string;
+  score: number;
+  avatar: string;
+  initialScore: number;
+  prevScore: number;
+  isMe: boolean;
+};
 
 const GHOSTS = [
   { id: '1', name: 'Ana Silva', initialScore: 1450, avatar: 'https://api.dicebear.com/7.x/avataaars/png?seed=Ana' },
@@ -27,7 +38,9 @@ export default function RankingScreen() {
   const { totalPoints } = usePoints();
   const { user } = useAuth();
   
-  const [ghosts, setGhosts] = useState(GHOSTS.map(g => ({ ...g, score: g.initialScore, prevScore: g.initialScore })));
+  const [ghosts, setGhosts] = useState<RankingPlayer[]>(
+    GHOSTS.map(g => ({ ...g, score: g.initialScore, prevScore: g.initialScore, isMe: false }))
+  );
   
   // Efeito simulador de concorrência
   useEffect(() => {
@@ -44,11 +57,13 @@ export default function RankingScreen() {
   }, []);
 
   const fullRanking = useMemo(() => {
-    const me = {
+    const me: RankingPlayer = {
       id: 'me',
       name: user?.name || 'Você',
       score: totalPoints,
       avatar: user?.avatar || 'https://api.dicebear.com/7.x/avataaars/png?seed=Me',
+      initialScore: totalPoints,
+      prevScore: totalPoints,
       isMe: true
     };
     
@@ -65,17 +80,8 @@ export default function RankingScreen() {
   const myPosition = fullRanking.findIndex(p => p.isMe) + 1;
 
   return (
-    <View className="flex-1 bg-background" style={{ paddingTop: insets.top }}>
-      {/* Header */}
-      <View className="flex-row items-center justify-between px-2 py-3 bg-card border-b border-border shadow-sm">
-        <TouchableOpacity onPress={() => router.back()} className="p-2">
-          <ChevronLeft color="#fff" size={28} />
-        </TouchableOpacity>
-        <View className="items-center flex-1 mr-8">
-          <Text className="text-white font-black text-lg">Liga Prata</Text>
-          <Text className="text-muted-foreground text-xs font-semibold">Termina em 2d 14h</Text>
-        </View>
-      </View>
+    <View className="flex-1 bg-background">
+      <PageHeader title="Liga Prata" subtitle="Termina em 2d 14h" />
 
       <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 100 }}>
         
@@ -177,7 +183,7 @@ export default function RankingScreen() {
             </View>
             <View>
               <Text className="text-black font-black text-base">Sua Posição</Text>
-              <Text className="text-black/70 text-xs font-semibold">{totalPoints} Bips acumulados</Text>
+              <Text className="text-black/70 text-xs font-semibold">{totalPoints} pts acumulados</Text>
             </View>
           </View>
           <Trophy color="#000" size={24} />

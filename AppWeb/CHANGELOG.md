@@ -2,6 +2,61 @@
 
 Registro de melhorias por sessão. Builds validados com `tsc --noEmit` (0 erros nos arquivos alterados) + `vite build` (OK) + features confirmadas no bundle.
 
+## 2026-10-20 — Publicação (Samsung / LG / Backend)
+
+| Destino | Status | Artefato |
+|---|---|---|
+| **Samsung Tizen** | ✅ **Instalado e lançado** em `UN43DU7700GXZD` (`192.168.15.29:26101`), app `BeepTV0001.BeepTV`, pid 947 | `AppTV/dist/tizen/BeepTV-1.0.0-tizen.wgt` |
+| **LG webOS** | ⚠️ Pacote **pronto** (reempacotado com `disableBackHistoryAPI: true`), mas a TV `192.168.15.10` (MAC `58:96:0A` = LG) está com **todas as portas fechadas** → Developer Mode desligado. Sem porta 22/9922 aberta, `ares-install` não tem como entrar. | `AppTV/dist/webos/BeepTV-1.0.0-webos.ipk` |
+| **Backend `api.gobeep.com.br`** | ❌ **Nada a publicar** (ver abaixo) | — |
+
+### Por que NÃO publicar os canais no backend
+- Nenhum código do backend mudou nesta sessão (as mudanças são todas em `AppWeb/src`). O `/admin/config` de produção é **idêntico** ao `defaultConfig` local → mesmo `server.js`.
+- Diferença de dados: local `285` canais (276 ativos) vs produção `276` (276 ativos). Por **nome** (URL tem token que rotaciona, comparação por URL gera falso positivo): a produção tem **0 canais que não existem no local** — a lista local é superconjunto exato; os 9 extras estão todos `active=false`.
+- Teste de vida das 60 URLs divergentes: **51 vivas nas duas versões, 0 vivas só no local, 1 viva só na produção (`TV Natal`), 8 mortas nas duas**.
+- Conclusão: publicar a lista local **não conserta nenhum canal** e **quebraria o `TV Natal`**. Decisão: manter a produção como está.
+
+### Correções de documentação feitas nesta sessão
+- `disableBackHistoryAPI` é **webOS-only**; no Tizen vale só o `preventDefault()` do JS (o `.wgt` não contém `appinfo.json`).
+- A "build 720p para Samsung" **não surte efeito na Samsung** (ver item 3 abaixo) e está orfã do pipeline `AppTV`.
+- Bug real corrigido: `AppTV/platforms/webos/appinfo.json` estava com `disableBackHistoryAPI: false` — o fix nunca tinha entrado no `.ipk` da LG.
+
+## 2026-10-20 — Sessão Samsung (fluidez + autoplay + controle remoto universal)
+
+### 1. CORRIGIDO — "Pressione OK para iniciar o vídeo. O autoplay foi bloqueado pela TV"
+- **`TVPlayer.tsx` reescrito.** Antes: `play()` com som era a única tentativa → Samsung/LG bloqueiam, e a tela preta de "Pressione OK" aparecia em todo canal.
+- **Agora em 3 estágios:** (1) tenta tocar **com som**; (2) se recusar, toca **MUDO** (sempre permitido pelo engine) e mostra um aviso discreto "🔇 Pressione qualquer tecla para ativar o som"; (3) o **1º gesto real do controle** (qualquer tecla) desmuta e continua. A tela cheia de "Pressione OK" só aparece se até o play mudo for recusado.
+- O gesto de desbloqueio roda em **capture phase no `window`** e faz `stopPropagation()`, então a tecla que libera o vídeo **não** dispara zap/menu por engano.
+- `<video>` ganhou `preload="auto"` e `disablePictureInPicture`.
+
+### 2. CONTROLE REMOTO 100% FUNCIONAL em Samsung, LG, Android TV e navegador
+- **Novo módulo `src/lib/tvRemote.ts`**: `normalizeKey()` traduz tudo para um vocabulário único (`up/down/left/right/ok/back/exit/play/pause/playPause/stop/volumeUp/volumeDown/mute/channelUp/channelDown/red/green/yellow/blue/digit0-9`).
+  - **Samsung (Tizen)**: `Return` 10009, `Enter` 10181, `Exit` 10182, pause 19, play 415, play/pause 10252, volume 447/448/449, canal 427/428.
+  - **LG (webOS)**: `GoBack` 461, play 415, stop 413, volume 447/448/449, teclas coloridas 403-406.
+  - **Android TV**: `Back` 4, DPAD 19-22, center 23, volume 24/25, mute 164, play/pause 85.
+  - **`registerTVRemoteKeys()`** (`main.tsx`): registra as teclas coloridas via `tizen.tvinputdevice` — sem isso a Samsung **nunca** entrega Red/Green/Yellow/Blue ao app.
+- **`TVClient.tsx`**: o bloqueio de saída agora cobre todas as marcas (antes só keyCode 461 = LG; Samsung retornava do app no meio do vídeo). O bloqueio é **JS puro** (`preventDefault` no `keydown` de `10009`/`461`), que é o que vale nas duas marcas.
+- **`disableBackHistoryAPI: true`** — propriedade **exclusiva do `appinfo.json` da webOS (LG)**, que faz o `history.back()` ser ignorado e entrega o evento ao JS. **Não existe no Tizen**: o Samsung usa `config.xml`, e o wgt nem sequer embute `appinfo.json`. Na Samsung quem segura a tecla Return é só o `preventDefault()` do JS — por isso `TVClient.tsx` é a peça que realmente resolve o bug nas duas marcas.
+  - **Bug encontrado e corrigido nesta sessão**: `AppTV/platforms/webos/appinfo.json` (o manifest que o `package-webos.ps1` sobrepõe ao do core) estava com `"disableBackHistoryAPI": false` — o fix nunca tinha entrado no `.ipk` da LG. Agora é `true` e o pacote foi reempacotado.
+- **Novos atalhos no player**: `Vol+`/`Vol-`/`Mute` com feedback na tela, `Play/Pause/Stop`, `Channel +/-` para trocar de canal.
+- **Busca da TV corrigida**: os handlers engoliam as letras digitadas (`preventDefault()` cego + throttle de 85ms). Agora `isTypingTarget()` preserva a digitação e o throttle só vale para o D-Pad.
+- **Salto direto por número**: digite os dígitos do controle na Home → badge "12 — OK para abrir o canal".
+- `TVLogin.tsx`: navegação por setas/OK normalizada (funciona no Magic Remote, no remoto Samsung e no D-Pad do celular).
+
+### 3. PERFORMANCE — Samsung/LG sem travas
+- **Canais carregam em paralelo** (`TVApp.loadChannels`): antes testava 4 URLs **em sequência** com timeout de 3.5s (até 14s de tela travada se a primeira falhasse). Agora `Promise.all` + vence a primeira resposta. Playlists fallback também em paralelo.
+- **Cache-buster removido** do carregamento normal (`?t=Date.now()` forçava refetch completo a cada boot); aplicado só quando o servidor avisa `channels_updated`.
+- **Socket em WebSocket primeiro** (`['websocket','polling']`): o handshake em polling custava 1-3s extras por conexão na TV. Heartbeat 5s → 15s.
+- **HLS**: `capLevelToPlayerSize: true` (não baixa 4K/1080p para um player de 320x180), `lowLatencyMode` só no modo Turbo, buffers enxutos, retries mais curtos. Web Worker mantido (alivia a CPU da TV).
+- **Anti-travamento em 2 níveis**: 1º `hls.startLoad()` + play; se travar de novo em <30s, destrói e recarrega o stream do zero. Recuperação de erro de mídia também passou a recarregar após 2 falhas.
+- **EPG com janela de renderização**: o Mini EPG desenhava **todos** os canais (centenas de `<img>`) a cada tecla. Agora só os 36 próximos do foco, com `loading="lazy"` e scroll-into-view do item focado.
+- **Canvas dos efeitos FX** (Matrix/Confetti): renderiza a 60% da resolução e ~30fps — antes era 1920x1080 @60fps, impossível de sustentar nas TVs de 2015-2019.
+- **Cursor do Magic Mouse**: removido o `animate-ping` que continuava rodando em GPU mesmo com o cursor invisível; removido o `cursorRef` duplicado que quebrava o ponteiro.
+- **Overlay vermelho de crash removido** (`main.tsx`): qualquer warning de promise/socket pintava a tela inteira de vermelho e parecia travamento. Erros agora vão só para o `console.error`; erros fatais continuam sendo capturados pelo `ErrorBoundary` do player (que tem botão de reload).
+- **`<img>` de logos**: `loading="lazy"` + `decoding="async"` nos cards do carrossel/busca.
+- **Build 720p (`npm run build:tizen` → `scripts/make-tizen-build.mjs` → `dist_hd_720p`)**: gera um `appinfo.json` com `resolution: 1280x720`. **Limitação esclarecida nesta sessão:** `resolution` é propriedade **só da webOS (LG)** — no Tizen o manifesto é o `config.xml` e o `.wgt` **não embute `appinfo.json`** (verificado abrindo o pacote), então esse valor é ignorado na Samsung. Além disso a Samsung fixa o canvas do app em **1920x1080** nos modelos UHD/FHD (`<feature name="...screen.size.all.1080.1920"/>`), sem API para baixar. **O pipeline real (`AppTV`) usa `core/www` de um `npm run build` comum — nem `dist_hd_720p` é usado nos pacotes `.ipk`/`.wgt`.** Ou seja: a build 720p hoje só seria útil na LG, e está orfã. A fluidez da Samsung vem das otimizações acima (EPG janelado, canvas FX, `capLevelToPlayerSize`, paralelismo), não de resolução.
+- **`vite.config.ts`**: `target` inclui `chrome58` para transpilar para os engines Chromium 45-63 das Smart TVs antigas.
+
 ## 2026-08-12 — Sessão de evolução (AppWeb + AppMobile)
 
 ### AppWeb (React/Vite — TV LG webOS)

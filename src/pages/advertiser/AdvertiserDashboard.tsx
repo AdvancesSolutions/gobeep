@@ -35,7 +35,20 @@ import { initialLeads, Lead, LeadStatus, Campaign } from "@/data/advertisers";
 import { io } from "socket.io-client";
 import { useEffect } from "react";
 
-const socket = io("http://localhost:3002");
+const getSocketUrl = () => {
+  if (typeof window !== "undefined") {
+    if (window.location.hostname.includes("gobeep.com.br") || window.location.protocol === "https:") {
+      return "https://api.gobeep.com.br";
+    }
+    return `http://${window.location.hostname || "localhost"}:3002`;
+  }
+  return "https://api.gobeep.com.br";
+};
+
+const socket = io(getSocketUrl(), {
+  transports: ["websocket", "polling"],
+  autoConnect: true,
+});
 
 type Tab = "metrics" | "ads" | "audience" | "leads" | "company";
 
@@ -606,7 +619,6 @@ const AdvertiserDashboard = ({ onBack }: { onBack: () => void }) => {
                     </div>                  </div>
                     </div>
                   </div>
-                </div>
                 <div className="bg-card rounded-2xl border border-border p-4">
                   <div className="flex items-center justify-between">
                     <div>
