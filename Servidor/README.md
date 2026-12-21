@@ -2,6 +2,8 @@
 
 Servidor que fecha o ciclo de **pareamento TV ↔ celular**, **saldo Beepix** e **reações/heartbeat** esperado por AppWeb (TV) e AppMobile (Expo).
 
+> ⚠️ **A implementação completa e validada desse contrato vive em `../AppServer/server.js`** (porta 3002, ver `../AppServer/README.md` e `../AppServer/test_integration.cjs`). Esta pasta mantém o contrato documentado + os testes de referência (`test_client.js`, `test_channel.js`) e as rotas HTTP de exemplo.
+
 > ⚠️ Este é um servidor de **referência/funcional**. O ambiente de produção roda em `192.168.15.3:3001`. Se já houver um backend real lá, este arquivo serve como documentação do contrato de eventos — ajuste para bater com a implementação existente.
 
 ## Eventos / Contrato

@@ -12,3 +12,25 @@ AppMobile.zip
 # Artefatos de sistema
 Thumbs.db
 .DS_Store
+
+# Servidor: dados privados e cópias locais (nunca subir contas, senhas ou chaves)
+Servidor/accounts.json
+Servidor/accounts_secret.json
+Servidor/admin_auth.json
+Servidor/mail_config.json
+Servidor/portal.json
+Servidor/waitlist.json
+Servidor/audience_samples.jsonl
+Servidor/audience_config.json
+Servidor/auth_data/
+Servidor/ads_img/
+Servidor/m3u_lists.json
+Servidor/*.bak*
+Servidor/*.backup
+Servidor/*.antes-login
+Servidor/temp.js
+Servidor/temp_server.js
+Servidor/channels.json.bak
+Servidor/*.keystore
+Servidor/*.jks
+Servidor/keystore.properties
