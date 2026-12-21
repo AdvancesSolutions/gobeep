@@ -187,11 +187,11 @@ export default function Entrar() {
           <input className={`${field} mt-2`} type="email" autoComplete="email" placeholder="exemplo@gmail.com" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </label>
         <label className="block text-xs font-medium text-white/70">Senha
-          <PasswordInput aria-label="Password" autoComplete="current-password" placeholder="Sua senha" required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <PasswordInput aria-label="Senha" autoComplete="current-password" placeholder="Sua senha" required value={password} onChange={(e) => setPassword(e.target.value)} />
         </label>
 
         <div className="text-right">
-          <Link to={query ? `/recuperar?${query}` : "/recuperar"} className="text-xs text-white/60 hover:text-white">Forgot Password?</Link>
+          <Link to={query ? `/recuperar?${query}` : "/recuperar"} className="text-xs text-white/60 hover:text-white">Esqueceu a senha?</Link>
         </div>
 
         <AuthAlert msg={msg} />

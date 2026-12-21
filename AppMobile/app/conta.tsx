@@ -198,20 +198,20 @@ export default function ContaScreen() {
     );
   }
 
-  // Login (estilo da referência 3): "Welcome Back!", campos, botão em gradiente, Google e link para criar conta.
+  // Entrada (estilo da referência 3): "Bem-vindo de volta!", campos, botão em gradiente, Google e link para criar conta.
   const isCreate = mode === 'criar';
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: '#0a0a0c' }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
         <Background />
-        <Text style={styles.welcome}>{isCreate ? 'Criar sua conta' : 'Welcome Back!'}</Text>
+        <Text style={styles.welcome}>{isCreate ? 'Criar sua conta' : 'Bem-vindo de volta!'}</Text>
         <Text style={styles.subtitle}>{isCreate ? 'Leva menos de um minuto.' : 'Entre para ver o feed da sua TV.'}</Text>
 
-        <Text style={styles.label}>Email Address</Text>
+        <Text style={styles.label}>E-mail</Text>
         <TextInput style={styles.input} placeholder="exemplo@gmail.com" placeholderTextColor="#666"
           autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
 
-        <Text style={styles.label}>Password</Text>
+        <Text style={styles.label}>Senha</Text>
         <TextInput style={styles.input} placeholder="Mínimo 8 caracteres" placeholderTextColor="#666"
           secureTextEntry value={password} onChangeText={setPassword} />
 
@@ -232,7 +232,7 @@ export default function ContaScreen() {
         <TouchableOpacity style={styles.gradientBtnWrap} disabled={busy} onPress={submitEmail}>
           <LinearGradient colors={['#FFE14D', '#FFB300']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.gradientBtn}>
             {busy ? <ActivityIndicator color="#000" /> : (
-              <Text style={styles.gradientBtnText}>{isCreate ? 'Criar conta' : 'Log In'}</Text>
+              <Text style={styles.gradientBtnText}>{isCreate ? 'Criar conta' : 'Entrar'}</Text>
             )}
           </LinearGradient>
         </TouchableOpacity>
@@ -250,7 +250,7 @@ export default function ContaScreen() {
         <Text style={styles.footerText}>
           {isCreate ? 'Já tem conta? ' : 'Não tem conta? '}
           <Text onPress={() => setMode(isCreate ? 'entrar' : 'criar')} style={styles.footerLink}>
-            {isCreate ? 'Entrar' : 'Sign Up'}
+            {isCreate ? 'Entrar' : 'Cadastre-se'}
           </Text>
         </Text>
 
