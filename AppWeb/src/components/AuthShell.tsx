@@ -1,5 +1,10 @@
 import { useState, type InputHTMLAttributes } from "react";
+import { useLocation } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
+
+// Volta para o site público: a home, ou a página corp quando a entrada veio de /corp (?mode=corp).
+const SITE_HOME = "https://gobeep.com.br";
+const SITE_CORP = "https://gobeep.com.br/corp";
 
 // Mesmo padrão visual para todas as etapas depois do login: fotos à esquerda, formulário à direita.
 export const field = "w-full rounded-xl bg-[#15161c] border border-[#2a2c35] px-4 py-3 text-white text-sm outline-none focus:border-[#FFB300]";
@@ -32,11 +37,17 @@ function LoginVisual() {
 
 // Moldura única de todas as telas de entrada (login, cadastro, CNPJ, escolha de painel).
 export function AuthShell({ children }: { children: React.ReactNode }) {
+  const { search } = useLocation();
+  const backHref = new URLSearchParams(search).get("mode") === "corp" ? SITE_CORP : SITE_HOME;
+  const backLabel = backHref === SITE_CORP ? "Voltar para a página corp" : "Voltar para a página principal";
   return (
     <div className="min-h-screen flex flex-col lg:flex-row font-sans bg-[#0a0a0c]">
       <LoginVisual />
       <div className="flex-1 lg:flex-none lg:w-[30%] flex items-center justify-center p-6 bg-gradient-to-b from-[#15161c] to-[#0a0a0c]">
-        <div className="w-full max-w-md space-y-5 text-white">{children}</div>
+        <div className="w-full max-w-md space-y-5 text-white">
+          <a href={backHref} className="inline-block text-sm text-white/60 hover:text-white underline underline-offset-4">← {backLabel}</a>
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -85,7 +85,7 @@ function App() {
           <Route path="/privacidade" element={<Privacidade />} />
 
           {/* Dashboard Layout */}
-          <Route path="/" element={<DashboardLayout />}>
+          <Route path="/" element={<RequireSession><DashboardLayout /></RequireSession>}>
             <Route index element={<Overview />} />
 
             {/* Emissora */}

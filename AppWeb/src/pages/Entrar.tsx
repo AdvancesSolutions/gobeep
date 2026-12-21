@@ -13,8 +13,9 @@ import { AuthAlert, AuthShell, PasswordInput, field, linkBtn, primaryBtn } from 
 // Painel escolhido pelo CNPJ (empresa). Mesma chave usada antes no site.
 const CORP_PANEL_KEY = "beep_corp_panel";
 const PANEL_CHOICES: PanelId[] = ["radio", "tv", "anunciante"];
-// Painel interno do app (rota protegida por sessão).
-const PAINEL_ROUTE = "/painel";
+// Rota do painel corp por segmento (rotas protegidas por sessão).
+// Rádio e TV usam o painel de emissora; anunciante, o de anunciante.
+const panelRoute = (p: PanelId): string => (p === "anunciante" ? "/advertiser" : "/broadcaster");
 
 // Etapa de empresa (/app/#/entrar?mode=corp): CNPJ -> painel, sempre na mesma moldura.
 function CorpCnpj() {
@@ -26,14 +27,14 @@ function CorpCnpj() {
 
   const goToPainel = (p: PanelId) => {
     try { localStorage.setItem(CORP_PANEL_KEY, p); } catch { /* sem armazenamento: segue sem salvar */ }
-    navigate(PAINEL_ROUTE, { replace: true });
+    navigate(panelRoute(p), { replace: true });
   };
 
   // Empresa que já escolheu painel: vai direto para ele.
   useEffect(() => {
     let saved: string | null = null;
     try { saved = localStorage.getItem(CORP_PANEL_KEY); } catch { /* sem armazenamento */ }
-    if (saved && saved in PANEL_LABELS && saved !== "revisao") navigate(PAINEL_ROUTE, { replace: true });
+    if (saved && saved in PANEL_LABELS && saved !== "revisao") navigate(panelRoute(saved as PanelId), { replace: true });
   }, [navigate]);
 
   const submit = async (e: React.FormEvent) => {
