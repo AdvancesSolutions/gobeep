@@ -3,8 +3,9 @@ import { Socket } from 'socket.io-client';
 import TVPlayer from './TVPlayer';
 import { TVProductBanner } from './TVProductBanner';
 import { TVFxOverlay } from './TVFxOverlay';
-import { Flame, Activity, Info, Menu, Share2, Sparkles, Trophy, Vote, Minimize2, Maximize2, Send, MessageCircle, X, Volume2, VolumeX } from 'lucide-react';
+import { Flame, Activity, Info, Menu, Share2, Sparkles, Trophy, Vote, Minimize2, Maximize2, Send, MessageCircle, X, Volume2, VolumeX, Star } from 'lucide-react';
 import type { Channel } from '../../../services/iptvService';
+import { useTVRemoteHandler, isTypingTarget } from '../../../lib/tvRemote';
 import beepIcon from '../../../assets/beep_icon.png';
 
 // Lista de amigos: preparada para sincronizar com a API de contatos do app mobile.
@@ -64,9 +65,11 @@ interface TVPlayerViewProps {
   systemConfig?: SystemConfig;
   toastMessage?: string | null;
   ghostReactionsActive?: boolean;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
 }
 
-export default function TVPlayerView({ socket, activeChannel, channels = [], onSelectChannel, onClose, maximized = true, onMinimize, onMaximize, onBeepixEarned, systemConfig, toastMessage, ghostReactionsActive }: TVPlayerViewProps) {
+export default function TVPlayerView({ socket, activeChannel, channels = [], onSelectChannel, onClose, maximized = true, onMinimize, onMaximize, onBeepixEarned, systemConfig, toastMessage, ghostReactionsActive, isFavorite = false, onToggleFavorite }: TVPlayerViewProps) {
   const [activeAlert, setActiveAlert] = useState<TVAlert | null>(null);
   const [chatInvite, setChatInvite] = useState<{ sender: string, text: string } | null>(null);
   const [reactions, setReactions] = useState<Reaction[]>([]);
@@ -199,6 +202,7 @@ export default function TVPlayerView({ socket, activeChannel, channels = [], onS
   };
   
   const uiTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const volumeFeedbackTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   
   // Magic Mouse trackpad cursor
   const cursorRef = useRef<HTMLDivElement>(null);
@@ -424,6 +428,48 @@ export default function TVPlayerView({ socket, activeChannel, channels = [], onS
     }
   };
 
+  // ═══ Controles de áudio/mídia do CONTROLE REMOTO REAL (Samsung, LG, Android) ═══
+  const getVideo = useCallback((): HTMLVideoElement | null => {
+    return videoControlRef.current || (document.querySelector('video') as HTMLVideoElement | null);
+  }, []);
+
+  const showVolFeedback = useCallback((level: number, muted: boolean) => {
+    setVolumeFeedback({ visible: true, level, muted });
+    if (volumeFeedbackTimerRef.current) clearTimeout(volumeFeedbackTimerRef.current);
+    volumeFeedbackTimerRef.current = setTimeout(() => {
+      setVolumeFeedback(prev => ({ ...prev, visible: false }));
+    }, 2500);
+  }, []);
+
+  const changeVolume = useCallback((delta: number) => {
+    const v = getVideo();
+    if (!v) return;
+    try {
+      v.muted = false;
+      const next = Math.min(1, Math.max(0, (v.volume ?? 1) + delta));
+      v.volume = next;
+      showVolFeedback(Math.round(next * 100), false);
+    } catch { /* ignore */ }
+  }, [getVideo, showVolFeedback]);
+
+  const toggleMute = useCallback(() => {
+    const v = getVideo();
+    if (!v) return;
+    try {
+      v.muted = !v.muted;
+      showVolFeedback(Math.round((v.volume ?? 1) * 100), v.muted);
+    } catch { /* ignore */ }
+  }, [getVideo, showVolFeedback]);
+
+  const togglePlayPause = useCallback(() => {
+    const v = getVideo();
+    if (!v) return;
+    try {
+      if (v.paused) { v.play().catch(() => { }); }
+      else { v.pause(); }
+    } catch { /* ignore */ }
+  }, [getVideo]);
+
   const handleMinimizeWithPiP = async () => {
     const v = videoControlRef.current || document.querySelector('video');
     if (v && document.pictureInPictureEnabled && document.pictureInPictureElement !== v) {
@@ -446,72 +492,101 @@ export default function TVPlayerView({ socket, activeChannel, channels = [], onS
     onSelectChannel(channels[nextIndex]);
   }, [channels, activeChannel, onSelectChannel]);
 
+  // ═══ CONTROLE REMOTO UNIVERSAL ═══
+  // Uma única assinatura de keydown que entende Samsung (Return 10009),
+  // LG (GoBack 461), Android TV (Back 4 / DPAD 19-22) e navegador.
+  // Teclas de mídia (play/pause) e áudio (volume/mute) também funcionam.
+  useTVRemoteHandler((key, e) => {
+    // Nunca engole a digitação (chat, campos de texto).
+    if (isTypingTarget(e)) return;
+
+    resetUITimeout();
+
+    // ---- Áudio (Samsung/LG/Android enviam códigos próprios) ----
+    if (key === 'volumeUp') { e.preventDefault(); e.stopPropagation(); changeVolume(0.1); return; }
+    if (key === 'volumeDown') { e.preventDefault(); e.stopPropagation(); changeVolume(-0.1); return; }
+    if (key === 'mute') { e.preventDefault(); e.stopPropagation(); toggleMute(); return; }
+
+    // ---- Mídia ----
+    if (key === 'play' || key === 'playPause') { e.preventDefault(); togglePlayPause(); return; }
+    if (key === 'pause') { e.preventDefault(); getVideo()?.pause(); return; }
+    if (key === 'stop') { e.preventDefault(); getVideo()?.pause(); return; }
+
+    // ---- Canais (Channel +/- do controle) ----
+    if (key === 'channelUp') { e.preventDefault(); handleZap(1); return; }
+    if (key === 'channelDown') { e.preventDefault(); handleZap(-1); return; }
+
+    // ---- Voltar / sair (fecha a camada aberta antes de sair) ----
+    if (key === 'back' || key === 'exit') {
+      e.preventDefault();
+      if (showChat) { setShowChat(false); return; }
+      if (showVote) { setShowVote(false); return; }
+      if (showShare) { setShowShare(false); return; }
+      if (showMiniEPG) { setShowMiniEPG(false); return; }
+      if (maximized) handleMinimizeWithPiP(); else onClose();
+      return;
+    }
+
+    const isLeft = key === 'left';
+    const isRight = key === 'right';
+    const isEnter = key === 'ok';
+    const isUp = key === 'up';
+    const isDown = key === 'down';
+    if (!isLeft && !isRight && !isEnter && !isUp && !isDown) return;
+    e.preventDefault();
+
+    // Zapping ou Mini EPG
+    if (maximized && !showChat && !showVote && !showShare) {
+      if (showMiniEPG) {
+        if (isUp) setEpgIndex((i) => Math.max(0, i - 1));
+        else if (isDown) setEpgIndex((i) => Math.min(channels.length - 1, i + 1));
+        else if (isEnter) {
+          if (channels[epgIndex]) onSelectChannel?.(channels[epgIndex]);
+          setShowMiniEPG(false);
+        }
+        else if (isRight) {
+          setShowMiniEPG(false);
+          e.stopPropagation();
+        }
+        return;
+      } else {
+        // Zapping direto (Up/Down) sem UI aberta
+        if (isUp) { handleZap(-1); return; }
+        if (isDown) { handleZap(1); return; }
+      }
+    }
+
+    // Navegação D-Pad na barra de controles (apenas em tela cheia).
+    if (maximized && !showMiniEPG && !showChat && !showVote && !showShare) {
+      const CONTROLS = 8; // Voltar, Canais, Compartilhar, Momentos, Pontos, Votação, Chat, Favoritar
+      if (isLeft) { setControlIndex((i) => Math.max(0, i - 1)); return; }
+      if (isRight) { setControlIndex((i) => Math.min(CONTROLS - 1, i + 1)); return; }
+      if (isEnter) {
+        if (controlIndex === 0) handleMinimizeWithPiP(); // Voltar is index 0
+        else if (controlIndex === 1) {
+          const idx = channels.findIndex(c => c.id === activeChannel.id);
+          setEpgIndex(idx >= 0 ? idx : 0);
+          setShowMiniEPG(true);
+        }
+        else if (controlIndex === 2) setShowShare(true);
+        else if (controlIndex === 3) setShowShare(false); // momentos
+        else if (controlIndex === 5) setShowVote(true);
+        else if (controlIndex === 6) setShowChat((s) => !s);
+        else if (controlIndex === 7) onToggleFavorite?.();
+        return;
+      }
+    }
+  });
+
+  // Esconde a UI automaticamente quando o player está em tela cheia.
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      resetUITimeout();
-      const k = e.key;
-      const c = e.keyCode;
-      const isLeft = k === 'ArrowLeft' || k === 'Left' || c === 37;
-      const isRight = k === 'ArrowRight' || k === 'Right' || c === 39;
-      const isEnter = k === 'Enter' || k === 'Ok' || k === 'OK' || c === 13;
-
-      const isUp = k === 'ArrowUp' || k === 'Up' || c === 38;
-      const isDown = k === 'ArrowDown' || k === 'Down' || c === 40;
-
-      // Zapping ou Mini EPG
-      if (maximized && !showChat && !showVote && !showShare) {
-        if (showMiniEPG) {
-          if (isUp) setEpgIndex((i) => Math.max(0, i - 1));
-          else if (isDown) setEpgIndex((i) => Math.min(channels.length - 1, i + 1));
-          else if (isEnter) {
-            if (channels[epgIndex]) onSelectChannel?.(channels[epgIndex]);
-            setShowMiniEPG(false);
-          }
-          else if (isRight || e.key === 'Escape' || e.key === 'Backspace' || c === 461) {
-            setShowMiniEPG(false);
-            e.stopPropagation();
-          }
-          return;
-        } else {
-          // Zapping direto (Up/Down) sem UI aberta
-          if (isUp) { handleZap(-1); return; }
-          if (isDown) { handleZap(1); return; }
-        }
-      }
-
-      // Navegação D-Pad na barra de controles (apenas em tela cheia).
-      if (maximized && !showMiniEPG && !showChat && !showVote && !showShare) {
-        const CONTROLS = 7; // Voltar, Canais, Compartilhar, Momentos, Pontos, Votação, Chat
-        if (isLeft) { setControlIndex((i) => Math.max(0, i - 1)); return; }
-        if (isRight) { setControlIndex((i) => Math.min(CONTROLS - 1, i + 1)); return; }
-        if (isEnter) {
-          if (controlIndex === 0) handleMinimizeWithPiP(); // Voltar is index 0
-          else if (controlIndex === 1) {
-            const idx = channels.findIndex(c => c.id === activeChannel.id);
-            setEpgIndex(idx >= 0 ? idx : 0);
-            setShowMiniEPG(true);
-          }
-          else if (controlIndex === 2) setShowShare(true);
-          else if (controlIndex === 3) setShowShare(false); // momentos
-          else if (controlIndex === 5) setShowVote(true);
-          else if (controlIndex === 6) setShowChat((s) => !s);
-          return;
-        }
-      }
-
-      if (!showMiniEPG && (e.key === 'Backspace' || e.key === 'Escape' || e.keyCode === 461)) {
-        if (maximized) handleMinimizeWithPiP();
-        else onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('mousemove', resetUITimeout);
     resetUITimeout();
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('mousemove', resetUITimeout);
+      if (uiTimeoutRef.current) clearTimeout(uiTimeoutRef.current);
+      if (volumeFeedbackTimerRef.current) clearTimeout(volumeFeedbackTimerRef.current);
     };
-  }, [maximized, onClose, onMinimize, controlIndex, setShowShare, setShowVote, showMiniEPG, epgIndex, channels, activeChannel, onSelectChannel, handleZap, showChat, showShare, showVote]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [maximized, activeChannel]);
 
   // ---- Dynamic layout via activeAds from server ----
   const mainResizingAd = activeAds.find(a => a.layoutDef?.videoCss && a.layoutDef.videoCss.width && a.layoutDef.videoCss.width !== '100%');
@@ -530,7 +605,9 @@ export default function TVPlayerView({ socket, activeChannel, channels = [], onS
       >
         <div className="w-6 h-6 flex items-center justify-center relative">
           <div className="w-2 h-2 bg-[#ffcc00] rounded-full shadow-[0_0_10px_rgba(0,0,0,0.8)] border border-black z-10" />
-          <div className="absolute inset-0 border-2 border-white/50 rounded-full animate-ping" />
+          {/* Anel estático (o animate-ping continuava rodando em GPU mesmo com o
+              cursor invisível, gerando carga constante na Smart TV) */}
+          <div className="absolute inset-0 border-2 border-white/40 rounded-full" />
         </div>
       </div>
 
@@ -557,61 +634,6 @@ export default function TVPlayerView({ socket, activeChannel, channels = [], onS
         />
       </div>
 
-      {/* Camadas de Anúncios Ativos (Suporte a múltiplos anúncios em slots não conflitantes) */}
-      {activeAds.map((ad) => {
-        const customCss = ad.layoutDef?.adContainerCss || {};
-        
-        // Coordenadas calculadas com fallbacks seguros para nunca ficar 0x0
-        const computedStyle: React.CSSProperties = {
-          position: 'absolute',
-          zIndex: 20,
-          width: customCss.width || '28%',
-          height: customCss.height || '36%',
-          top: customCss.top || (customCss.bottom ? undefined : '58%'),
-          left: customCss.left || (customCss.right ? undefined : '70%'),
-          right: customCss.right,
-          bottom: customCss.bottom,
-          borderRadius: customCss.borderRadius || '16px',
-          clipPath: customCss.clipPath && customCss.clipPath !== 'none' ? customCss.clipPath : undefined,
-          backgroundImage: `url(${ad.adUrl})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundColor: '#18181b',
-          boxShadow: '0 12px 48px rgba(0,0,0,0.8), 0 0 20px rgba(255,204,0,0.2)',
-          border: '2px solid rgba(255,204,0,0.4)',
-          transition: 'all 0.7s cubic-bezier(0.25,1,0.5,1)',
-          pointerEvents: 'none',
-          overflow: 'hidden',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        };
-
-        return (
-          <div
-            key={ad.id || ad.campaignId || ad.layout}
-            style={computedStyle}
-          >
-            {ad.targetUrl && (
-              <div className="absolute bottom-3 right-3 flex items-center gap-3 bg-black/85 p-2.5 rounded-2xl backdrop-blur-md shadow-[0_0_24px_rgba(255,204,0,0.35)] border border-[#ffcc00]/50">
-                <div className="bg-white p-1 rounded-xl">
-                  <img src={`https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(ad.targetUrl)}`} alt="QR" className="w-14 h-14 object-contain" />
-                </div>
-                <div className="pr-2">
-                  <div className="text-xs font-black text-white uppercase tracking-wider drop-shadow">Aponte a Câmera</div>
-                  <div className="text-[9px] text-[#ffcc00] font-bold mt-0.5">Acesse pelo celular!</div>
-                </div>
-              </div>
-            )}
-            {!ad.targetUrl && (ad.layoutDef?.name || ad.layout) && (
-              <div className="absolute top-2 left-2 bg-black/75 text-[#ffcc00] text-[10px] font-black px-2.5 py-1 rounded-lg backdrop-blur-sm border border-[#ffcc00]/30 shadow-lg">
-                📢 {ad.layoutDef?.name || ad.layout}
-              </div>
-            )}
-          </div>
-        );
-      })}
-
       {/* Sombra para legibilidade */}
       <div className={`absolute inset-0 z-10 bg-gradient-to-t from-black/80 via-transparent to-black/40 transition-opacity duration-700 pointer-events-none ${isUIHide && maximized ? 'opacity-0' : 'opacity-100'}`} />
 
@@ -626,12 +648,7 @@ export default function TVPlayerView({ socket, activeChannel, channels = [], onS
         </div>
       )}
 
-      {/* Cursor Virtual */}
-      <div 
-        ref={cursorRef} 
-        className="absolute top-0 left-0 w-8 h-8 bg-gradient-to-br from-[#ffcc00] to-[#ff9d00] rounded-full z-[100] pointer-events-none opacity-0 shadow-[0_0_15px_rgba(255,204,0,0.8)] border-2 border-white transition-transform duration-75" 
-        style={{ transform: 'translate(960px, 540px)' }}
-      />
+      {/* Cursor Virtual (o Magic Mouse do celular controla o cursorRef do topo) */}
 
       {/* Aviso de erro de reprodução */}
       {playerError && (
@@ -761,6 +778,14 @@ export default function TVPlayerView({ socket, activeChannel, channels = [], onS
             <MessageCircle size={22} color="#fff" /><span className="text-white font-bold">Chat</span>
             {chatMessages.length > 0 && <span className="ml-1 bg-[#ffcc00] text-black text-xs font-black rounded-full px-2 py-0.5">{chatMessages.length}</span>}
           </button>
+          <button
+            aria-label={isFavorite ? 'Remover dos favoritos' : 'Adicionar aos favoritos'}
+            onClick={(e) => { e.stopPropagation(); onToggleFavorite?.(); }}
+            className={`flex items-center gap-2 rounded-full px-4 py-3 transition ${controlIndex === 7 ? 'premium-focus scale-105' : ''} ${isFavorite ? 'bg-gradient-to-br from-[#ffcc00] to-[#ff9d00] text-black shadow-[0_0_18px_rgba(255,204,0,0.5)]' : 'bg-white/10 hover:bg-white/20'}`}
+          >
+            <Star size={22} fill={isFavorite ? 'currentColor' : 'none'} color={isFavorite ? '#000' : '#fff'} />
+            <span className={isFavorite ? 'text-black font-bold' : 'text-white font-bold'}>{isFavorite ? 'Favoritado' : 'Favoritar'}</span>
+          </button>
 
           <div className="flex-1" />
 
@@ -771,11 +796,26 @@ export default function TVPlayerView({ socket, activeChannel, channels = [], onS
         </div>
       )}
 
-      {/* Dica voltar (quando minimizado) */}
+      {/* Controles do modo PiP: maximizar e fechar (encerra a reprodução) */}
       {!maximized && (
-        <button aria-label="Maximizar" onClick={onMaximize} className="absolute top-2 right-2 z-40 bg-[#ffcc00] rounded-full p-2">
-          <Maximize2 size={18} color="#000" />
-        </button>
+        <div className="absolute top-2 right-2 z-[100] flex items-center gap-2 pointer-events-auto">
+          <button
+            aria-label="Fechar"
+            title="Fechar"
+            onClick={(e) => { e.stopPropagation(); onClose(); }}
+            className="bg-black/70 hover:bg-red-500/90 backdrop-blur-sm rounded-full p-2 transition-colors border border-white/20 hover:border-red-400/60 shadow-lg pointer-events-auto"
+          >
+            <X size={18} color="#fff" />
+          </button>
+          <button
+            aria-label="Maximizar"
+            title="Maximizar"
+            onClick={(e) => { e.stopPropagation(); onMaximize?.(); }}
+            className="bg-[#ffcc00] hover:bg-[#ffd700] rounded-full p-2 transition-colors shadow-lg pointer-events-auto"
+          >
+            <Maximize2 size={18} color="#000" />
+          </button>
+        </div>
       )}
 
       {/* Mini EPG Suspenso */}
@@ -795,12 +835,18 @@ export default function TVPlayerView({ socket, activeChannel, channels = [], onS
               </button>
             </div>
           <div className="flex-1 overflow-y-auto px-6 pb-6 flex flex-col gap-2 custom-scrollbar">
-            {channels.map((ch, i) => {
+            {/* Janela de renderização: só desenha os canais próximos do foco.
+                Listas com centenas de canais travavam a Samsung/LG ao abrir o EPG. */}
+            {(() => {
+              const start = Math.max(0, Math.min(epgIndex - 12, channels.length - 36));
+              return channels.slice(start, start + 36).map((ch, localIdx) => {
+              const i = start + localIdx;
               const isActive = ch.id === activeChannel.id;
               const isFocused = epgIndex === i;
               return (
                 <button
                   key={ch.id}
+                  ref={isFocused ? (el) => { el?.scrollIntoView({ block: 'nearest' }); } : undefined}
                   onClick={() => { onSelectChannel?.(ch); setShowMiniEPG(false); }}
                   onMouseEnter={() => setEpgIndex(i)}
                   className={`flex items-center gap-4 p-3 rounded-2xl transition-all duration-200 text-left border ${isFocused ? 'premium-focus scale-105 bg-white/10 border-transparent z-10' : 'bg-transparent border-transparent hover:bg-white/5 opacity-70'} ${isActive ? 'bg-white/5 border-white/10 opacity-100' : ''}`}
@@ -818,7 +864,8 @@ export default function TVPlayerView({ socket, activeChannel, channels = [], onS
                   {isActive && <Activity size={16} className="text-[#ffcc00] animate-pulse shrink-0 mr-2" />}
                 </button>
               );
-            })}
+              });
+            })()}
           </div>
         </div>
         </>

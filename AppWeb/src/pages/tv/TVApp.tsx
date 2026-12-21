@@ -8,9 +8,10 @@ import TVFxOverlay from './components/TVFxOverlay';
 import type { Channel } from '../../services/iptvService';
 import { fetchChannelsFromPlaylist } from '../../services/iptvService';
 import { fetchBeepixBalance, storeBalance } from '../../services/beepixService';
+import { getBackendUrl } from '../../services/backendUrl';
 
-class PlayerErrorBoundary extends Component<{children: React.ReactNode}, {hasError: boolean, error: Error | null}> {
-  constructor(props: {children: React.ReactNode}) {
+class PlayerErrorBoundary extends Component<{ children: React.ReactNode }, { hasError: boolean, error: Error | null }> {
+  constructor(props: { children: React.ReactNode }) {
     super(props);
     this.state = { hasError: false, error: null };
   }
@@ -36,18 +37,7 @@ class PlayerErrorBoundary extends Component<{children: React.ReactNode}, {hasErr
 }
 
 const getSocketUrl = () => {
-  if (typeof window !== 'undefined' && window.location.hostname) {
-    const h = window.location.hostname;
-    if (h === 'localhost' || h === '127.0.0.1') {
-      return 'http://localhost:3002';
-    }
-    // Produção: usa o subdomínio api via Cloudflare tunnel (porta 3002 não é acessível externamente)
-    if (h.includes('gobeep.com.br')) {
-      return 'https://api.gobeep.com.br';
-    }
-    return `http://${h}:3002`;
-  }
-  return 'http://192.168.15.38:3002';
+  return getBackendUrl();
 };
 
 const DEFAULT_DEMO_CHANNELS: Channel[] = [
@@ -77,7 +67,7 @@ export default function TVApp() {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
-    } catch {}
+    } catch { }
     return [];
   });
   const [channelsState, setChannelsState] = useState<'loading' | 'ready' | 'failed'>(() => {
@@ -87,7 +77,7 @@ export default function TVApp() {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) return 'ready';
       }
-    } catch {}
+    } catch { }
     return 'loading';
   });
   const [activeChannel, setActiveChannel] = useState<Channel | null>(null);
@@ -108,13 +98,20 @@ export default function TVApp() {
       videoCss?: Record<string, string>;
     };
   }
-  const [favorites, setFavorites] = useState<{ id: string; name: string; logo?: string; group?: string }[]>([]);
+  const [favorites, setFavorites] = useState<{ id: string; name: string; logo?: string; group?: string }[]>(() => {
+    try {
+      const raw = localStorage.getItem('@beepapp_tv_favorites');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
   const [activeAds, setActiveAds] = useState<ActiveAdItem[]>([]);
   const [lastPairSuccess, setLastPairSuccess] = useState<{ pin: string; ts: number } | null>(null);
 
   // Saldo Beepix compartilhado: fonte única de verdade entre Home, Profile e Player.
   useEffect(() => {
-    fetchBeepixBalance().then(setBeepix).catch(() => {});
+    fetchBeepixBalance().then(setBeepix).catch(() => { });
   }, []);
 
   const addBeepix = useCallback((amount: number) => {
@@ -130,8 +127,8 @@ export default function TVApp() {
   channelsRef.current = channels;
 
   const handleSelect = useCallback((ch: Channel) => {
-    try { 
-      localStorage.setItem('@beepapp_last_channel', JSON.stringify({ channel: ch, ts: Date.now() })); 
+    try {
+      localStorage.setItem('@beepapp_last_channel', JSON.stringify({ channel: ch, ts: Date.now() }));
       // Salva array de recentes (máximo 10)
       const rawRecents = localStorage.getItem('@beepapp_recent_channels');
       let recents: Channel[] = rawRecents ? JSON.parse(rawRecents) : [];
@@ -139,13 +136,13 @@ export default function TVApp() {
       recents.unshift(ch);
       if (recents.length > 10) recents = recents.slice(0, 10);
       localStorage.setItem('@beepapp_recent_channels', JSON.stringify(recents));
-    } catch {}
+    } catch { }
     setActiveChannel(ch); setView('player'); setMaximized(true);
     socketRef.current?.emit('now_watching', { channelId: ch.id, name: ch.name, url: ch.url, logo: ch.logo });
   }, []);
   const handleMinimize = () => { setView('home'); setMaximized(false); };
   const handleMaximize = () => { setMaximized(true); setView('player'); };
-  const handleClose = () => { setView('home'); setMaximized(false); };
+  const handleClose = () => { setActiveChannel(null); setView('home'); setMaximized(false); };
 
   interface SystemConfig {
     debugLogEnabled: boolean;
@@ -173,13 +170,30 @@ export default function TVApp() {
   const [ghostReactionsActive, setGhostReactionsActive] = useState(false);
 
   useEffect(() => {
-    const s = io(getSocketUrl(), { transports: ['polling', 'websocket'], reconnection: true, reconnectionDelay: 1000 });
+    // WebSocket primeiro: em Smart TV o handshake em polling custa 1-3s extra
+    // por conexão e gera tráfego desnecessário. Polling fica como fallback.
+    const s = io(getSocketUrl(), {
+      transports: ['websocket', 'polling'],
+      reconnection: true,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 8000,
+      timeout: 8000,
+    });
     socketRef.current = s;
     setSocket(s);
 
     s.on('connect', () => {
       console.log('[TVApp] Conectado ao servidor socket');
-      s.emit('register_tv');
+      // PIN estável persistido: a TV se re-registra sozinha a cada conexão,
+      // permitindo que celulares pareados restaurem o vínculo sem interação
+      // (também após reinício do servidor ou da TV).
+      let storedPin = '';
+      try { storedPin = localStorage.getItem('@beepapp_tv_pin') || ''; } catch { }
+      if (!/^\d{6}$/.test(storedPin)) {
+        storedPin = String(Math.floor(100000 + Math.random() * 900000));
+        try { localStorage.setItem('@beepapp_tv_pin', storedPin); } catch { }
+      }
+      s.emit('register_tv', { pin: storedPin });
       s.emit('ping_tv');
     });
 
@@ -246,7 +260,9 @@ export default function TVApp() {
     });
 
     s.on('favorites_list', (data: { favorites?: { id: string; name: string; logo?: string; group?: string }[] }) => {
-      setFavorites(Array.isArray(data?.favorites) ? data.favorites : []);
+      const list = Array.isArray(data?.favorites) ? data.favorites : [];
+      setFavorites(list);
+      try { localStorage.setItem('@beepapp_tv_favorites', JSON.stringify(list)); } catch {}
     });
 
     s.on('now_watching', (data: { channelId?: string; name?: string }) => {
@@ -259,7 +275,7 @@ export default function TVApp() {
 
     s.on('channels_updated', () => {
       console.log('[TVApp] Canais atualizados pelo Administrador. Recarregando grade...');
-      loadChannels();
+      loadChannels(true);
     });
 
     // Anúncios dinâmicos gerenciados na raiz da TV
@@ -294,12 +310,13 @@ export default function TVApp() {
     s.emit('get_active_ads');
     s.emit('favorites_get');
 
-    // Heartbeat periódico a cada 5s para manter a TV registrada no servidor
+    // Heartbeat periódico a cada 15s para manter a TV registrada no servidor.
+    // (Antes era 5s — o tráfego constante consumia CPU da TV e atrasava a UI)
     const heartbeatTimer = setInterval(() => {
       if (s.connected) {
         s.emit('ping_tv');
       }
-    }, 5000);
+    }, 15000);
 
     return () => {
       clearInterval(heartbeatTimer);
@@ -308,53 +325,111 @@ export default function TVApp() {
     };
   }, []);
 
-  // Favorita/desfavorita um canal (sincroniza com o celular via servidor).
+  // Favorita/desfavorita um canal (persiste localmente e sincroniza com o backend/celular).
   const toggleFavorite = useCallback((ch: Channel) => {
-    if (!socket) return;
-    socket.emit('favorite_toggle', { item: { id: ch.id, name: ch.name, logo: ch.logo, group: ch.group } });
+    setFavorites((prev) => {
+      const exists = prev.some((f) => f.id === ch.id);
+      const next = exists ? prev.filter((f) => f.id !== ch.id) : [...prev, { id: ch.id, name: ch.name, logo: ch.logo, group: ch.group }];
+      try { localStorage.setItem('@beepapp_tv_favorites', JSON.stringify(next)); } catch {}
+      return next;
+    });
+    if (socket) {
+      socket.emit('favorite_toggle', { item: { id: ch.id, name: ch.name, logo: ch.logo, group: ch.group } });
+    }
   }, [socket]);
 
-  const loadChannels = async () => {
+  const loadChannels = async (forceRefresh = false) => {
     // Se não tiver canais em memória, ativa loading; se já tiver cache, mantém tela ativa sem bloquear a TV
     if (channelsRef.current.length === 0) {
       setChannelsState('loading');
     }
     const all: Channel[] = [];
     let loadedFromBackend = false;
-    
-    // Tenta carregar canais dinâmicos do backend local
-    try {
-      const socketUrl = getSocketUrl();
-      const res = await fetch(`${socketUrl}/channels?t=${Date.now()}`);
-      if (res.ok) {
+
+    // Lista de URLs candidatas para buscar os canais.
+    // ANTES: cada URL era testada em SEQUÊNCIA com timeout de 3.5s — se a
+    // primeira estivesse fora do ar a TV ficava até 14s sem canais.
+    // AGORA: todas são testadas em PARALELO e vence a primeira que responder.
+    // O cache-buster (?t=) só é usado quando o servidor avisa que os canais
+    // mudaram, assim o navegador pode usar cache HTTP nas demais partidas.
+    const cacheBuster = forceRefresh ? `?t=${Date.now()}` : '';
+    const candidateUrls = Array.from(new Set([
+      `${getBackendUrl()}/channels${cacheBuster}`,
+      `http://192.168.15.56:13002/channels${cacheBuster}`,
+      `https://api.gobeep.com.br/channels${cacheBuster}`,
+      `http://localhost:3002/channels${cacheBuster}`
+    ]));
+
+    const fetchWithTimeout = async (url: string, ms: number): Promise<Channel[]> => {
+      const ctrl = new AbortController();
+      const timeoutId = setTimeout(() => ctrl.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) return [];
         const localCh = await res.json();
-        if (Array.isArray(localCh) && localCh.length > 0) {
-          all.push(...localCh);
-          loadedFromBackend = true;
-          try {
-            localStorage.setItem('@beepapp_cached_channels', JSON.stringify(localCh));
-          } catch {}
-        }
+        return Array.isArray(localCh) && localCh.length > 0 ? localCh : [];
+      } catch {
+        return [];
+      } finally {
+        clearTimeout(timeoutId);
       }
-    } catch (e) {
-      console.warn('[TVApp] Falha ao carregar canais do backend, tentando playlists...', e);
+    };
+
+    // Usa a PRIMEIRA resposta válida em vez de esperar todos os candidatos
+    // terminarem (Promise.all esperava até 4s mesmo quando o local respondia
+    // na hora — causava lentidão no carregamento dos canais na TV).
+    const firstValid = await new Promise<Channel[]>((resolve) => {
+      let pending = candidateUrls.length;
+      let settled = false;
+      candidateUrls.forEach((url) => {
+        fetchWithTimeout(url, 4000).then((ch) => {
+          if (!settled && ch.length > 0) {
+            settled = true;
+            resolve(ch);
+          } else {
+            pending--;
+            if (pending === 0 && !settled) resolve([]);
+          }
+        });
+      });
+      // Caso nenhum responda a tempo, resolve vazio após o maior timeout.
+      setTimeout(() => { if (!settled) { settled = true; resolve([]); } }, 4500);
+    });
+
+    if (firstValid.length > 0) {
+      all.push(...firstValid);
+      loadedFromBackend = true;
+      try {
+        localStorage.setItem('@beepapp_cached_channels', JSON.stringify(firstValid));
+      } catch { }
+      console.log(`[TVApp] Canais carregados com sucesso (${firstValid.length} canais)`);
     }
 
-    // Só recorre a playlists e demos se o servidor local falhar de fato
+    // Se falhou carregar do backend, tenta restaurar do cache local imediatamente
+    if (!loadedFromBackend && all.length === 0) {
+      try {
+        const cached = localStorage.getItem('@beepapp_cached_channels');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            all.push(...parsed);
+            loadedFromBackend = true;
+            console.log(`[TVApp] Usando ${parsed.length} canais em cache local.`);
+          }
+        }
+      } catch { }
+    }
+
+    // Só recorre a playlists e demos se o servidor e cache falharem de fato
     if (!loadedFromBackend && all.length === 0) {
       const playlists = FALLBACK_PLAYLISTS;
-      try { localStorage.setItem('@beepapp_playlists', JSON.stringify(playlists)); } catch {}
-      for (const p of playlists) {
-        try { 
-          const ch = await fetchChannelsFromPlaylist(p); 
-          if (ch && ch.length) {
-            all.push(...ch); 
-          }
-        } catch (e) { 
-          console.error(e); 
-        }
-      }
-      
+      try { localStorage.setItem('@beepapp_playlists', JSON.stringify(playlists)); } catch { }
+      // Paraleliza também o fallback de playlists (antes era sequencial)
+      const playlistResults = await Promise.all(
+        playlists.map(p => fetchChannelsFromPlaylist(p).catch(() => [] as Channel[]))
+      );
+      playlistResults.forEach(ch => { if (ch && ch.length) all.push(...ch); });
+
       if (all.length === 0) {
         all.push(...DEFAULT_DEMO_CHANNELS);
       }
@@ -364,7 +439,7 @@ export default function TVApp() {
       setChannels(all);
       try {
         localStorage.setItem('@beepapp_cached_channels', JSON.stringify(all));
-      } catch {}
+      } catch { }
     }
     setChannelsState('ready');
   };
@@ -384,14 +459,14 @@ export default function TVApp() {
 
   // Handle login
   const handleLogin = (user: { name: string; email: string }) => {
-    try { localStorage.setItem('@beepapp_tv_user', JSON.stringify(user)); } catch {}
+    try { localStorage.setItem('@beepapp_tv_user', JSON.stringify(user)); } catch { }
     setTvUser(user);
     setIsLoggedIn(true);
   };
 
   // Handle logoff — go to login screen
   const handleLogoff = () => {
-    try { localStorage.removeItem('@beepapp_tv_user'); } catch {}
+    try { localStorage.removeItem('@beepapp_tv_user'); } catch { }
     setTvUser(null);
     setIsLoggedIn(false);
     if (socket) socket.emit('pair_lost');
@@ -422,6 +497,8 @@ export default function TVApp() {
               systemConfig={systemConfig}
               toastMessage={toastMessage}
               ghostReactionsActive={ghostReactionsActive}
+              isFavorite={favorites.some((f) => f.id === activeChannel.id)}
+              onToggleFavorite={() => toggleFavorite(activeChannel)}
             />
           </PlayerErrorBoundary>
         </div>
@@ -443,6 +520,10 @@ export default function TVApp() {
             onLogoff={handleLogoff}
             socket={socket}
             lastPairSuccess={lastPairSuccess}
+            hasActivePip={Boolean(activeChannel && !isFull)}
+            pipChannel={activeChannel}
+            onClosePip={handleClose}
+            onMaximizePip={handleMaximize}
           />
         </div>
       )}
@@ -455,7 +536,7 @@ export default function TVApp() {
       {/* Camada Global de Anúncios na TV (Visível em qualquer tela ou canal) */}
       {activeAds.map((ad) => {
         const customCss = ad.layoutDef?.adContainerCss || {};
-        
+
         // Coordenadas calculadas com fallbacks seguros
         const computedStyle: React.CSSProperties = {
           position: 'absolute',
@@ -485,13 +566,13 @@ export default function TVApp() {
         return (
           <div key={ad.id || ad.campaignId || ad.layout} style={computedStyle}>
             {/* Fallback image tag */}
-            <img 
-              src={ad.adUrl} 
-              alt="Anúncio" 
+            <img
+              src={ad.adUrl}
+              alt="Anúncio"
               className="absolute inset-0 w-full h-full object-cover"
               onError={(e) => {
                 (e.target as HTMLElement).style.display = 'none';
-              }} 
+              }}
             />
             {ad.targetUrl && (
               <div className="absolute bottom-3 right-3 z-10 flex items-center gap-3 bg-black/90 p-2.5 rounded-2xl backdrop-blur-md shadow-[0_0_24px_rgba(255,204,0,0.4)] border border-[#ffcc00]/60">

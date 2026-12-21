@@ -3,21 +3,23 @@ import ReactDOM from 'react-dom/client'
 import App from './App.tsx'
 import './index.css'
 import './premium.css'
+import { registerTVRemoteKeys } from './lib/tvRemote'
 
-window.onerror = function(msg, url, lineNo, columnNo, error) {
-  const el = document.createElement('div');
-  el.style.cssText = 'position:fixed;top:0;left:0;right:0;background:red;color:white;z-index:999999;padding:20px;font-size:20px;word-break:break-all;';
-  el.innerHTML = '<h2>CRASH GLOBAL!</h2><p>' + msg + '</p><p>' + url + ':' + lineNo + ':' + columnNo + '</p><pre>' + (error && error.stack ? error.stack : '') + '</pre>';
-  document.body.appendChild(el);
-  return false;
-};
+// Registra as teclas coloridas do controle Samsung (Tizen) — sem isso o app
+// nunca recebe Red/Green/Yellow/Blue. Nas demais plataformas é um no-op seguro.
+registerTVRemoteKeys()
 
-window.addEventListener('unhandledrejection', function(event) {
-  const el = document.createElement('div');
-  el.style.cssText = 'position:fixed;top:0;left:0;right:0;background:red;color:white;z-index:999999;padding:20px;font-size:20px;word-break:break-all;';
-  el.innerHTML = '<h2>PROMISE REJECTION!</h2><p>' + event.reason + '</p>';
-  document.body.appendChild(el);
-});
+// Log de erros discreto: o overlay vermelho cobria a tela inteira em qualquer
+// erro não fatal (imagem quebrada, warning de socket) e dava a sensação de
+// travamento. Agora só loga; erros fatais são capturados pelo ErrorBoundary
+// do player (TVApp.tsx) que já oferece botão de reload.
+window.onerror = function (msg, url, lineNo, columnNo) {
+  console.error('[BeepApp] Erro global:', msg, url, lineNo, columnNo)
+}
+
+window.addEventListener('unhandledrejection', function (event) {
+  console.error('[BeepApp] Promise rejeitada:', event.reason)
+})
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

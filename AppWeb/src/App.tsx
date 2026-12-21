@@ -1,6 +1,13 @@
 import { lazy, Suspense } from "react";
-import { HashRouter, Routes, Route } from "react-router-dom";
+import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import TVClient from './pages/tv/TVClient';
+import Cadastro from './pages/Cadastro';
+import Entrar from './pages/Entrar';
+import { Recuperar } from './pages/NovaSenha';
+import RequireSession from './components/RequireSession';
+const Portal = lazy(() => import("./pages/portal/Portal"));
+import { Bemvindo, Pronto } from './pages/Onboarding';
+import { Termos, Privacidade } from './pages/Legal';
 
 // Lazy loading dos dashboards pesados (Recharts, Leaflet, tabelas)
 // para que o bundle do TV Client carregue instantaneamente na Smart TV
@@ -19,14 +26,41 @@ const SentimentAnalysis = lazy(() => import("./pages/politician/SentimentAnalysi
 const Transparency = lazy(() => import("./pages/politician/Transparency"));
 
 function App() {
-  // Detect if running on LG webOS TV
-  const isWebOS = typeof window !== 'undefined' && !!(window as any).PalmSystem;
+  // Detecção de Smart TV — sem isso o app cai no dashboard SaaS:
+  //  - LG webOS      expõe window.PalmSystem
+  //  - Samsung Tizen expõe window.tizen
+  //  - Android TV    expõe window.BeepTVPlatform (ver MainActivity.kt)
+  const isTV =
+    typeof window !== 'undefined' &&
+    (!!(window as any).PalmSystem ||
+      !!(window as any).tizen ||
+      !!(window as any).BeepTVPlatform);
 
-  if (isWebOS) {
+  if (isTV) {
     return (
       <HashRouter>
         <Routes>
           <Route path="/*" element={<TVClient />} />
+        </Routes>
+      </HashRouter>
+    );
+  }
+
+  // Build publico (VITE_ACCOUNT_ONLY=1): so as telas de conta. Os dashboards nao sao publicados.
+  if (import.meta.env.VITE_ACCOUNT_ONLY === "1") {
+    return (
+      <HashRouter>
+        <Routes>
+          <Route path="/bem-vindo" element={<Bemvindo />} />
+          <Route path="/cadastro" element={<Cadastro />} />
+          <Route path="/entrar" element={<Entrar />} />
+          <Route path="/recuperar" element={<Recuperar />} />
+          <Route path="/redefinir" element={<Navigate to="/recuperar" replace />} />
+          <Route path="/termos" element={<Termos />} />
+          <Route path="/privacidade" element={<Privacidade />} />
+          <Route path="/pronto" element={<Pronto />} />
+          <Route path="/painel" element={<RequireSession><Suspense fallback={null}><Portal /></Suspense></RequireSession>} />
+          <Route path="*" element={<Navigate to="/bem-vindo" replace />} />
         </Routes>
       </HashRouter>
     );
@@ -38,6 +72,17 @@ function App() {
         <Routes>
           {/* WebOS TV Client */}
           <Route path="/tv" element={<TVClient />} />
+
+          {/* Cadastro publico de usuarios (fora do painel) */}
+          <Route path="/cadastro" element={<Cadastro />} />
+          <Route path="/bem-vindo" element={<Bemvindo />} />
+          <Route path="/pronto" element={<Pronto />} />
+          <Route path="/painel" element={<RequireSession><Suspense fallback={null}><Portal /></Suspense></RequireSession>} />
+          <Route path="/entrar" element={<Entrar />} />
+          <Route path="/recuperar" element={<Recuperar />} />
+          <Route path="/redefinir" element={<Navigate to="/recuperar" replace />} />
+          <Route path="/termos" element={<Termos />} />
+          <Route path="/privacidade" element={<Privacidade />} />
 
           {/* Dashboard Layout */}
           <Route path="/" element={<DashboardLayout />}>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Eye, EyeOff, Mail, Lock, User, Tv, ArrowRight, CheckCircle2, Zap, Star, Shield } from 'lucide-react';
-import logoSlogan from '../../../../public/Logo Beep - Slogan.png';
+import { normalizeKey } from '../../../lib/tvRemote';
+import logoSlogan from '../../../../public/Logo Beep TV.png';
 
 interface TVLoginProps {
   onLogin: (user: { name: string; email: string }) => void;
@@ -76,21 +77,29 @@ export default function TVLogin({ onLogin }: TVLoginProps) {
     };
 
     const onKey = (e: KeyboardEvent) => {
+      // Teclado universal (Samsung/LG/Android TV/teclado comum)
+      const key = normalizeKey(e);
       const idx = fields.indexOf(focusedField);
-      if (e.key === 'ArrowDown' || e.key === 'Tab') {
+      if (key === 'down' || e.key === 'Tab') {
         e.preventDefault();
         const next = fields[(idx + 1) % fields.length];
         setFocusedField(next);
         getRef(next)?.current?.focus();
-      } else if (e.key === 'ArrowUp') {
+      } else if (key === 'up') {
         e.preventDefault();
         const prev = fields[(idx - 1 + fields.length) % fields.length];
         setFocusedField(prev);
         getRef(prev)?.current?.focus();
-      } else if (e.key === 'Enter' && focusedField === 'submit') {
-        handleSubmit();
-      } else if (e.key === 'Enter' && focusedField === 'toggleMode') {
-        toggleMode();
+      } else if (key === 'ok') {
+        e.preventDefault();
+        // OK em qualquer campo de texto avança; OK nos botões executa a ação
+        if (focusedField === 'submit') handleSubmit();
+        else if (focusedField === 'toggleMode') toggleMode();
+        else {
+          const next = fields[(idx + 1) % fields.length];
+          setFocusedField(next);
+          getRef(next)?.current?.focus();
+        }
       }
     };
     window.addEventListener('keydown', onKey);

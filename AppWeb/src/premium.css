@@ -12,13 +12,26 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #ffcc00, #ff9d00);
-  border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: padding-box;
+
+/* ===================================================================
+   OTIMIZAÇÃO CRÍTICA PARA SMART TVS (TIZEN OS / WEBOS)
+   Desativa backdrop-filter e blur pesados que derrubam o FPS da TV.
+   Substitui por camadas escuras sólidas de alta performance com zero jank.
+   =================================================================== */
+*, *::before, *::after {
+  -webkit-tap-highlight-color: transparent;
+  box-sizing: border-box;
+}
+
+.backdrop-blur-none,
+.backdrop-blur-sm,
+.backdrop-blur-md,
+.backdrop-blur-lg,
+.backdrop-blur-xl,
+.backdrop-blur-2xl,
+[class*="backdrop-blur"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 /* ---- Glass (otimizado sem backdrop-filter para 60 FPS na TV) ---- */

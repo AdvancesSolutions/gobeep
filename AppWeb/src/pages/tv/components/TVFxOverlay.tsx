@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, memo } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { Zap, Flame, Sparkles, Trophy } from 'lucide-react';
+import { getBackendUrl } from '../../../services/backendUrl';
 
 export interface ActiveFxData {
   fx: 'fire_border' | 'matrix' | 'confetti' | 'cyberpunk_neon' | 'golden_glow' | string;
@@ -14,13 +15,7 @@ interface TVFxOverlayProps {
 }
 
 const getSocketUrl = () => {
-  if (typeof window !== 'undefined' && window.location.hostname) {
-    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-      return 'http://localhost:3002';
-    }
-    return `http://${window.location.hostname}:3002`;
-  }
-  return 'http://192.168.15.38:3002';
+  return getBackendUrl();
 };
 
 export const TVFxOverlay: React.FC<TVFxOverlayProps> = memo(function TVFxOverlay({ socket: propSocket }) {
@@ -31,7 +26,7 @@ export const TVFxOverlay: React.FC<TVFxOverlayProps> = memo(function TVFxOverlay
   const internalSocketRef = useRef<Socket | null>(null);
 
   useEffect(() => {
-    const s = propSocket || internalSocketRef.current || io(getSocketUrl(), { transports: ['polling', 'websocket'] });
+    const s = propSocket || internalSocketRef.current || io(getSocketUrl(), { transports: ['websocket', 'polling'] });
     if (!propSocket && !internalSocketRef.current) {
       internalSocketRef.current = s;
     }
@@ -91,45 +86,56 @@ export const TVFxOverlay: React.FC<TVFxOverlayProps> = memo(function TVFxOverlay
     if (!ctx) return;
 
     let animId: number;
-    const width = (canvas.width = window.innerWidth || 1920);
-    const height = (canvas.height = window.innerHeight || 1080);
+    // Smart TVs antigas (Chromium/Tizen 2016+) não sustentam 1920x1080 @60fps
+    // em canvas: renderiza em 60% da resolução e limita a ~30fps. O efeito
+    // continua idêntico aos olhos, mas sem roubar CPU do vídeo.
+    const scale = 0.6;
+    const width = (canvas.width = Math.round((window.innerWidth || 1920) * scale));
+    const height = (canvas.height = Math.round((window.innerHeight || 1080) * scale));
+    canvas.style.width = '100%';
+    canvas.style.height = '100%';
+    let lastFrame = 0;
+    const FRAME_MS = 33; // ~30fps
 
     if (activeFx.fx === 'matrix') {
       // Matrix Digital Rain
       const letters = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF⚡⚡';
-      const fontSize = 20;
+      const fontSize = Math.max(10, Math.round(20 * scale));
       const columns = Math.floor(width / fontSize);
       const drops: number[] = Array.from({ length: columns }).map(() => Math.floor(Math.random() * -60));
 
-      const drawMatrix = () => {
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
-        ctx.fillRect(0, 0, width, height);
+      const drawMatrix = (ts: number) => {
+        if (ts - lastFrame >= FRAME_MS) {
+          lastFrame = ts;
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+          ctx.fillRect(0, 0, width, height);
 
-        ctx.fillStyle = '#00ff66';
-        ctx.font = `bold ${fontSize}px monospace`;
-
-        for (let i = 0; i < drops.length; i++) {
-          const text = letters[Math.floor(Math.random() * letters.length)];
-          const x = i * fontSize;
-          const y = drops[i] * fontSize;
-
-          // Glowing tip
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(text, x, y);
           ctx.fillStyle = '#00ff66';
+          ctx.font = `bold ${fontSize}px monospace`;
 
-          if (y > height && Math.random() > 0.975) {
-            drops[i] = 0;
+          for (let i = 0; i < drops.length; i++) {
+            const text = letters[Math.floor(Math.random() * letters.length)];
+            const x = i * fontSize;
+            const y = drops[i] * fontSize;
+
+            // Glowing tip
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(text, x, y);
+            ctx.fillStyle = '#00ff66';
+
+            if (y > height && Math.random() > 0.975) {
+              drops[i] = 0;
+            }
+            drops[i]++;
           }
-          drops[i]++;
         }
         animId = requestAnimationFrame(drawMatrix);
       };
-      drawMatrix();
+      animId = requestAnimationFrame(drawMatrix);
     } else if (activeFx.fx === 'confetti') {
       // Confetti Explosion
       const colors = ['#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#ec4899', '#ffd700', '#8b5cf6'];
-      const confettis = Array.from({ length: 160 }).map(() => ({
+      const confettis = Array.from({ length: 120 }).map(() => ({
         x: Math.random() * width,
         y: Math.random() * -height * 0.5,
         r: Math.random() * 10 + 4,
@@ -140,29 +146,32 @@ export const TVFxOverlay: React.FC<TVFxOverlayProps> = memo(function TVFxOverlay
         tiltAngle: 0,
       }));
 
-      const drawConfetti = () => {
-        ctx.clearRect(0, 0, width, height);
-        confettis.forEach(c => {
-          c.tiltAngle += c.tiltAngleIncremental;
-          c.y += (Math.cos(c.d) + 3 + c.r / 2) / 1.5;
-          c.x += Math.sin(c.d);
-          c.tilt = Math.sin(c.tiltAngle) * 15;
+      const drawConfetti = (ts: number) => {
+        if (ts - lastFrame >= FRAME_MS) {
+          lastFrame = ts;
+          ctx.clearRect(0, 0, width, height);
+          confettis.forEach(c => {
+            c.tiltAngle += c.tiltAngleIncremental;
+            c.y += (Math.cos(c.d) + 3 + c.r / 2) / 1.5;
+            c.x += Math.sin(c.d);
+            c.tilt = Math.sin(c.tiltAngle) * 15;
 
-          ctx.beginPath();
-          ctx.lineWidth = c.r;
-          ctx.strokeStyle = c.color;
-          ctx.moveTo(c.x + c.tilt + c.r / 2, c.y);
-          ctx.lineTo(c.x + c.tilt, c.y + c.tilt + c.r / 2);
-          ctx.stroke();
+            ctx.beginPath();
+            ctx.lineWidth = c.r;
+            ctx.strokeStyle = c.color;
+            ctx.moveTo(c.x + c.tilt + c.r / 2, c.y);
+            ctx.lineTo(c.x + c.tilt, c.y + c.tilt + c.r / 2);
+            ctx.stroke();
 
-          if (c.y > height) {
-            c.x = Math.random() * width;
-            c.y = -20;
-          }
-        });
+            if (c.y > height) {
+              c.x = Math.random() * width;
+              c.y = -20;
+            }
+          });
+        }
         animId = requestAnimationFrame(drawConfetti);
       };
-      drawConfetti();
+      animId = requestAnimationFrame(drawConfetti);
     }
 
     return () => {

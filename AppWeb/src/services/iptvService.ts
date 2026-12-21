@@ -91,24 +91,75 @@ const fetchWithFallback = async (url: string): Promise<string> => {
 export const fetchM3UChannels = async (url: string = 'https://iptv-org.github.io/iptv/countries/br.m3u'): Promise<Channel[]> => {
   try {
     const text = await fetchWithFallback(url);
-    const channels = parseM3U(text);
-    console.log(`[iptvService] ${url} → ${channels.length} canais`);
-    // Limita a 500 canais por lista para não sobrecarregar a TV
-    return channels.slice(0, 500);
+    const channels = await parseM3UAsync(text, 600);
+    console.log(`[iptvService] ${url} → ${channels.length} canais (assíncrono fatiado)`);
+    return channels;
   } catch (error) {
     console.error('[iptvService] Erro ao baixar lista M3U:', error);
     return [];
   }
 };
 
-const parseM3U = (m3u: string): Channel[] => {
+/**
+ * Processamento assíncrono e fatiado (chunking) de M3U.
+ * Em TVs Smart (Tizen/webOS), processar milhares de linhas síncronas bloqueia a
+ * Main Thread, congelando a tela e o controle remoto.
+ * Este parser divide o texto em blocos de 250 linhas e cede a execução ao loop
+ * de eventos entre cada bloco.
+ */
+export const parseM3UAsync = async (
+  m3u: string,
+  maxChannels: number = 600,
+  chunkSize: number = 250
+): Promise<Channel[]> => {
   const lines = m3u.split(/\r?\n/);
   const channels: Channel[] = [];
   let currentChannel: Partial<Channel> = {};
 
   for (let i = 0; i < lines.length; i++) {
-    const line = lines[i].trim();
+    // A cada `chunkSize` linhas, cede o controle ao navegador da TV para repintar e processar inputs
+    if (i > 0 && i % chunkSize === 0) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
 
+    const line = lines[i].trim();
+    if (!line) continue;
+
+    if (line.startsWith('#EXTINF:')) {
+      const logoMatch = line.match(/tvg-logo="([^"]*)"/);
+      const groupMatch = line.match(/group-title="([^"]*)"/);
+      const commaIndex = line.lastIndexOf(',');
+      const name = commaIndex !== -1 ? line.substring(commaIndex + 1).trim() : '';
+      if (!name) continue;
+
+      currentChannel = {
+        id: `ch-${i}-${Math.random().toString(36).slice(2, 7)}`,
+        name,
+        logo: logoMatch?.[1] || '',
+        group: groupMatch?.[1] || 'Outros',
+      };
+    } else if (!line.startsWith('#') && currentChannel.name) {
+      currentChannel.url = line;
+      channels.push(currentChannel as Channel);
+      currentChannel = {};
+
+      if (channels.length >= maxChannels) {
+        break;
+      }
+    }
+  }
+
+  return channels;
+};
+
+// Mantido para compatibilidade síncrona retroativa se necessário
+export const parseM3U = (m3u: string): Channel[] => {
+  const lines = m3u.split(/\r?\n/);
+  const channels: Channel[] = [];
+  let currentChannel: Partial<Channel> = {};
+
+  for (let i = 0; i < lines.length && channels.length < 500; i++) {
+    const line = lines[i].trim();
     if (line.startsWith('#EXTINF:')) {
       const logoMatch = line.match(/tvg-logo="([^"]*)"/);
       const groupMatch = line.match(/group-title="([^"]*)"/);
@@ -128,6 +179,5 @@ const parseM3U = (m3u: string): Channel[] => {
       currentChannel = {};
     }
   }
-
   return channels;
 };

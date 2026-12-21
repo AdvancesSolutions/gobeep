@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "build:webos": "vite build && echo 'Pronto para ares-package! Use: npx ares-package dist services/com.beepapp.tv.service -o ./webos_build'",
+    "build:tizen": "vite build && node scripts/make-tizen-build.mjs && echo 'Pronto! Use: tizen package -t wgt -s BeepTV -- .'",
     "lint": "eslint .",
     "preview": "vite preview"
   },
