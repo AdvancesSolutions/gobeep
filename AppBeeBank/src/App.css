@@ -1928,3 +1928,34 @@ body {
   color: var(--text-muted);
   line-height: 1.5;
 }
+
+/* Conta Beep (login real e extrato) */
+.pillar-card h2 { margin: 0 0 4px; font-size: 15px; font-weight: 700; color: #fff; }
+.account-input {
+  width: 100%; padding: 14px 16px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-glass); background: rgba(0, 0, 0, 0.35);
+  color: #fff; font: 500 16px var(--font-main);
+}
+.account-input:focus-visible, .bank-app button:focus-visible, .bank-app a:focus-visible { outline: 2px solid var(--gold-primary); outline-offset: 2px; }
+.account-password { position: relative; }
+.account-password .account-input { padding-right: 52px; }
+.account-password button { position: absolute; right: 4px; top: 4px; width: 44px; height: 42px; border: 0; background: none; color: var(--text-muted); cursor: pointer; }
+.input-label-row .input-help { text-decoration: none; }
+.auth-submit-btn:disabled { opacity: 0.6; cursor: default; }
+.auth-error-banner { font-size: 14px; color: #ff8a8a; }
+.account-alert { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+.account-alert button { border: 1px solid currentColor; border-radius: 99px; background: none; color: inherit; padding: 8px 14px; font: 700 13px var(--font-main); cursor: pointer; }
+.account-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 80px 0; color: var(--text-muted); }
+.account-email { font-size: 14px; color: var(--text-muted); max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-tools { display: flex; gap: 8px; }
+.wealth-title-row { margin: 0; font-size: 15px; }
+.account-note { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+.account-prize { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-bottom: 1px solid var(--border-subtle); font-size: 14px; }
+.account-prize span { color: var(--text-muted); }
+.account-prize code { font-family: var(--font-mono); color: var(--gold-light); }
+.account-link { margin-top: 20px; width: fit-content; text-decoration: none; }
+.landing-footer { font-size: 13px; color: var(--text-muted); }
+.landing-footer a { color: var(--gold-light); }
+.account-note a { color: var(--gold-light); }
+/* No celular, o login vem antes da apresentação. */
+@media (max-width: 980px) { .hero-auth-portal { order: -1; } }
