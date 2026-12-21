@@ -18,5 +18,5 @@ files.forEach(f => {
   }
 });
 
-fs.writeFileSync('d:/CLIENTES/BeepApp/Projeto/AppMobile/constants/logos.ts', output);
+fs.writeFileSync('d:/CLIENTES/BeepApp/Projeto/constants/logos.ts', output);
 console.log('Base64 logos generated!');
