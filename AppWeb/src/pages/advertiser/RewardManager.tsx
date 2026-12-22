@@ -2,9 +2,7 @@ import { useState, useEffect } from 'react';
 import { Store, ShoppingBag, PlusCircle, ArrowUpRight, TrendingUp, Percent, Package } from 'lucide-react';
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { initialVouchers, type Voucher } from '../../data/vouchers';
-import { io } from 'socket.io-client';
 
-const socket = io("http://localhost:3002");
 
 const REDEEM_DATA = [
   { name: 'Seg', resgates: 400 },
@@ -21,29 +19,6 @@ export default function RewardManager() {
   const [liveRedeems, setLiveRedeems] = useState(1205); // starting mock value
   const [isPulsing, setIsPulsing] = useState(false);
 
-  useEffect(() => {
-    socket.on('voucher_redeemed', (data) => {
-      // Flash green effect
-      setIsPulsing(true);
-      setTimeout(() => setIsPulsing(false), 2000);
-
-      // Increment live redeems
-      setLiveRedeems(prev => prev + 1);
-
-      // Decrement stock and increment redeemed for the specific voucher
-      setVouchers(prevVouchers => 
-        prevVouchers.map(v => 
-          v.id === data.voucherId 
-            ? { ...v, stock: v.stock - 1, redeemed: v.redeemed + 1 }
-            : v
-        )
-      );
-    });
-
-    return () => {
-      socket.off('voucher_redeemed');
-    };
-  }, []);
 
   return (
     <div className="p-8 max-w-7xl mx-auto text-white">

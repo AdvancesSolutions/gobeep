@@ -3,11 +3,11 @@ import { MapContainer, TileLayer, Popup, Marker } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { Users, TrendingUp, Radio, Map as MapIcon, List, PieChart, Flame, Activity, Rocket, Send } from 'lucide-react';
-import { io } from 'socket.io-client';
+import { getBackendUrl } from '../../services/backendUrl';
+import { getToken } from '../../lib/auth';
 import { PieChart as RechartsPie, Pie, Cell, ResponsiveContainer, Tooltip, BarChart, Bar, XAxis, YAxis } from 'recharts';
 import HeatmapLayer from '../../components/HeatmapLayer';
 
-const socket = io('http://localhost:3002');
 
 interface UserData {
   name: string;
@@ -56,6 +56,7 @@ export default function MapDashboard() {
   const [totalAudience, setTotalAudience] = useState(0);
   const [lastRecognition, setLastRecognition] = useState<RecognitionEvent | null>(null);
   const [pulsingCities, setPulsingCities] = useState<Record<string, boolean>>({});
+  const [erro, setErro] = useState<string | null>(null);
   
   // Multiplier State
   const [isMultiplierActive, setIsMultiplierActive] = useState(false);
@@ -66,87 +67,29 @@ export default function MapDashboard() {
   const [pollQuestion, setPollQuestion] = useState("");
   const [pollOptions, setPollOptions] = useState("Opção A, Opção B, Opção C");
 
+  // Dados reais: audiência ao vivo das TVs (sem dados pessoais)
   useEffect(() => {
-    socket.on('connect', () => {
-      console.log('✅ Connected to Real-time Server');
-    });
-
-    socket.on('new_recognition', (eventData: any) => {
-      console.log('🎵 Real-time Recognition:', eventData);
-      
-      const newEvent: RecognitionEvent = {
-        city: eventData.city,
-        coords: eventData.coords || [-15.7938, -47.8827],
-        title: eventData.title || 'Desconhecido',
-        time: new Date(),
-        user: eventData.user,
-      };
-
-      setLastRecognition(newEvent);
-      setFeed(prev => [newEvent, ...prev].slice(0, 50)); // Keep last 50
-
-      // Trigger massive pulse
-      setPulsingCities(prev => ({ ...prev, [newEvent.city]: true }));
-      
-      // Add audience to map
-      setData(prevData => {
-        const newData = [...prevData];
-        const cityIndex = newData.findIndex(c => c.name === newEvent.city);
-        if (cityIndex >= 0) {
-          newData[cityIndex] = {
-            ...newData[cityIndex],
-            audience: newData[cityIndex].audience + 1
-          };
-        } else {
-          newData.push({
-            name: newEvent.city,
-            coords: newEvent.coords,
-            audience: 1
-          });
-        }
-        return newData;
-      });
-
-      setTotalAudience(prev => prev + 1);
-
-      // Update heatmap data
-      setHeatmapData(prev => {
-         const newPoints = [...prev, [newEvent.coords[0], newEvent.coords[1], 1] as [number, number, number]];
-         return newPoints.slice(-1000); // keep max 1000 points
-      });
-
-      // Remove pulse after 3 seconds
-      setTimeout(() => {
-        setPulsingCities(prev => ({ ...prev, [newEvent.city]: false }));
-      }, 3000);
-    });
-
-    // --- SIMULATION FOR HEATMAP (To visualize density quickly) ---
-    const MAJOR_CITIES = [
-      [-23.5505, -46.6333], // SP
-      [-22.9068, -43.1729], // RJ
-      [-19.9167, -43.9345], // BH
-      [-15.7938, -47.8827], // BSB
-    ];
-    
-    const interval = setInterval(() => {
-      setHeatmapData(prev => {
-         // Generate 5 random points around major cities
-         const simulatedPoints = Array.from({length: 5}).map(() => {
-           const city = MAJOR_CITIES[Math.floor(Math.random() * MAJOR_CITIES.length)];
-           const latJitter = (Math.random() - 0.5) * 0.15;
-           const lngJitter = (Math.random() - 0.5) * 0.15;
-           return [city[0] + latJitter, city[1] + lngJitter, 0.5] as [number, number, number];
-         });
-         return [...prev, ...simulatedPoints].slice(-2000); // keep max 2000 points for dense heatmap
-      });
-    }, 500);
-
-    return () => {
-      socket.off('connect');
-      socket.off('new_recognition');
-      clearInterval(interval);
+    let ativo = true;
+    const carregar = async () => {
+      try {
+        const res = await fetch(`${getBackendUrl()}/api/emissora/audience/live`, {
+          headers: { Authorization: `Bearer ${getToken() || ''}` },
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        const live = await res.json();
+        if (!ativo) return;
+        const cidades = (live.cities || []).filter((c: any) => typeof c.lat === 'number' && typeof c.lon === 'number');
+        setData(cidades.map((c: any) => ({ name: c.city, coords: [c.lat, c.lon] as [number, number], audience: c.devices || 0 })));
+        setHeatmapData(cidades.map((c: any) => [c.lat, c.lon, c.devices || 1] as [number, number, number]));
+        setTotalAudience(live.sample?.watching || 0);
+        setErro(null);
+      } catch {
+        if (ativo) setErro('Não foi possível carregar a audiência ao vivo.');
+      }
     };
+    carregar();
+    const timer = setInterval(carregar, 5000);
+    return () => { ativo = false; clearInterval(timer); };
   }, []);
 
   // Timer for multiplier
@@ -169,20 +112,13 @@ export default function MapDashboard() {
   }, [multiplierTimeLeft]);
 
   const activateMultiplier = () => {
-    socket.emit('start_multiplier', { duration: 180 }); // 3 minutes = 180 seconds
-    setIsMultiplierActive(true);
-    setMultiplierTimeLeft(180);
+    alert('Multiplicador ainda não está ligado ao servidor. Nada foi ativado.');
   };
 
   const handleSendNews = () => {
     if (!newsText.trim()) return;
-    socket.emit('trigger_tv_alert', {
-      title: 'Notícia de Última Hora',
-      message: newsText,
-      type: 'news'
-    });
     setNewsText("");
-    alert('Notícia enviada para todas as TVs!');
+    alert('Envio para as TVs ainda não está ligado ao servidor. Nada foi enviado.');
   };
 
   const handleSendPoll = () => {
@@ -194,9 +130,8 @@ export default function MapDashboard() {
       options: optionsArray,
       expiresIn: 60, // 60 seconds
     };
-    socket.emit('broadcast_poll', pollData);
     setPollQuestion("");
-    alert('Enquete enviada para todos os apps e TVs!');
+    alert('Envio de enquete ainda não está ligado ao servidor. Nada foi enviado.');
   };
 
   const handleSendPromo = () => {
@@ -207,8 +142,7 @@ export default function MapDashboard() {
       imageUrl: "https://via.placeholder.com/300x150.png?text=Oferta+Parceiro",
       link: "https://beep.app/promo",
     };
-    socket.emit('broadcast_promo', promoData);
-    alert('Oferta E-commerce disparada para Segunda Tela!');
+    alert('Envio de oferta ainda não está ligado ao servidor. Nada foi enviado.');
   };
 
   // Compute Demographics Data
@@ -236,6 +170,7 @@ export default function MapDashboard() {
 
   return (
     <div className="flex flex-col gap-6 h-full pb-10">
+      {erro && <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm text-red-400">{erro}</div>}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">

@@ -1,0 +1,48 @@
+/* Tema claro do painel (DashboardLayout). O tema escuro é o padrão e não muda nada.
+   As telas usam estilo inline e classes Tailwind escuras; no tema claro, estas regras
+   trocam as cores principais. Telas com cor fixa em código podem precisar de ajuste próprio. */
+
+.dash-light .dash-bg {
+  background: #f4f6fb !important;
+}
+
+.dash-light .dash-surface {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04);
+}
+
+.dash-light [class*="text-white"] {
+  color: #0f172a !important;
+}
+
+.dash-light [style*="color: rgb(255, 255, 255)"] {
+  color: #0f172a !important;
+}
+
+.dash-light [class*="bg-white/"] {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+.dash-light [class*="border-white/"] {
+  border-color: rgba(15, 23, 42, 0.1) !important;
+}
+
+.dash-light .dash-chip {
+  background: rgba(15, 23, 42, 0.05) !important;
+}
+
+.dash-light .dash-chip svg {
+  color: #475569 !important;
+}
+
+/* Menu de perfil (dropdown do topo): no claro, fundo branco e texto escuro */
+.dash-light .dash-menu {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
+}
+
+.dash-light .dash-menu button:hover {
+  background: rgba(15, 23, 42, 0.05) !important;
+}

@@ -5,6 +5,7 @@ import Cadastro from './pages/Cadastro';
 import Entrar from './pages/Entrar';
 import { Recuperar } from './pages/NovaSenha';
 import RequireSession from './components/RequireSession';
+import RequireCorp from './components/RequireCorp';
 const Portal = lazy(() => import("./pages/portal/Portal"));
 import { Bemvindo, Pronto } from './pages/Onboarding';
 import { Termos, Privacidade } from './pages/Legal';
@@ -88,17 +89,17 @@ function App() {
           <Route path="/" element={<RequireSession><DashboardLayout /></RequireSession>}>
             <Route index element={<Overview />} />
 
-            {/* Emissora */}
-            <Route path="broadcaster" element={<BroadcasterDashboard />} />
-            <Route path="map" element={<BroadcasterDashboard />} />
-            <Route path="broadcaster/schedule" element={<ProgramSchedule />} />
-            <Route path="broadcaster/revenue" element={<Revenue />} />
+            {/* Emissora (conta de empresa, checada no servidor) */}
+            <Route path="broadcaster" element={<RequireCorp area="emissora"><BroadcasterDashboard /></RequireCorp>} />
+            <Route path="map" element={<RequireCorp area="emissora"><BroadcasterDashboard /></RequireCorp>} />
+            <Route path="broadcaster/schedule" element={<RequireCorp area="emissora"><ProgramSchedule /></RequireCorp>} />
+            <Route path="broadcaster/revenue" element={<RequireCorp area="emissora"><Revenue /></RequireCorp>} />
 
-            {/* Anunciante */}
-            <Route path="advertiser" element={<CampaignPlanner />} />
-            <Route path="advertiser/rewards" element={<RewardManager />} />
-            <Route path="advertiser/reports" element={<PerformanceReport />} />
-            <Route path="advertiser/inventory" element={<MediaInventory />} />
+            {/* Anunciante (conta de empresa, checada no servidor) */}
+            <Route path="advertiser" element={<RequireCorp area="anunciante"><CampaignPlanner /></RequireCorp>} />
+            <Route path="advertiser/rewards" element={<RequireCorp area="anunciante"><RewardManager /></RequireCorp>} />
+            <Route path="advertiser/reports" element={<RequireCorp area="anunciante"><PerformanceReport /></RequireCorp>} />
+            <Route path="advertiser/inventory" element={<RequireCorp area="anunciante"><MediaInventory /></RequireCorp>} />
 
             {/* Político */}
             <Route path="politician/polls" element={<PollManager />} />
