@@ -46,3 +46,15 @@
 .dash-light .dash-menu button:hover {
   background: rgba(15, 23, 42, 0.05) !important;
 }
+
+.dash-titulo {
+  background: linear-gradient(135deg, #fff 0%, #ffe27a 60%, #ffcc00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.dash-light .dash-titulo {
+  background: none;
+  -webkit-text-fill-color: #0f172a;
+  color: #0f172a;
+}

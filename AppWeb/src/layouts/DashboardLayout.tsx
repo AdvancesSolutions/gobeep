@@ -326,7 +326,7 @@ export default function DashboardLayout() {
 
         {/* Page Content */}
         <main className="dash-bg flex-1 overflow-y-auto" style={{ background: '#06060a' }}>
-          <div className="max-w-[1440px] mx-auto p-6">
+          <div className="w-full p-6">
             <Outlet />
           </div>
         </main>

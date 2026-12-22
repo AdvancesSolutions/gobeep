@@ -6,7 +6,7 @@ const SEM = 'Sem dados ainda';
 
 export default function RewardManager() {
   return (
-    <div className="p-8 max-w-7xl mx-auto text-white">
+    <div className="p-8 w-full text-white">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
         <div>
