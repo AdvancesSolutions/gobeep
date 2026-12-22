@@ -230,6 +230,25 @@ module.exports = function mount(app, io) {
 
   app.get('/api/audience/live', (req, res) => res.json(snapshot()));
 
+  // Painel da emissora (rádio ou TV): mesma medição, para conta corp de emissora. Sem lista de aparelhos.
+  const accounts = require('./accounts');
+  const contaEmissora = (req) => {
+    const h = req.headers.authorization || '';
+    const u = accounts.verify(h.startsWith('Bearer ') ? h.slice(7) : '');
+    return !!(u && u.corp && (u.corp.panel === 'radio' || u.corp.panel === 'tv'));
+  };
+  app.get('/api/emissora/audience/live', (req, res) => {
+    if (!contaEmissora(req)) return res.status(403).json({ error: 'conta de emissora necessaria' });
+    const { devices, ...resto } = snapshot();
+    res.json(resto);
+  });
+  app.get('/api/emissora/audience/history', (req, res) => {
+    if (!contaEmissora(req)) return res.status(403).json({ error: 'conta de emissora necessaria' });
+    const min = Math.max(5, Math.min(KEEP_MIN, parseInt(req.query.min, 10) || 60));
+    const since = Date.now() - min * 60000;
+    res.json({ min, rows: samples.filter((r) => r.t >= since).map((r) => ({ t: r.t, active: r.active, watching: r.watching, ch: r.ch })) });
+  });
+
   app.get('/api/audience/history', (req, res) => {
     const min = Math.max(5, Math.min(KEEP_MIN, parseInt(req.query.min, 10) || 60));
     const since = Date.now() - min * 60000;
