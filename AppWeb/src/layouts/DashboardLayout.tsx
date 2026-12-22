@@ -2,10 +2,23 @@ import { Outlet, Link, useLocation } from "react-router-dom";
 import {
   LayoutDashboard, Radio, Map, Megaphone, CheckSquare, Bell, User,
   ChevronDown, TrendingUp, Store, Calendar, BarChart3, ShieldCheck,
-  FileText, Package, Heart, Tv, Settings, LogOut, Zap, Users,
-  Star, Music, GraduationCap, Mic2, CalendarDays
+  FileText, Package, Heart, Tv, Settings, LogOut, Users,
+  Star, Music, GraduationCap, Mic2, CalendarDays, Sun, Moon
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import logoBeep from "../../public/beep_logo_horizontal.png";
+import logoBeepWhite from "../../public/beep_logo_horizontal_white.png";
+import "./dashboard-theme.css";
+
+type Tema = "escuro" | "claro";
+const TEMA_KEY = "beep-dash-tema";
+import { getToken, hasSession } from "../lib/auth";
+import { getBackendUrl } from "../services/backendUrl";
+
+/* Super admin: vê todos os perfis. Os demais veem só o painel que contrataram (definido pelo CNPJ no servidor). */
+const SUPER_ADMIN_EMAILS = ["control.advances@gmail.com"];
+const PANEL_TO_PROFILE: Record<string, string> = { radio: "broadcaster", tv: "broadcaster", anunciante: "advertiser" };
+const PROFILE_TO_SECTION: Record<string, string> = { broadcaster: "Emissoras", advertiser: "Anunciantes" };
 
 /* ───── Perfis do sistema ───── */
 const PROFILES = [
@@ -67,15 +80,43 @@ export default function DashboardLayout() {
   const location = useLocation();
   const [collapsed, setCollapsed] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
-  const [activeProfile] = useState(PROFILES[0]);
+  const [me, setMe] = useState<{ email: string; panel: string | null } | null>(null);
+  const [tema, setTema] = useState<Tema>(() => (typeof localStorage !== "undefined" && localStorage.getItem(TEMA_KEY) === "claro" ? "claro" : "escuro"));
+
+  useEffect(() => {
+    try { localStorage.setItem(TEMA_KEY, tema); } catch { /* sem armazenamento: segue so nesta sessao */ }
+  }, [tema]);
+
+  useEffect(() => {
+    if (!hasSession()) return;
+    let cancelado = false;
+    fetch(`${getBackendUrl()}/api/account/me`, { headers: { Authorization: `Bearer ${getToken() || ""}` } })
+      .then(async (r) => {
+        if (!r.ok || cancelado) return;
+        const d = await r.json().catch(() => ({}));
+        const u = d?.user;
+        if (u && !cancelado) setMe({ email: String(u.email || "").toLowerCase(), panel: u?.corp?.panel || null });
+      })
+      .catch(() => {});
+    return () => { cancelado = true; };
+  }, []);
+
+  const superAdmin = !!me && SUPER_ADMIN_EMAILS.includes(me.email);
+  const meuPerfil = me?.panel ? PANEL_TO_PROFILE[me.panel] : undefined;
+  // Antes de carregar a conta, nada de emissora/anunciante aparece (evita piscar o menu errado).
+  const perfisVisiveis = !me ? [] : superAdmin ? PROFILES : PROFILES.filter((p) => p.id === meuPerfil);
+  const activeProfile = (superAdmin ? PROFILES[0] : perfisVisiveis[0]) ?? PROFILES[0];
+  const navSections = superAdmin
+    ? NAV_SECTIONS
+    : NAV_SECTIONS.filter((s) => s.title === "Principal" || (!!meuPerfil && s.title === PROFILE_TO_SECTION[meuPerfil]));
 
   const sidebarW = collapsed ? "w-[72px]" : "w-[280px]";
 
   return (
-    <div className="flex h-screen overflow-hidden" style={{ background: '#06060a' }}>
+    <div className={`dash-root ${tema === "claro" ? "dash-light" : "dash-dark"} flex h-screen overflow-hidden`} style={{ background: '#06060a' }}>
       {/* ───── Sidebar ───── */}
       <aside
-        className={`${sidebarW} flex flex-col transition-all duration-300 ease-in-out relative z-20 shrink-0`}
+        className={`dash-surface ${sidebarW} flex flex-col transition-all duration-300 ease-in-out relative z-20 shrink-0`}
         style={{
           background: 'linear-gradient(180deg, #0c0c14 0%, #08080e 100%)',
           borderRight: '1px solid rgba(255,255,255,0.06)',
@@ -84,29 +125,16 @@ export default function DashboardLayout() {
         {/* Logo */}
         <div className="h-16 flex items-center px-5 shrink-0" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
           <div className="flex items-center gap-3 overflow-hidden">
-            <div
-              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0"
-              style={{ background: 'linear-gradient(135deg, #ffcc00, #ff9d00)' }}
-            >
-              <Zap size={18} color="#000" strokeWidth={2.5} />
-            </div>
-            {!collapsed && (
-              <span
-                className="text-lg font-extrabold tracking-tight whitespace-nowrap"
-                style={{
-                  background: 'linear-gradient(135deg, #fff 0%, #ffe27a 50%, #ffcc00 100%)',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                }}
-              >
-                BeepApp SaaS
-              </span>
+            {collapsed ? (
+              <img src={tema === "claro" ? logoBeep : logoBeepWhite} alt="Beep" className="w-11 h-11 object-contain shrink-0" />
+            ) : (
+              <img src={tema === "claro" ? logoBeep : logoBeepWhite} alt="Beep" className="h-12 w-auto object-contain" />
             )}
           </div>
         </div>
 
         {/* Profile Switcher */}
-        {!collapsed && (
+        {!collapsed && me && (
           <div className="px-4 pt-4 pb-2">
             <button
               onClick={() => setProfileOpen(!profileOpen)}
@@ -145,7 +173,7 @@ export default function DashboardLayout() {
                   boxShadow: '0 16px 48px rgba(0,0,0,0.6)',
                 }}
               >
-                {PROFILES.map((p) => (
+                {perfisVisiveis.map((p) => (
                   <button
                     key={p.id}
                     className="w-full flex items-center gap-3 px-3 py-2.5 transition-all duration-150 text-left"
@@ -173,7 +201,7 @@ export default function DashboardLayout() {
 
         {/* Navigation */}
         <nav className="flex-1 overflow-y-auto py-2 px-3 space-y-4" style={{ scrollbarWidth: 'thin' }}>
-          {NAV_SECTIONS.map((section) => (
+          {navSections.map((section) => (
             <div key={section.title}>
               {!collapsed && (
                 <p className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-white/25">
@@ -239,7 +267,7 @@ export default function DashboardLayout() {
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Top Header */}
         <header
-          className="h-14 flex items-center justify-between px-6 shrink-0"
+          className="dash-surface h-14 flex items-center justify-between px-6 shrink-0"
           style={{
             background: 'rgba(10,10,14,0.85)',
             borderBottom: '1px solid rgba(255,255,255,0.06)',
@@ -257,6 +285,17 @@ export default function DashboardLayout() {
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Tema claro / escuro */}
+            <button
+              onClick={() => setTema(tema === "claro" ? "escuro" : "claro")}
+              className="p-2 rounded-lg transition-colors dash-chip"
+              style={{ background: 'rgba(255,255,255,0.04)' }}
+              title={tema === "claro" ? "Usar tema escuro" : "Usar tema claro"}
+              aria-label={tema === "claro" ? "Usar tema escuro" : "Usar tema claro"}
+            >
+              {tema === "claro" ? <Moon size={17} className="text-white/50" /> : <Sun size={17} className="text-white/50" />}
+            </button>
+
             {/* Notifications */}
             <button
               className="relative p-2 rounded-lg transition-colors"
@@ -288,7 +327,7 @@ export default function DashboardLayout() {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 overflow-y-auto" style={{ background: '#06060a' }}>
+        <main className="dash-bg flex-1 overflow-y-auto" style={{ background: '#06060a' }}>
           <div className="max-w-[1440px] mx-auto p-6">
             <Outlet />
           </div>
