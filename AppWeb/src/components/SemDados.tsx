@@ -15,7 +15,7 @@ export default function SemDados({
   falta: string;
 }) {
   return (
-    <div className="p-6 max-w-6xl mx-auto space-y-6">
+    <div className="p-6 w-full space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-3">
           <Icone size={24} style={{ color: cor }} />

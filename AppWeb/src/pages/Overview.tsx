@@ -93,15 +93,8 @@ export default function Overview() {
       {/* ──── Header ──── */}
       <div className="flex items-end justify-between">
         <div>
-          <h1
-            className="text-3xl font-extrabold tracking-tight"
-            style={{
-              background: 'linear-gradient(135deg, #fff 0%, #ffe27a 60%, #ffcc00 100%)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-            }}
-          >
-            Dashboard BeepApp
+          <h1 className="dash-titulo text-3xl font-extrabold tracking-tight">
+            Dashboard
           </h1>
           <p className="text-sm mt-1" style={{ color: 'rgba(255,255,255,0.4)' }}>
             Visão geral da audiência em tempo real
