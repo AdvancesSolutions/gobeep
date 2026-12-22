@@ -120,8 +120,21 @@ export default function Entrar() {
   const query = params.toString();
   const cadastroUrl = query ? `/cadastro?${query}` : "/cadastro";
 
-  // login concluído (ou já logado): vai direto para o destino, sem tela intermediária
-  useEffect(() => { if (ok && !isCorp) navigate(destino, { replace: true }); }, [ok, isCorp, navigate, destino]);
+  // login concluído (ou já logado): conta de empresa vai para o painel dela (dado do servidor);
+  // conta pessoal vai para o destino, sem tela intermediária
+  useEffect(() => {
+    if (!ok || isCorp) return;
+    let vivo = true;
+    fetch(`${getBackendUrl()}/api/account/me`, { headers: { Authorization: `Bearer ${getToken() || ""}` } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!vivo) return;
+        const p = d?.user?.corp?.panel;
+        navigate(p ? panelRoute(p as PanelId) : destino, { replace: true });
+      })
+      .catch(() => { if (vivo) navigate(destino, { replace: true }); });
+    return () => { vivo = false; };
+  }, [ok, isCorp, navigate, destino]);
 
   const handleGoogle = async (credential: string) => {
     setMsg("");

@@ -6,7 +6,7 @@ import {
   Star, Music, GraduationCap, Mic2, CalendarDays, Sun, Moon
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import logoBeep from "../../public/beep_logo_horizontal.png";
+import logoBeep from "../../public/beep-logo-2027.png";
 import logoBeepWhite from "../../public/beep_logo_horizontal_white.png";
 import "./dashboard-theme.css";
 
@@ -124,12 +124,10 @@ export default function DashboardLayout() {
       >
         {/* Logo */}
         <div className="h-16 flex items-center px-5 shrink-0" style={{ borderBottom: '1px solid rgba(255,255,255,0.06)' }}>
-          <div className="flex items-center gap-3 overflow-hidden">
-            {collapsed ? (
-              <img src={tema === "claro" ? logoBeep : logoBeepWhite} alt="Beep" className="w-11 h-11 object-contain shrink-0" />
-            ) : (
-              <img src={tema === "claro" ? logoBeep : logoBeepWhite} alt="Beep" className="h-12 w-auto object-contain" />
-            )}
+          <div
+            className={`flex items-center justify-center bg-white shadow-md shrink-0 ${collapsed ? "w-12 h-12 rounded-xl" : "px-4 py-2 rounded-2xl"}`}
+          >
+            <img src={logoBeep} alt="Beep" className={collapsed ? "w-9 h-9 object-contain" : "h-10 w-auto object-contain"} />
           </div>
         </div>
 
