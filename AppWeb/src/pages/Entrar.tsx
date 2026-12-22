@@ -3,15 +3,12 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { getBackendUrl } from "../services/backendUrl";
 import { renderGoogleButton, GOOGLE_CLIENT_ID } from "../lib/googleSignIn";
 import { GOOGLE_PENDING_KEY } from "./Cadastro";
-import { hasSession, saveToken } from "../lib/auth";
+import { getToken, hasSession, saveToken } from "../lib/auth";
 import { safeInternalPath } from "../lib/returnUrl";
 import { formatCnpj } from "../lib/cnpj";
-import { lookupCorpCnpj } from "../lib/cnpjLookup";
 import { PANEL_LABELS, type PanelId } from "../lib/cnae";
 import { AuthAlert, AuthShell, PasswordInput, field, linkBtn, primaryBtn } from "../components/AuthShell";
 
-// Painel escolhido pelo CNPJ (empresa). Mesma chave usada antes no site.
-const CORP_PANEL_KEY = "beep_corp_panel";
 const PANEL_CHOICES: PanelId[] = ["radio", "tv", "anunciante"];
 // Rota do painel corp por segmento (rotas protegidas por sessão).
 // Rádio e TV usam o painel de emissora; anunciante, o de anunciante.
@@ -25,27 +22,41 @@ function CorpCnpj() {
   const [msg, setMsg] = useState("");
   const [review, setReview] = useState(false);
 
-  const goToPainel = (p: PanelId) => {
-    try { localStorage.setItem(CORP_PANEL_KEY, p); } catch { /* sem armazenamento: segue sem salvar */ }
-    navigate(panelRoute(p), { replace: true });
+  // Envia o CNPJ ao servidor, que consulta a Receita e grava o painel na conta.
+  const vincular = async (segment?: PanelId) => {
+    setMsg("");
+    setBusy(true);
+    try {
+      const r = await fetch(`${getBackendUrl()}/api/account/corp`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken() || ""}` },
+        body: JSON.stringify({ cnpj: cnpjInput, segment }),
+      });
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.user?.corp?.panel) { navigate(panelRoute(d.user.corp.panel as PanelId), { replace: true }); return; }
+      if (r.status === 422 && d.needsSegment) { setReview(true); return; }
+      if (r.status === 401) { setMsg("Sua sessão expirou. Entre de novo."); return; }
+      setMsg(d.error || "Não foi possível confirmar o CNPJ agora.");
+    } catch {
+      setMsg("Sem conexão com o servidor. Tente de novo.");
+    } finally {
+      setBusy(false);
+    }
   };
 
-  // Empresa que já escolheu painel: vai direto para ele.
+  // Conta de empresa que já vinculou CNPJ: vai direto para o painel dela (dado do servidor).
   useEffect(() => {
-    let saved: string | null = null;
-    try { saved = localStorage.getItem(CORP_PANEL_KEY); } catch { /* sem armazenamento */ }
-    if (saved && saved in PANEL_LABELS && saved !== "revisao") navigate(panelRoute(saved as PanelId), { replace: true });
+    const token = getToken();
+    if (!token) return;
+    fetch(`${getBackendUrl()}/api/account/me`, { headers: { Authorization: `Bearer ${token}` } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { const p = d?.user?.corp?.panel; if (p) navigate(panelRoute(p as PanelId), { replace: true }); })
+      .catch(() => { /* sem conexão: fica na tela do CNPJ */ });
   }, [navigate]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMsg("");
-    setBusy(true);
-    const r = await lookupCorpCnpj(cnpjInput);
-    setBusy(false);
-    if (!r.ok) { setMsg(r.message); return; }
-    if (r.panel === "revisao") { setReview(true); return; }
-    goToPainel(r.panel);
+    await vincular();
   };
 
   if (review) {
@@ -56,7 +67,7 @@ function CorpCnpj() {
           <p className="mt-2 text-sm text-white/60">Não reconhecemos a atividade da empresa automaticamente. Escolha o painel mais próximo.</p>
         </div>
         {PANEL_CHOICES.map((p) => (
-          <button key={p} type="button" onClick={() => goToPainel(p)} className="w-full rounded-xl border border-[#2a2c35] bg-[#15161c] px-4 py-3 text-left text-sm hover:border-[#FFB300]">
+          <button key={p} type="button" disabled={busy} onClick={() => vincular(p)} className="w-full rounded-xl border border-[#2a2c35] bg-[#15161c] px-4 py-3 text-left text-sm hover:border-[#FFB300]">
             {PANEL_LABELS[p]}
           </button>
         ))}
