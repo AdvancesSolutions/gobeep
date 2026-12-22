@@ -35,3 +35,14 @@
 .dash-light .dash-chip svg {
   color: #475569 !important;
 }
+
+/* Menu de perfil (dropdown do topo): no claro, fundo branco e texto escuro */
+.dash-light .dash-menu {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
+}
+
+.dash-light .dash-menu button:hover {
+  background: rgba(15, 23, 42, 0.05) !important;
+}

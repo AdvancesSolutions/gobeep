@@ -164,7 +164,7 @@ export default function DashboardLayout() {
             {/* Profile Dropdown */}
             {profileOpen && (
               <div
-                className="mt-2 rounded-xl overflow-hidden"
+                className="mt-2 rounded-xl overflow-hidden dash-menu"
                 style={{
                   background: 'rgba(14,14,20,0.98)',
                   border: '1px solid rgba(255,255,255,0.08)',
